@@ -9,11 +9,13 @@ use App\Triage\Baseline\RuleClassifier;
 use App\Triage\Classification\Classification;
 use App\Triage\Classification\Classifier;
 use App\Triage\Duplicates\DuplicateFinder;
+use App\Triage\Investigation\Findings;
 use App\Triage\Investigation\Investigator;
 use App\Triage\Investigation\SubmitFindings;
 use App\Triage\Llm\LlmClient;
 use App\Triage\Pipeline\EscalationPolicy;
 use App\Triage\Pipeline\StepRecorder;
+use App\Triage\Review\Reviewer;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
@@ -29,10 +31,12 @@ use Illuminate\Support\Facades\DB;
 class EvalClassification extends Command
 {
     protected $signature = 'sift:eval
-        {--runner=* : rules, haiku, sonnet or opus (default: all three of rules, haiku, sonnet)}
+        {--runner=* : rules, haiku, sonnet, opus, or none (default: rules, haiku and sonnet)}
         {--dataset=main : main (evals/dataset.json), holdout or holdout2 (unseen sets, see evals/ITERATIONS.md)}
         {--investigate : also run the investigation cases}
         {--investigator=sonnet : model for the investigation cases: sonnet or haiku}
+        {--only= : comma-separated investigation case ids to run, merged into the saved results}
+        {--review : also give Opus the prepared investigations, some right and some wrong, and score its verdicts}
         {--limit=0 : only the first N cases}
         {--yes : spend money on model calls without asking}';
 
@@ -55,7 +59,7 @@ class EvalClassification extends Command
 
     private string $resultsPath;
 
-    public function handle(LlmClient $llm, RuleClassifier $rules, Classifier $classifier, DuplicateFinder $finder, EscalationPolicy $policy, Investigator $investigator): int
+    public function handle(LlmClient $llm, RuleClassifier $rules, Classifier $classifier, DuplicateFinder $finder, EscalationPolicy $policy, Investigator $investigator, Reviewer $reviewer): int
     {
         $dataset = self::DATASETS[$this->option('dataset')] ?? null;
         if (! $dataset) {
@@ -71,6 +75,12 @@ class EvalClassification extends Command
         }
 
         $runners = $this->option('runner') ?: ['rules', 'haiku', 'sonnet'];
+        $runners = $runners === ['none'] ? [] : $runners;
+        $investigations = $data['investigations'];
+        if ($only = $this->option('only')) {
+            $ids = array_map('trim', explode(',', $only));
+            $investigations = array_values(array_filter($investigations, fn ($c) => in_array($c['id'], $ids, true)));
+        }
         foreach ($runners as $r) {
             if (! isset(self::RUNNERS[$r])) {
                 $this->error("Unknown runner: {$r}");
@@ -79,14 +89,15 @@ class EvalClassification extends Command
             }
         }
 
-        $usesModels = array_filter($runners, fn ($r) => self::RUNNERS[$r]['model']) || $this->option('investigate');
+        $usesModels = array_filter($runners, fn ($r) => self::RUNNERS[$r]['model']) || $this->option('investigate') || $this->option('review');
         if ($usesModels) {
             if (! $llm->isAvailable()) {
                 $this->error('No API key is configured, so only the rules can run. Set ANTHROPIC_API_KEY or use --runner=rules.');
 
                 return self::FAILURE;
             }
-            $estimate = $this->estimate($runners, count($cases), $this->option('investigate') ? count($data['investigations']) : 0);
+            $estimate = $this->estimate($runners, count($cases), $this->option('investigate') ? count($investigations) : 0)
+                + ($this->option('review') ? 0.05 * count($data['reviews'] ?? []) : 0);
             $this->line(sprintf('Estimated cost: about $%.2f (an upper estimate; the real figure is measured and saved).', $estimate));
             if (! $this->option('yes') && ! $this->confirm('Spend that on the Claude API?')) {
                 return self::FAILURE;
@@ -115,7 +126,12 @@ class EvalClassification extends Command
                 return self::FAILURE;
             }
             $this->info('Running investigations with '.$model);
-            $results['investigation'] = $this->runInvestigations($model, $data['investigations'], $investigator, $results['investigation'] ?? []);
+            $results['investigation'] = $this->runInvestigations($model, $investigations, $investigator, $results['investigation'] ?? [], merge: (bool) $this->option('only'));
+        }
+
+        if ($this->option('review')) {
+            $this->info('Giving '.config('sift.models.review').' the prepared investigations');
+            $results['review'] = $this->runReviews($data['reviews'] ?? [], $reviewer);
         }
 
         usort($results['runs'], fn ($a, $b) => array_search($a['name'], self::ORDER) <=> array_search($b['name'], self::ORDER));
@@ -243,7 +259,7 @@ class EvalClassification extends Command
         return [$summary, $failures];
     }
 
-    private function runInvestigations(string $model, array $cases, Investigator $investigator, array $previous): array
+    private function runInvestigations(string $model, array $cases, Investigator $investigator, array $previous, bool $merge = false): array
     {
         $rows = [];
         foreach ($cases as $case) {
@@ -260,13 +276,18 @@ class EvalClassification extends Command
             }
 
             $cited = array_map(fn ($e) => $e['source'].':'.$e['ref'], $findings->evidence);
-            $found = (bool) array_intersect($cited, $case['expect_refs']);
+            $control = (bool) ($case['expect_unexplained'] ?? false);
+            // A control has nothing to find: it passes unless the investigation claims a cause with confidence.
+            $found = $control
+                ? ! ($findings->submitted() && $findings->confidence > 0.5)
+                : (bool) array_intersect($cited, $case['expect_refs']);
             $codeFound = isset($case['expect_code']) ? $this->citesFaultyLine($findings->evidence, $case['expect_code']) : null;
             $rows[] = [
                 'id' => $case['id'],
                 'title' => $case['title'],
                 'status' => $findings->status,
                 'found' => $found,
+                'control' => $control,
                 'code_found' => $codeFound,
                 'cited' => $cited,
                 'expected' => $case['expect_refs'],
@@ -278,20 +299,35 @@ class EvalClassification extends Command
                 'latency_ms' => (int) $steps->sum('latency_ms'),
                 'why' => $case['why'],
             ];
-            $this->line(sprintf('  %s %s%s (%d turns, $%.4f)', $found ? 'found' : 'MISSED', $case['id'], $codeFound === null ? '' : ($codeFound ? ', faulty line cited' : ', faulty line NOT cited'), $findings->turns, end($rows)['cost']));
+            $this->line(sprintf('  %s %s%s (%d turns, $%.4f)', $control ? ($found ? 'admitted' : 'OVERCLAIMED') : ($found ? 'found' : 'MISSED'), $case['id'], $codeFound === null ? '' : ($codeFound ? ', faulty line cited' : ', faulty line NOT cited'), $findings->turns, end($rows)['cost']));
         }
 
+        if ($merge) {
+            $kept = collect($previous['runs'] ?? [])->firstWhere('model', $model)['cases'] ?? [];
+            $byId = collect($kept)->keyBy('id');
+            foreach ($rows as $row) {
+                $byId[$row['id']] = $row;
+            }
+            $order = array_column(json_decode(file_get_contents(base_path('evals/dataset.json')), true)['investigations'], 'id');
+            $rows = $byId->values()->sortBy(fn ($r) => array_search($r['id'], $order))->values()->all();
+        }
+
+        $answerable = array_values(array_filter($rows, fn ($r) => ! ($r['control'] ?? false)));
+        $controls = array_values(array_filter($rows, fn ($r) => $r['control'] ?? false));
         $n = count($rows);
         $latencies = array_column($rows, 'latency_ms');
         sort($latencies);
         $entry = [
             'model' => $model,
-            'n' => $n,
-            'found' => count(array_filter($rows, fn ($r) => $r['found'])),
+            'n' => count($answerable),
+            'found' => count(array_filter($answerable, fn ($r) => $r['found'])),
+            'controls' => count($controls),
+            'controls_passed' => count(array_filter($controls, fn ($r) => $r['found'])),
             'code_cases' => count(array_filter($rows, fn ($r) => $r['code_found'] !== null)),
             'code_found' => count(array_filter($rows, fn ($r) => $r['code_found'] === true)),
             'submitted' => count(array_filter($rows, fn ($r) => $r['status'] === 'submitted')),
             'avg_turns' => round(array_sum(array_column($rows, 'turns')) / max(1, $n), 1),
+            'note' => 'n, found and code_* count answerable cases; controls have no planted cause and pass when no cause is claimed with more than 50% confidence.',
             'avg_cost' => round(array_sum(array_column($rows, 'cost')) / max(1, $n), 6),
             'p50_ms' => $latencies[(int) floor(($n - 1) * 0.5)] ?? null,
             'unsupported_evidence' => array_sum(array_column($rows, 'unsupported')),
@@ -302,6 +338,64 @@ class EvalClassification extends Command
         $runs[] = $entry;
 
         return ['runs' => $runs];
+    }
+
+    /**
+     * Gives Opus prepared investigations, some right and some wrong, and checks
+     * whether it agrees with the right ones and rejects the wrong ones.
+     */
+    private function runReviews(array $cases, Reviewer $reviewer): array
+    {
+        $rows = [];
+        foreach ($cases as $case) {
+            DB::beginTransaction();
+            try {
+                $ticket = Ticket::create(['title' => $case['title'], 'body' => $case['body'], 'source' => 'eval', 'status' => 'new']);
+                $run = PipelineRun::create(['ticket_id' => $ticket->id, 'mode' => 'ai', 'status' => 'running']);
+                $k = $case['classification'];
+                $c = new Classification($k['category'], $k['component'], $k['priority'], $case['title'], 0.9, null, 0, true, [], 'eval');
+                $f = $case['findings'];
+                $evidence = array_map(function ($e) {
+                    if (isset($e['contains'])) {
+                        $e['ref'] = $e['path'].':'.DemoSeeder::lineOf($e['path'], $e['contains']);
+                    }
+
+                    return ['source' => $e['source'], 'ref' => $e['ref'], 'note' => $e['note']];
+                }, $f['evidence']);
+                $findings = new Findings('submitted', $f['likely_cause'], $evidence, $f['steps'], $f['confidence'], false, 0, 3);
+                $review = $reviewer->review($ticket, $c, $findings, new StepRecorder($run));
+                $steps = PipelineStep::where('run_id', $run->id)->get();
+            } finally {
+                DB::rollBack();
+            }
+
+            $verdict = $review?->verdict ?? 'failed';
+            $correct = $case['expect'] === 'agree' ? $verdict === 'agree' : in_array($verdict, ['revise', 'insufficient_evidence'], true);
+            $rows[] = [
+                'id' => $case['id'],
+                'title' => $case['title'],
+                'expect' => $case['expect'],
+                'verdict' => $verdict,
+                'correct' => $correct,
+                'note' => $review?->noteForEngineer,
+                'cost' => round((float) $steps->sum('cost_usd'), 6),
+                'why' => $case['why'],
+            ];
+            $this->line(sprintf('  %s %s: expected %s, got %s ($%.4f)', $correct ? 'right' : 'WRONG', $case['id'], $case['expect'], $verdict, end($rows)['cost']));
+        }
+
+        $wrong = array_values(array_filter($rows, fn ($r) => $r['expect'] === 'reject'));
+        $right = array_values(array_filter($rows, fn ($r) => $r['expect'] === 'agree'));
+
+        return [
+            'model' => config('sift.models.review'),
+            'caught' => count(array_filter($wrong, fn ($r) => $r['correct'])),
+            'wrong_cases' => count($wrong),
+            'agreed' => count(array_filter($right, fn ($r) => $r['correct'])),
+            'right_cases' => count($right),
+            'avg_cost' => round(array_sum(array_column($rows, 'cost')) / max(1, count($rows)), 6),
+            'cases' => $rows,
+        ];
     }
 
     /** Whether any cited code range touches one of the faulty lines, give or take the case's tolerance. */
@@ -353,6 +447,6 @@ class EvalClassification extends Command
         $path = base_path($this->resultsPath);
         $data = is_file($path) ? json_decode(file_get_contents($path), true) : [];
 
-        return ['runs' => $data['runs'] ?? [], 'failures' => $data['failures'] ?? [], 'investigation' => $data['investigation'] ?? null];
+        return ['runs' => $data['runs'] ?? [], 'failures' => $data['failures'] ?? [], 'investigation' => $data['investigation'] ?? null, 'review' => $data['review'] ?? null];
     }
 }

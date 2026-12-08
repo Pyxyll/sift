@@ -1,6 +1,6 @@
 import { ModelTag } from '@/components/signals';
 import { Card, CardHeader, Empty, PageHeader } from '@/components/ui';
-import { clock, ms, num, pct, perThousand } from '@/lib/format';
+import { clock, ms, num, pct, perThousand, range, wilson } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
@@ -35,6 +35,8 @@ interface InvestigationRun {
     found: number;
     code_cases?: number;
     code_found?: number;
+    controls?: number;
+    controls_passed?: number;
     submitted: number;
     avg_turns: number;
     avg_cost: number;
@@ -46,6 +48,8 @@ interface InvestigationRun {
         status: string;
         found: boolean;
         code_found?: boolean | null;
+        control?: boolean;
+        confidence?: number;
         cited: string[];
         expected: string[];
         likely_cause: string | null;
@@ -62,6 +66,17 @@ interface ClassificationEval {
     failures: Failure[];
     pending: string[];
     investigation: { runs: InvestigationRun[] } | null;
+    review?: ReviewEval | null;
+}
+
+interface ReviewEval {
+    model: string;
+    caught: number;
+    wrong_cases: number;
+    agreed: number;
+    right_cases: number;
+    avg_cost: number;
+    cases: { id: string; title: string; expect: 'agree' | 'reject'; verdict: string; correct: boolean; note: string | null; why: string }[];
 }
 
 function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
@@ -124,19 +139,26 @@ function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
 function Investigations({ runs }: { runs: InvestigationRun[] }) {
     return (
         <Card className="mt-6">
-            <CardHeader title="Did the investigation find the real cause?" meta="Each case has a known cause among the changes, docs or code" />
+            <CardHeader title="Did the investigation find the real cause?" meta="A known cause among the changes, docs or code, or none at all" />
             <div className="divide-line divide-y">
                 {runs.map((r) => (
                     <div key={r.model} className="px-5 py-5">
                         <div className="flex flex-wrap items-baseline justify-between gap-3">
-                            <p className="text-ink flex items-center gap-2 text-[13px]">
-                                <ModelTag model={r.model} />
-                                found the cause in <span className="text-ink font-medium">{r.found}</span> of{' '}
-                                <span className="text-ink font-medium">{r.n}</span>
+                            <p className="text-ink max-w-3xl text-[13px] leading-6">
+                                <ModelTag model={r.model} /> found the cause in <b className="font-medium">{r.found}</b> of{' '}
+                                <b className="font-medium">{r.n}</b>
                                 {!!r.code_cases && (
                                     <>
-                                        , and cited the faulty line in <span className="text-ink font-medium">{r.code_found}</span> of{' '}
-                                        <span className="text-ink font-medium">{r.code_cases}</span> where the cause is in the code
+                                        , and cited the faulty line in <b className="font-medium">{r.code_found}</b> of{' '}
+                                        <b className="font-medium">{r.code_cases}</b> where the cause is in the code
+                                    </>
+                                )}
+                                .
+                                {!!r.controls && (
+                                    <>
+                                        {' '}
+                                        In <b className="font-medium">{r.controls_passed}</b> of <b className="font-medium">{r.controls}</b> cases
+                                        with nothing planted, it didn't claim a cause.
                                     </>
                                 )}
                             </p>
@@ -152,7 +174,9 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                                 <li key={c.id} className="flex items-baseline gap-2 text-[13px] leading-5" title={c.likely_cause ?? c.status}>
                                     <span className={cn('size-1.5 shrink-0 translate-y-[-1px] rounded-full', c.found ? 'bg-good' : 'bg-bad')} />
                                     <span className="text-ink">{c.title}</span>
-                                    <span className="text-ink-3 tnum text-[11px]">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
+                                    <span className="text-ink-3 text-[11px]">
+                                        {c.control ? 'nothing planted' : c.expected.map((e) => e.split(':')[1]).join(' or ')}
+                                    </span>
                                     {c.code_found !== undefined && c.code_found !== null && (
                                         <span className={cn('text-[11px]', c.code_found ? 'text-good' : 'text-bad')}>
                                             {c.code_found ? 'line cited' : 'line missed'}
@@ -165,6 +189,52 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                 ))}
             </div>
         </Card>
+    );
+}
+
+function Reviews({ review }: { review: ReviewEval }) {
+    const label = (v: string) => ({ agree: 'Agreed', revise: 'Revised', insufficient_evidence: 'Not enough evidence', failed: 'Failed' })[v] ?? v;
+    return (
+        <Card className="mt-6">
+            <CardHeader title="Does the review earn its place?" meta="Prepared investigations, some right and some wrong, given to the reviewer">
+                <ModelTag model={review.model} />
+            </CardHeader>
+            <p className="text-ink px-5 pt-4 text-[13px] leading-6">
+                It caught <b className="font-medium">{review.caught}</b> of <b className="font-medium">{review.wrong_cases}</b> wrong investigations
+                and agreed with <b className="font-medium">{review.agreed}</b> of <b className="font-medium">{review.right_cases}</b> right ones, for
+                about {perThousand(review.avg_cost)} per 1,000 reviews.
+            </p>
+            <ul className="divide-line mt-3 divide-y">
+                {review.cases.map((c) => (
+                    <li key={c.id} className="grid gap-1 px-5 py-3 lg:grid-cols-[1fr_auto] lg:gap-6">
+                        <span className="min-w-0 text-[13px] leading-5">
+                            <span className="text-ink">
+                                {c.title}{' '}
+                                <span className="text-ink-3">({c.expect === 'agree' ? 'a right investigation' : 'a wrong investigation'})</span>
+                            </span>
+                            <span className="text-ink-3 block text-[12px]">{c.why}</span>
+                            {c.note && <span className="text-ink-2 mt-1 block text-[12px] leading-4">Reviewer: {c.note}</span>}
+                        </span>
+                        <span className={cn('text-[12px] whitespace-nowrap lg:text-right', c.correct ? 'text-good' : 'text-bad')}>
+                            {label(c.verdict)}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </Card>
+    );
+}
+
+function Whisker({ p, n }: { p: number; n: number }) {
+    const [lo, hi] = wilson(p, n);
+    return (
+        <span
+            aria-hidden
+            className="border-ink/45 absolute top-1/2 h-1.5 -translate-y-1/2 border-x"
+            style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }}
+        >
+            <span className="bg-ink/45 absolute top-1/2 right-0 left-0 h-px -translate-y-1/2" />
+        </span>
     );
 }
 
@@ -244,6 +314,9 @@ function Iterations({ history }: { history: HistoryColumn[] }) {
                                         )}
                                     >
                                         {cell(c.all_three[name])}
+                                        {c.all_three[name] !== undefined && (
+                                            <span className="text-ink-3 block text-[11px] leading-4">{range(c.all_three[name], c.size)}</span>
+                                        )}
                                     </td>
                                 ))}
                             </tr>
@@ -267,8 +340,8 @@ function Iterations({ history }: { history: HistoryColumn[] }) {
                 ))}
             </div>
             <p className="border-line text-ink-3 border-t px-5 py-3 text-[12px] leading-4">
-                The main set was used to find what to fix, so its later runs are optimistic. Each unseen set was written before the run it was first
-                scored in. Every change, including each corrected label, is in evals/ITERATIONS.md.
+                The small numbers under each score are 95% ranges. The main set was used to find what to fix, so its later runs are optimistic. Each
+                unseen set was written before the run it was first scored in. Every change, including each corrected label, is in evals/ITERATIONS.md.
             </p>
         </Card>
     );
@@ -338,11 +411,15 @@ export default function Evaluation({
                                     <div className="space-y-1.5">
                                         {classification.runs.map((r) => (
                                             <div key={r.name} className="grid grid-cols-[1fr_52px] items-center gap-3">
-                                                <div className="bg-raised h-2.5 overflow-hidden rounded-full" title={r.name}>
+                                                <div
+                                                    className="bg-raised relative h-2.5 rounded-full"
+                                                    title={`${r.name}: ${pct(r.accuracy[key])}, likely ${range(r.accuracy[key], r.n)}%`}
+                                                >
                                                     <div
                                                         className={cn('h-full rounded-full', SERIES[r.name] ?? 'bg-ink-3')}
                                                         style={{ width: `${r.accuracy[key] * 100}%` }}
                                                     />
+                                                    <Whisker p={r.accuracy[key]} n={r.n} />
                                                 </div>
                                                 <span className="text-ink-2 tnum text-right text-[12px]">{pct(r.accuracy[key])}</span>
                                             </div>
@@ -350,6 +427,10 @@ export default function Evaluation({
                                     </div>
                                 </div>
                             ))}
+                            <p className="text-ink-3 text-[12px] leading-4">
+                                The thin line on each bar is a 95% range: with {classification.dataset.size} tickets, the true rate is likely
+                                somewhere along it. Bars whose ranges overlap aren't clearly different.
+                            </p>
                             {classification.pending.length > 0 && (
                                 <p className="text-ink-3 text-[13px]">
                                     Not run yet: {classification.pending.join(', ')}. The page fills in when they are.
@@ -399,6 +480,8 @@ export default function Evaluation({
                     {classification.investigation && classification.investigation.runs.length > 0 && (
                         <Investigations runs={classification.investigation.runs} />
                     )}
+
+                    {classification.review && <Reviews review={classification.review} />}
 
                     <Failures runs={classification.runs.map((r) => r.name)} failures={classification.failures} />
                 </>

@@ -70,3 +70,21 @@ export function modelName(id: string | null | undefined): string {
     if (!m) return id;
     return `${m[1].charAt(0).toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}`;
 }
+
+/**
+ * 95% Wilson interval for a proportion: with this many tickets, the true
+ * rate is likely somewhere in this range. Behaves well on small samples.
+ */
+export function wilson(p: number, n: number): [number, number] {
+    if (n <= 0) return [0, 1];
+    const z = 1.96;
+    const denom = 1 + (z * z) / n;
+    const centre = (p + (z * z) / (2 * n)) / denom;
+    const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denom;
+    return [Math.max(0, centre - half), Math.min(1, centre + half)];
+}
+
+export function range(p: number, n: number): string {
+    const [lo, hi] = wilson(p, n);
+    return `${Math.round(lo * 100)}–${Math.round(hi * 100)}`;
+}

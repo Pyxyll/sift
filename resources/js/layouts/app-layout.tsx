@@ -134,7 +134,17 @@ function Sidebar({ url, onNavigate }: { url: string; onNavigate?: () => void }) 
             <div className="border-line mt-auto space-y-4 border-t pt-5">
                 <Persona />
                 <AiStatus />
-                <p className="text-ink-3 text-[12px] leading-4">{org} is a made-up company. The demo data resets every night.</p>
+                <p className="text-ink-3 text-[12px] leading-4">
+                    {org} is a made-up company. The demo data resets every night.{' '}
+                    <a
+                        href="https://github.com/Pyxyll/sift"
+                        target="_blank"
+                        rel="noopener"
+                        className="text-ink-2 hover:text-ink underline underline-offset-2"
+                    >
+                        Source on GitHub
+                    </a>
+                </p>
             </div>
         </div>
     );

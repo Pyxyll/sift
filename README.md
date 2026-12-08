@@ -1,5 +1,7 @@
 # Sift
 
+**Live demo: [sift.dylancollins.me](https://sift.dylancollins.me)**. The demo resets every night.
+
 An AI triage layer for an engineering team's ticket queue. It's meant to sit on top of the tracker a team already uses, such as Jira or Linear, not to replace it; the board in this demo stands in for that tracker. Three Claude models each have one job they have to earn, and code makes every change.
 
 A ticket comes in. Code strips personal data and finds similar open tickets. Haiku sorts it. If it's urgent, security-related or unclear, Sonnet investigates with eleven read-only tools, following the evidence from errors and the change log down to the line of code at fault, and Opus checks that investigation against the records it cited. Code then picks an engineer, sets a due time and tells them. The engineer can accept, correct or override any of it, and every correction is counted.

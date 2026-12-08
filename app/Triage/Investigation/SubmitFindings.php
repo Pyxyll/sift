@@ -7,7 +7,7 @@ final class SubmitFindings
 {
     public const NAME = 'submit_findings';
 
-    public const SOURCES = ['ticket', 'change', 'runbook', 'health'];
+    public const SOURCES = ['ticket', 'change', 'runbook', 'health', 'doc'];
 
     public static function definition(): array
     {
@@ -26,7 +26,7 @@ final class SubmitFindings
                             'type' => 'object',
                             'properties' => [
                                 'source' => ['type' => 'string', 'enum' => self::SOURCES],
-                                'ref' => ['type' => 'string', 'description' => 'Ticket key (LRK-1012), change ref (CHG-214), or component key for runbook and health.'],
+                                'ref' => ['type' => 'string', 'description' => 'Ticket key (LRK-1012), change ref (CHG-214), component key for runbook and health, or page slug for doc.'],
                                 'note' => ['type' => 'string', 'description' => 'What this shows, in one short sentence.'],
                             ],
                             'required' => ['source', 'ref', 'note'],

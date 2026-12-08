@@ -3,6 +3,7 @@
 namespace App\Triage\Classification;
 
 use App\Models\Ticket;
+use App\Triage\Docs\DocSearch;
 use App\Triage\Llm\LlmClient;
 use App\Triage\Llm\LlmException;
 use App\Triage\Llm\LlmRequest;
@@ -25,6 +26,7 @@ final class Classifier
     public function __construct(
         private readonly LlmClient $llm,
         private readonly Prompts $prompts,
+        private readonly DocSearch $docs,
     ) {}
 
     /** @param list<array{key: string, title: string, excerpt?: string, status: string, priority?: ?string, component: ?string, created_at: string, similarity: float}> $candidates */
@@ -32,7 +34,9 @@ final class Classifier
     {
         $model ??= config('sift.models.classify');
         $candidateKeys = array_column($candidates, 'key');
-        $messages = [['role' => 'user', 'content' => $this->ticketMessage($ticket, $candidates)]];
+        $related = $this->docs->forTicket($ticket, (int) config('sift.docs.related'));
+        $input = ['candidates' => $candidateKeys, 'docs' => array_column($related, 'slug')];
+        $messages = [['role' => 'user', 'content' => $this->ticketMessage($ticket, $candidates, $related)]];
 
         for ($attempt = 1; $attempt <= 2; $attempt++) {
             $request = new LlmRequest(
@@ -67,14 +71,14 @@ final class Classifier
             if ($errors === []) {
                 $classification = Classification::fromModel($data, $model);
                 $recorder->record(self::STAGE, $classification->confidence < 0.6 ? 'low_confidence' : 'ok', $model, $response,
-                    input: ['candidates' => $candidateKeys, 'attempt' => $attempt],
+                    input: [...$input, 'attempt' => $attempt],
                     output: $classification->toArray());
 
                 return $classification;
             }
 
             $recorder->record(self::STAGE, 'invalid_output', $model, $response,
-                input: ['candidates' => $candidateKeys, 'attempt' => $attempt],
+                input: [...$input, 'attempt' => $attempt],
                 output: ['raw' => mb_strimwidth($response->text(), 0, 2000, '…')],
                 note: implode(' ', $errors));
 
@@ -84,8 +88,8 @@ final class Classifier
         return null;
     }
 
-    /** The ticket and candidates as the model sees them. Only redacted text goes in. */
-    public function ticketMessage(Ticket $ticket, array $candidates): string
+    /** The ticket, candidates and related docs as the model sees them. Only redacted text goes in. */
+    public function ticketMessage(Ticket $ticket, array $candidates, array $docs = []): string
     {
         $lines = ['<ticket>', "<title>{$this->clean($ticket->titleForAi())}</title>", '<body>', $this->clean($ticket->textForAi()), '</body>', '</ticket>', ''];
 
@@ -101,6 +105,15 @@ final class Classifier
                 }
             }
             $lines[] = '</duplicate_candidates>';
+        }
+
+        if ($docs !== []) {
+            $lines[] = '';
+            $lines[] = '<related_docs>';
+            foreach ($docs as $d) {
+                $lines[] = sprintf('- %s (%s, updated %s): "%s". %s', $d['slug'], $d['section'] === 'help' ? 'help centre' : 'engineering wiki', $d['updated_at'], $d['title'], $d['summary']);
+            }
+            $lines[] = '</related_docs>';
         }
 
         return implode("\n", $lines);

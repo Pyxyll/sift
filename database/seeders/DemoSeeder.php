@@ -3,18 +3,20 @@
 namespace Database\Seeders;
 
 use App\Models\Change;
+use App\Models\Doc;
 use App\Models\Engineer;
 use App\Models\Runbook;
 use App\Models\ServiceSignal;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
+use App\Triage\Docs\DocFiles;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /** Resets the demo to the fictional Larkspur team and its backlog. */
 class DemoSeeder extends Seeder
 {
-    public const TABLES = ['engineer_notifications', 'pipeline_steps', 'pipeline_runs', 'ticket_events', 'tickets', 'engineers', 'changes', 'runbooks', 'service_signals'];
+    public const TABLES = ['engineer_notifications', 'pipeline_steps', 'pipeline_runs', 'ticket_events', 'tickets', 'engineers', 'changes', 'runbooks', 'service_signals', 'docs'];
 
     public function run(): void
     {
@@ -39,6 +41,13 @@ class DemoSeeder extends Seeder
             ServiceSignal::create([
                 'component' => $component, 'status' => $status, 'error_rate' => $errorRate,
                 'p95_ms' => $p95, 'notes' => $notes, 'measured_at' => now()->subMinutes(3),
+            ]);
+        }
+
+        foreach (DocFiles::all() as $doc) {
+            Doc::create([
+                ...collect($doc)->except('updated_days_ago')->all(),
+                'updated_at' => now()->subDays($doc['updated_days_ago'])->subMinutes(crc32($doc['slug']) % 600),
             ]);
         }
 

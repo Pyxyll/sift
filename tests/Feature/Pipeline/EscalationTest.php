@@ -110,6 +110,42 @@ class EscalationTest extends TestCase
         $this->assertNotNull($ticket->review, 'Unsupported evidence sends it to review.');
     }
 
+    public function test_the_investigator_can_search_and_cite_the_docs(): void
+    {
+        $fake = $this->fakeLlm()->push(
+            FakeLlmClient::json($this->classification(['category' => 'question', 'component' => 'payments', 'priority' => 'P2'])),
+            FakeLlmClient::toolCall('search_docs', ['query' => 'payout held bank details', 'section' => 'help']),
+            FakeLlmClient::toolCall('read_doc', ['slug' => 'help-payout-held']),
+            FakeLlmClient::toolCall('submit_findings', $this->findings([
+                'likely_cause' => 'Payouts are held for 72 hours after a bank detail change. Working as designed.',
+                'evidence' => [
+                    ['source' => 'doc', 'ref' => 'help-payout-held', 'note' => 'Explains the 72-hour hold.'],
+                    ['source' => 'doc', 'ref' => 'payments-service', 'note' => 'Never read in this run.'],
+                ],
+            ])),
+            FakeLlmClient::json($this->review(['priority' => 'P3']), 'claude-opus-5-5'),
+        );
+        $ticket = $this->newTicket('Payout says held', 'We changed our bank details on Friday and now the payout says held.');
+
+        app(TriagePipeline::class)->run($ticket);
+        $ticket->refresh();
+
+        $this->assertSame(['help-payout-held'], array_column($ticket->findings['evidence'], 'ref'));
+        $this->assertSame(1, $ticket->findings['unsupported_evidence']);
+        $readResult = json_encode($fake->requests[3]->messages);
+        $this->assertStringContainsString('paid automatically once the check finishes', $readResult, 'read_doc returned the page body.');
+        $this->assertStringContainsString('Why is my payout on hold?', $fake->everythingSent());
+    }
+
+    public function test_read_doc_rejects_a_bad_slug_and_reports_a_missing_page(): void
+    {
+        $tool = app(\App\Triage\Investigation\Tools\ReadDoc::class);
+
+        $this->assertNotEmpty($tool->validate(['slug' => '../etc/passwd']));
+        $this->assertSame([], $tool->validate(['slug' => 'no-such-page']));
+        $this->assertSame([], $tool->run(['slug' => 'no-such-page'], $this->payoutTicket())['refs']);
+    }
+
     public function test_the_loop_stops_at_the_turn_limit(): void
     {
         config(['sift.investigation.max_turns' => 3]);

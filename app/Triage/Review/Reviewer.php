@@ -3,6 +3,7 @@
 namespace App\Triage\Review;
 
 use App\Models\Change;
+use App\Models\Doc;
 use App\Models\Runbook;
 use App\Models\ServiceSignal;
 use App\Models\Ticket;
@@ -170,6 +171,9 @@ final class Reviewer
                 : null,
             'health' => ($s = ServiceSignal::where('component', $ref)->first())
                 ? "Health of {$ref}: {$s->status}, {$s->error_rate}% errors, p95 {$s->p95_ms}ms. {$s->notes}"
+                : null,
+            'doc' => ($d = Doc::where('slug', $ref)->first())
+                ? "Doc page \"{$d->title}\" ({$d->section}, last updated {$d->updated_at->toDateString()}): ".mb_strimwidth($d->body, 0, 2500, '…')
                 : null,
             default => null,
         };

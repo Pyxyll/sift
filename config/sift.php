@@ -92,6 +92,12 @@ return [
 
     // Duplicates are only linked automatically when both the model and the
     // text similarity agree. Otherwise they're shown as a suggestion.
+    // Larkspur's docs: code passes the closest pages to Haiku, and Sonnet can search and read them.
+    'docs' => [
+        'related' => 3,
+        'min_rank' => (float) env('SIFT_DOCS_MIN_RANK', 0.3),
+    ],
+
     'duplicates' => [
         'candidates' => 5,
         'min_similarity' => 0.12,

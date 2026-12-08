@@ -154,7 +154,7 @@ const FIELDS: [keyof EvalRun['accuracy'], string][] = [
     ['all_three', 'All three right'],
 ];
 
-const SERIES = ['bg-ink-3/45', 'bg-accent/45', 'bg-accent'];
+const SERIES: Record<string, string> = { Rules: 'bg-ink-3/35', 'Haiku 5.5': 'bg-accent', 'Sonnet 5.5': 'bg-ink-2/75', 'Opus 5.5': 'bg-ink/90' };
 
 export default function Evaluation({ classification, redaction }: { classification: ClassificationEval | null; redaction: RedactionEval | null }) {
     return (
@@ -176,7 +176,7 @@ export default function Evaluation({ classification, redaction }: { classificati
                             <div className="hidden items-center gap-4 text-[12px] text-ink-2 sm:flex">
                                 {classification.runs.map((r, i) => (
                                     <span key={r.name} className="inline-flex items-center gap-1.5">
-                                        <span className={cn('size-2 rounded-[2px]', SERIES[i])} />
+                                        <span className={cn('size-2 rounded-[2px]', SERIES[r.name] ?? 'bg-ink-3')} />
                                         {r.name}
                                     </span>
                                 ))}
@@ -190,7 +190,7 @@ export default function Evaluation({ classification, redaction }: { classificati
                                         {classification.runs.map((r, i) => (
                                             <div key={r.name} className="grid grid-cols-[1fr_52px] items-center gap-3">
                                                 <div className="h-2.5 overflow-hidden rounded-full bg-raised" title={r.name}>
-                                                    <div className={cn('h-full rounded-full', SERIES[i])} style={{ width: `${r.accuracy[key] * 100}%` }} />
+                                                    <div className={cn('h-full rounded-full', SERIES[r.name] ?? 'bg-ink-3')} style={{ width: `${r.accuracy[key] * 100}%` }} />
                                                 </div>
                                                 <span className="text-right font-mono text-[12px] text-ink-2 tnum">{pct(r.accuracy[key])}</span>
                                             </div>

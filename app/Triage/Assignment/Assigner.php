@@ -77,10 +77,15 @@ final class Assigner
         $flag = null;
 
         if ($eligible->isEmpty()) {
-            // Nobody has room. Don't block the ticket: suggest the least-loaded
-            // person who isn't on leave, and tell a human.
-            $eligible = $rows->filter(fn ($r) => $r['excluded'] !== 'On leave')->sortBy([['open_points', 'asc'], ['total', 'desc']])->values();
-            $flag = 'Everyone with the right experience is at capacity.';
+            // Nobody has room. Don't block the ticket and don't hand it to someone
+            // outside the area: give it to the least-loaded person who knows the
+            // area, over capacity, and tell a human so a lead can rebalance.
+            $available = $rows->filter(fn ($r) => $r['excluded'] !== 'On leave');
+            $experts = $available->filter(fn ($r) => $r['expertise'] >= 2 || $r['security_points'] > 0);
+            $eligible = ($experts->isNotEmpty() ? $experts : $available)->sortBy([['open_points', 'asc'], ['total', 'desc']])->values();
+            $flag = $experts->isNotEmpty()
+                ? 'Everyone who knows this area is at capacity, so it went to the least loaded of them. A lead may want to rebalance.'
+                : 'Nobody who knows this area is available, so it went to whoever has the most room.';
         }
 
         $assignee = $eligible->first();
@@ -106,12 +111,14 @@ final class Assigner
             3 => "leads on {$area}",
             2 => "works regularly on {$area}",
             1 => "knows {$area}",
-            default => "has capacity",
+            default => "has the most room",
         };
         if ($row['recent'] > 0) {
             $parts[] = "closed {$row['recent']} similar ".($row['recent'] === 1 ? 'ticket' : 'tickets').' recently';
         }
-        $parts[] = "has {$row['open_points']} of {$row['capacity']} points in use";
+        $parts[] = $row['excluded'] === 'At capacity'
+            ? "already has {$row['open_points']} of {$row['capacity']} points in use"
+            : "has {$row['open_points']} of {$row['capacity']} points in use";
         if ($row['security_points'] > 0) {
             $parts[] = 'covers security';
         }

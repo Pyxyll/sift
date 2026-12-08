@@ -57,9 +57,10 @@ class AssignerTest extends TestCase
     {
         $r = (new Assigner)->suggest('payments', 'bug', 'P1', $this->team(), [1 => 8, 2 => 8], []);
 
-        // Nobody experienced has room, so it's flagged rather than handed to the newest person silently.
+        // Nobody experienced has room: it still goes to an expert, never the newest
+        // person, and a lead is told.
         $this->assertNotNull($r->flag);
-        $this->assertNotSame(4, $r->assigneeId);
+        $this->assertContains($r->assigneeId, [1, 2]);
     }
 
     public function test_recent_work_in_the_area_counts(): void

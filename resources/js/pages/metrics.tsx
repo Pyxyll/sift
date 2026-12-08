@@ -92,7 +92,7 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                                                 </p>
                                             </div>
                                             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-raised">
-                                                <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${share * 100}%`, opacity: 0.45 + tier * 0.18 }} />
+                                                <div className="h-full rounded-full bg-accent" style={{ width: `${share * 100}%` }} />
                                             </div>
                                             <p className="mt-1.5 font-mono text-[11px] text-ink-3 tnum">
                                                 Stopped here: {num(row.runs)}, {usd(row.avg_cost, { precise: true })} each on average, median {ms(row.p50_latency_ms)}

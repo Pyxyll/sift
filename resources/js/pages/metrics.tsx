@@ -39,7 +39,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
     return (
         <Card className="p-5">
             <p className="text-ink-3 text-[13px]">{label}</p>
-            <p className="text-ink tnum mt-2 font-mono text-[28px] leading-8 font-medium tracking-[-0.01em]">{value}</p>
+            <p className="text-ink tnum mt-2 text-[28px] leading-8 font-medium tracking-[-0.01em]">{value}</p>
             {note && <p className="text-ink-3 mt-1 text-[12px]">{note}</p>}
         </Card>
     );
@@ -95,14 +95,14 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                                                     {tier === 1 ? 'Sorted by Haiku' : tier === 2 ? 'Reached Sonnet' : 'Reached Opus'}
                                                     <span className="text-ink-3 ml-2">{TIER_NAME[tier]}</span>
                                                 </p>
-                                                <p className="text-ink-2 tnum font-mono text-[12px]">
+                                                <p className="text-ink-2 tnum text-[12px]">
                                                     {num(reached[tier - 1])} tickets, {pct(share)}
                                                 </p>
                                             </div>
                                             <div className="bg-raised mt-2 h-2.5 overflow-hidden rounded-full">
                                                 <div className="bg-accent h-full rounded-full" style={{ width: `${share * 100}%` }} />
                                             </div>
-                                            <p className="text-ink-3 tnum mt-1.5 font-mono text-[11px]">
+                                            <p className="text-ink-3 tnum mt-1.5 text-[11px]">
                                                 Stopped here: {num(row.runs)}, {usd(row.avg_cost, { precise: true })} each on average, median{' '}
                                                 {ms(row.p50_latency_ms)}
                                                 {row.runs > 0 && maxRuns ? '' : ''}
@@ -121,7 +121,7 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                         <div>
                             <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
                                 <span className="text-ink-2">Today</span>
-                                <span className="text-ink tnum font-mono text-[12px]">
+                                <span className="text-ink tnum text-[12px]">
                                     {usd(m.budget.spent_today, { precise: true })} of {usd(m.budget.daily_limit)}
                                 </span>
                             </div>
@@ -135,19 +135,19 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                         <dl className="space-y-2 text-[13px]">
                             <div className="flex justify-between">
                                 <dt className="text-ink-2">Limit per ticket</dt>
-                                <dd className="tnum font-mono text-[12px]">{usd(m.budget.ticket_limit)}</dd>
+                                <dd className="tnum text-[12px]">{usd(m.budget.ticket_limit)}</dd>
                             </div>
                             <div className="flex justify-between">
                                 <dt className="text-ink-2">Spent since the reset</dt>
-                                <dd className="tnum font-mono text-[12px]">{usd(m.budget.spent_total, { precise: true })}</dd>
+                                <dd className="tnum text-[12px]">{usd(m.budget.spent_total, { precise: true })}</dd>
                             </div>
                             <div className="flex justify-between">
                                 <dt className="text-ink-2">Fell back to the rules</dt>
-                                <dd className="tnum font-mono text-[12px]">{num(m.fallbacks)}</dd>
+                                <dd className="tnum text-[12px]">{num(m.fallbacks)}</dd>
                             </div>
                             <div className="flex justify-between">
                                 <dt className="text-ink-2">Runs that failed</dt>
-                                <dd className="tnum font-mono text-[12px]">{num(m.failed_runs)}</dd>
+                                <dd className="tnum text-[12px]">{num(m.failed_runs)}</dd>
                             </div>
                         </dl>
                     </div>
@@ -171,7 +171,7 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                                 <th className="py-2.5 pr-5 font-normal">Per call</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-line tnum divide-y font-mono text-[12px]">
+                        <tbody className="divide-line tnum divide-y text-[12px]">
                             {m.stages.map((s) => (
                                 <tr key={s.stage} className="text-right">
                                     <td className="py-3 pl-5 text-left font-sans text-[13px]">
@@ -200,7 +200,7 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                         {m.corrections.map((c) => (
                             <li key={c.field} className="flex items-center justify-between px-5 py-3 text-[13px]">
                                 <span className="text-ink">{humanize(c.field)}</span>
-                                <span className="text-ink-2 tnum font-mono text-[12px]">
+                                <span className="text-ink-2 tnum text-[12px]">
                                     {c.changed} of {c.decided}
                                     <span className="text-ink-3 ml-2">{c.decided ? pct(c.changed / c.decided) : '—'}</span>
                                 </span>
@@ -217,8 +217,8 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                         <ul className="divide-line divide-y">
                             {m.tools.map((t) => (
                                 <li key={t.tool} className="flex items-center justify-between px-5 py-3 text-[13px]">
-                                    <span className="text-ink font-mono text-[12px]">{t.tool}</span>
-                                    <span className="text-ink-2 tnum font-mono text-[12px]">
+                                    <span className="text-ink font-code text-[12px]">{t.tool}</span>
+                                    <span className="text-ink-2 tnum text-[12px]">
                                         {t.calls} calls{t.ok < t.calls && <span className="text-warn ml-2">{t.calls - t.ok} rejected</span>}
                                     </span>
                                 </li>
@@ -237,11 +237,11 @@ export default function MetricsPage({ metrics: m }: { metrics: Metrics }) {
                                 <li key={`${p.stage}-${p.status}`} className="flex items-center justify-between gap-3 px-5 py-3 text-[13px]">
                                     <span className="min-w-0 truncate">
                                         <span className="text-ink">{humanize(p.status)}</span>
-                                        <span className="text-ink-3 ml-2 font-mono text-[12px]">{p.stage}</span>
+                                        <span className="text-ink-3 font-code ml-2 text-[12px]">{p.stage}</span>
                                     </span>
                                     <span
                                         className={cn(
-                                            'tnum font-mono text-[12px]',
+                                            'tnum text-[12px]',
                                             ['refused', 'error', 'timeout'].includes(p.status) ? 'text-bad' : 'text-ink-2',
                                         )}
                                     >

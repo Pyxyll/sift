@@ -105,7 +105,7 @@ function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
                                 <span className="text-ink">{t.title}</span>
                                 {t.note && <span className="text-ink-3 block text-[12px]">{t.note}</span>}
                             </span>
-                            <span className="text-ink-2 space-y-0.5 font-mono text-[12px] lg:text-right">
+                            <span className="text-ink-2 tnum space-y-0.5 text-[12px] lg:text-right">
                                 {t.errors.map((f) => (
                                     <span key={f.field} className="block whitespace-nowrap">
                                         {f.field}: <span className="text-bad">{f.got}</span> <span className="text-ink-3">not</span>{' '}
@@ -131,15 +131,15 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                         <div className="flex flex-wrap items-baseline justify-between gap-3">
                             <p className="text-ink flex items-center gap-2 text-[13px]">
                                 <ModelTag model={r.model} />
-                                found the cause in <span className="tnum font-mono">{r.found}</span> of <span className="tnum font-mono">{r.n}</span>
+                                found the cause in <span className="tnum">{r.found}</span> of <span className="tnum">{r.n}</span>
                                 {!!r.code_cases && (
                                     <>
-                                        , and cited the faulty line in <span className="tnum font-mono">{r.code_found}</span> of{' '}
-                                        <span className="tnum font-mono">{r.code_cases}</span> where the cause is in the code
+                                        , and cited the faulty line in <span className="tnum">{r.code_found}</span> of{' '}
+                                        <span className="tnum">{r.code_cases}</span> where the cause is in the code
                                     </>
                                 )}
                             </p>
-                            <p className="text-ink-3 tnum font-mono text-[12px]">
+                            <p className="text-ink-3 tnum text-[12px]">
                                 {r.avg_turns} turns, {perThousand(r.avg_cost)} per 1,000, median {ms(r.p50_ms)}
                                 {r.unsupported_evidence > 0 && (
                                     <span className="text-warn ml-2">{r.unsupported_evidence} invented citations dropped</span>
@@ -151,7 +151,7 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                                 <li key={c.id} className="flex items-baseline gap-2 text-[13px] leading-5" title={c.likely_cause ?? c.status}>
                                     <span className={cn('size-1.5 shrink-0 translate-y-[-1px] rounded-full', c.found ? 'bg-good' : 'bg-bad')} />
                                     <span className="text-ink">{c.title}</span>
-                                    <span className="text-ink-3 font-mono text-[11px]">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
+                                    <span className="text-ink-3 tnum text-[11px]">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
                                     {c.code_found !== undefined && c.code_found !== null && (
                                         <span className={cn('text-[11px]', c.code_found ? 'text-good' : 'text-bad')}>
                                             {c.code_found ? 'line cited' : 'line missed'}
@@ -189,7 +189,9 @@ const CHANGES = [
     {
         after: 'After run 2',
         items: [
-            'Larkspur got a docs set. Code gives Haiku the closest pages, and Sonnet can search and read them. Twelve new unseen tickets were written before this run, because the first unseen set had been read by then.',
+            'Larkspur got 34 pages of docs. Giving the closest pages to Haiku made its sorting worse on every set, so it sorts without them; Sonnet reads them when it investigates.',
+            'Larkspur got a codebase with a git history, and the investigator got five code tools: errors with stack traces, search, read, blame and diffs. Investigations now cite the faulty line.',
+            'Twelve more unseen tickets were written and committed before the run, because the first unseen set had been read by then.',
         ],
     },
 ];
@@ -227,7 +229,7 @@ function Iterations({ history }: { history: HistoryColumn[] }) {
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-line tnum divide-y font-mono text-[12px]">
+                    <tbody className="divide-line tnum divide-y text-[12px]">
                         {names.map((name) => (
                             <tr key={name} className="text-right">
                                 <td className="text-ink py-2.5 pl-5 text-left font-sans text-[13px]">{name}</td>
@@ -255,7 +257,7 @@ function Iterations({ history }: { history: HistoryColumn[] }) {
                         <ol className="space-y-2">
                             {group.items.map((c, i) => (
                                 <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
-                                    <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
+                                    <span className="text-ink-3 tnum text-[12px]">{i + 1}</span>
                                     {c}
                                 </li>
                             ))}
@@ -341,7 +343,7 @@ export default function Evaluation({
                                                         style={{ width: `${r.accuracy[key] * 100}%` }}
                                                     />
                                                 </div>
-                                                <span className="text-ink-2 tnum text-right font-mono text-[12px]">{pct(r.accuracy[key])}</span>
+                                                <span className="text-ink-2 tnum text-right text-[12px]">{pct(r.accuracy[key])}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -371,7 +373,7 @@ export default function Evaluation({
                                         <th className="py-2.5 pr-5 font-normal">Escalation agrees</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-line tnum divide-y font-mono text-[12px]">
+                                <tbody className="divide-line tnum divide-y text-[12px]">
                                     {classification.runs.map((r) => (
                                         <tr key={r.name} className="text-right">
                                             <td className="py-3 pl-5 text-left font-sans text-[13px]">
@@ -410,14 +412,14 @@ export default function Evaluation({
                         <dl className="space-y-3">
                             <div>
                                 <dt className="text-ink-3 text-[13px]">Personal details caught</dt>
-                                <dd className="tnum font-mono text-[28px] leading-8 font-medium">{pct(redaction.caught / redaction.items)}</dd>
+                                <dd className="tnum text-[28px] leading-8 font-medium">{pct(redaction.caught / redaction.items)}</dd>
                                 <dd className="text-ink-3 text-[12px]">
                                     {num(redaction.caught)} of {num(redaction.items)} across {num(redaction.cases)} test texts
                                 </dd>
                             </div>
                             <div>
                                 <dt className="text-ink-3 text-[13px]">Ordinary text left alone</dt>
-                                <dd className="tnum font-mono text-[20px] leading-7">
+                                <dd className="tnum text-[20px] leading-7">
                                     {num(redaction.clean_untouched)} of {num(redaction.clean_cases)}
                                 </dd>
                             </div>
@@ -431,7 +433,7 @@ export default function Evaluation({
                                     {redaction.misses.map((m, i) => (
                                         <li key={i} className="px-3 py-2.5 text-[13px] leading-5">
                                             <span className="text-ink">{m.text}</span>
-                                            <span className="text-bad mt-0.5 block font-mono text-[12px]">missed: {m.missed}</span>
+                                            <span className="text-bad tnum mt-0.5 block text-[12px]">missed: {m.missed}</span>
                                         </li>
                                     ))}
                                 </ul>

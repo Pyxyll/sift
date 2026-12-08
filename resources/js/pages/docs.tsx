@@ -48,7 +48,7 @@ export default function Docs({ sections }: { sections: Section[] }) {
                     return (
                         <Card key={section.key} className="enter self-start">
                             <CardHeader title={section.name} meta={ABOUT[section.key]}>
-                                <span className="text-ink-3 tnum font-mono text-[12px]">{shown.length}</span>
+                                <span className="text-ink-3 tnum text-[12px]">{shown.length}</span>
                             </CardHeader>
                             {shown.length === 0 ? (
                                 <Empty>No pages match.</Empty>

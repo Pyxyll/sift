@@ -25,10 +25,10 @@ class InsightController extends Controller
         $columns = [
             ['label' => 'Run 1', 'detail' => 'First prompt', 'file' => 'history/v1-classification.json', 'unseen' => false],
             ['label' => 'Run 2', 'detail' => 'After fixes', 'file' => 'history/v2-classification.json', 'unseen' => false],
-            ['label' => 'Run 3', 'detail' => 'With docs', 'file' => 'classification.json', 'unseen' => false],
-            ['label' => 'Unseen 1', 'detail' => 'Run 2', 'file' => 'history/v2-holdout.json', 'unseen' => true],
-            ['label' => 'Unseen 1', 'detail' => 'Run 3', 'file' => 'holdout.json', 'unseen' => true],
-            ['label' => 'Unseen 2', 'detail' => 'Run 3', 'file' => 'holdout2.json', 'unseen' => true],
+            ['label' => 'Run 3', 'detail' => 'Docs in sorting', 'file' => 'history/v3-classification.json', 'unseen' => false],
+            ['label' => 'Final', 'detail' => 'Docs out', 'file' => 'classification.json', 'unseen' => false],
+            ['label' => 'Unseen 1', 'detail' => 'Final', 'file' => 'holdout.json', 'unseen' => true],
+            ['label' => 'Unseen 2', 'detail' => 'Final', 'file' => 'holdout2.json', 'unseen' => true],
         ];
 
         $history = collect($columns)->map(function ($c) use ($read) {

@@ -33,7 +33,7 @@ export function CodeLines({
 
     return (
         <div className={cn('overflow-x-auto', className)}>
-            <table className="w-full border-collapse font-mono text-[12px] leading-5">
+            <table className="font-code w-full border-collapse text-[12px] leading-5">
                 <tbody>
                     {lines.map((line) => {
                         const run = runStart.get(line.n);

@@ -29,13 +29,13 @@ export default function Code({ tree, history }: { tree: { dir: string; files: st
                     <div className="divide-line divide-y">
                         {tree.map((group) => (
                             <div key={group.dir} className="px-5 py-3">
-                                <p className="text-ink-3 mb-1 font-mono text-[12px]">{group.dir}</p>
+                                <p className="text-ink-3 font-code mb-1 text-[12px]">{group.dir}</p>
                                 <ul>
                                     {group.files.map((path) => (
                                         <li key={path}>
                                             <Link
                                                 href={`/code/${path}`}
-                                                className="text-ink-2 hover:text-ink flex items-center gap-2 py-0.5 font-mono text-[12px] leading-5"
+                                                className="text-ink-2 hover:text-ink font-code flex items-center gap-2 py-0.5 text-[12px] leading-5"
                                             >
                                                 <FileCode2 className="text-ink-3 size-3.5 shrink-0" strokeWidth={1.5} />
                                                 {path.slice(group.dir.length + 1)}
@@ -57,7 +57,7 @@ export default function Code({ tree, history }: { tree: { dir: string; files: st
                                     href={c.ref ? `/code/changes/${c.ref}` : '#'}
                                     className="hover:bg-raised grid grid-cols-[88px_1fr] gap-x-3 px-5 py-2.5 transition-colors duration-150"
                                 >
-                                    <span className="text-ink font-mono text-[12px] leading-5">{c.ref ?? c.sha}</span>
+                                    <span className="text-ink tnum text-[12px] leading-5">{c.ref ?? c.sha}</span>
                                     <span className="min-w-0">
                                         <span className="text-ink block text-[13px] leading-5">{c.subject.replace(/^CHG-\d{4} /, '')}</span>
                                         <span className="text-ink-3 block text-[12px] leading-4">

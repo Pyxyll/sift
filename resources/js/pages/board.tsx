@@ -46,9 +46,7 @@ export default function Board({ view, component, components, counts, tickets }: 
                             )}
                         >
                             {label}
-                            <span
-                                className={cn('tnum font-mono text-[11px]', key === 'attention' && counts.attention > 0 ? 'text-warn' : 'text-ink-3')}
-                            >
+                            <span className={cn('tnum text-[11px]', key === 'attention' && counts.attention > 0 ? 'text-warn' : 'text-ink-3')}>
                                 {counts[key]}
                             </span>
                         </button>
@@ -98,7 +96,7 @@ export default function Board({ view, component, components, counts, tickets }: 
                                             </td>
                                             <td className="max-w-[520px] py-3 pr-4">
                                                 <Link href={`/tickets/${t.key}`} className="text-ink block" onClick={(e) => e.stopPropagation()}>
-                                                    <span className="text-ink-3 mr-2 font-mono text-[12px]">{t.key}</span>
+                                                    <span className="text-ink-3 tnum mr-2 text-[12px]">{t.key}</span>
                                                     {t.title}
                                                 </Link>
                                                 <span className="text-ink-3 mt-0.5 flex items-center gap-2 text-[12px]">
@@ -121,7 +119,7 @@ export default function Board({ view, component, components, counts, tickets }: 
                                             </td>
                                             <td
                                                 className={cn(
-                                                    'tnum py-3 pr-5 text-right align-top font-mono text-[12px]',
+                                                    'tnum py-3 pr-5 text-right align-top text-[12px]',
                                                     !closed && due.overdue ? 'text-bad' : 'text-ink-3',
                                                 )}
                                             >

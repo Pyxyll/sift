@@ -1,4 +1,4 @@
-import { Card, CardHeader, Dot, Mono, PageHeader } from '@/components/ui';
+import { Card, CardHeader, Code, Dot, Mono, PageHeader } from '@/components/ui';
 import { ago, ms } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
@@ -94,7 +94,7 @@ function Section({ id, title, tool, meta, children }: { id: string; title: strin
             <CardHeader title={title} meta={meta}>
                 {tool && (
                     <span className="text-ink-3 hidden text-[12px] sm:inline">
-                        Read by <Mono className="text-ink-2">{tool}</Mono>
+                        Read by <Code className="text-ink-2">{tool}</Code>
                     </span>
                 )}
             </CardHeader>
@@ -244,10 +244,10 @@ export default function Records({ about, components, health, changes, runbooks, 
                                         {e.count.toLocaleString('en-IE')} times since {ago(e.first_seen_at)}, last {ago(e.last_seen_at)}
                                     </span>
                                 </div>
-                                <p className="text-ink mt-1 font-mono text-[12px] leading-5 break-all">{e.title}</p>
+                                <p className="text-ink font-code mt-1 text-[12px] leading-5 break-all">{e.title}</p>
                                 <ul className="mt-1">
                                     {e.frames.map((f, i) => (
-                                        <li key={i} className="text-ink-3 font-mono text-[12px] leading-5">
+                                        <li key={i} className="text-ink-3 font-code text-[12px] leading-5">
                                             at {f.function} (
                                             <Link
                                                 href={`/code/${f.path}?lines=${f.line}#L${Math.max(1, f.line - 6)}`}
@@ -360,7 +360,7 @@ function Runbooks({ runbooks, target }: { runbooks: Runbook[]; target: string | 
                                     strokeWidth={1.5}
                                 />
                                 <span className="text-ink text-[13px]">{r.title}</span>
-                                <Mono className="text-ink-3 ml-auto hidden sm:inline">{r.component}</Mono>
+                                <Code className="text-ink-3 ml-auto hidden sm:inline">{r.component}</Code>
                             </button>
                             {expanded && <RunbookBody body={r.body} />}
                         </li>

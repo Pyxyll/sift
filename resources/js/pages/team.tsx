@@ -62,7 +62,7 @@ export default function Team({ engineers }: { engineers: Engineer[] }) {
                                     <span className="text-ink-3">
                                         {e.on_leave ? 'On leave' : `${e.open_tickets} open ${e.open_tickets === 1 ? 'ticket' : 'tickets'}`}
                                     </span>
-                                    <span className="text-ink-2 tnum font-mono">
+                                    <span className="text-ink-2 tnum">
                                         {e.open_points} of {e.capacity_points} points
                                     </span>
                                 </div>

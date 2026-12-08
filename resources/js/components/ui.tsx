@@ -36,16 +36,7 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
 }
 
 export function Select({ className, ...props }: ComponentProps<'select'>) {
-    return (
-        <select
-            className={cn(
-                fieldBase,
-                'select-chevron h-8 appearance-none pr-7 text-[13px]',
-                className,
-            )}
-            {...props}
-        />
-    );
+    return <select className={cn(fieldBase, 'select-chevron h-8 appearance-none pr-7 text-[13px]', className)} {...props} />;
 }
 
 export function Label({ className, ...props }: ComponentProps<'label'>) {
@@ -69,7 +60,12 @@ export function CardHeader({ title, meta, children, className }: { title: ReactN
 }
 
 export function Mono({ className, ...props }: ComponentProps<'span'>) {
-    return <span className={cn('tnum font-mono text-[12px]', className)} {...props} />;
+    return <span className={cn('tnum text-[12px]', className)} {...props} />;
+}
+
+/** Code, tool names and paths: the only text that isn't set in Allo. */
+export function Code({ className, ...props }: ComponentProps<'code'>) {
+    return <code className={cn('font-code text-[12px]', className)} {...props} />;
 }
 
 export function Dot({ className }: { className?: string }) {

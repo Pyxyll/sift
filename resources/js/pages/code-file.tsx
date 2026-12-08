@@ -41,7 +41,7 @@ export default function CodeFile({
                 {org}'s code
             </Link>
             <header className="pb-6">
-                <h1 className="font-mono text-[18px] leading-7 font-medium break-all">{path}</h1>
+                <h1 className="font-code text-[18px] leading-7 font-medium break-all">{path}</h1>
                 <p className="text-ink-3 mt-1 text-[13px]">{lines.length} lines. The left column shows which change last touched each line.</p>
             </header>
 
@@ -59,7 +59,7 @@ export default function CodeFile({
                                         href={c.ref ? `/code/changes/${c.ref}` : '#'}
                                         className="hover:bg-raised block px-5 py-2 transition-colors duration-150"
                                     >
-                                        <span className="text-ink font-mono text-[12px]">{c.ref ?? c.sha}</span>
+                                        <span className="text-ink tnum text-[12px]">{c.ref ?? c.sha}</span>
                                         <span className="text-ink-2 block text-[13px] leading-5">{c.subject.replace(/^CHG-\d{4} /, '')}</span>
                                         <span className="text-ink-3 block text-[12px] leading-4">
                                             {c.author}, {ago(c.date)}

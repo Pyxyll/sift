@@ -152,14 +152,14 @@ function StepRow({ step, last }: { step: Step; last: boolean }) {
                         </span>
                         {text && <span className="text-ink-3 mt-0.5 line-clamp-2 block text-[12px] leading-4">{text}</span>}
                     </span>
-                    <span className="text-ink-3 tnum flex shrink-0 items-center gap-2 pt-0.5 font-mono text-[11px]">
+                    <span className="text-ink-3 tnum flex shrink-0 items-center gap-2 pt-0.5 text-[11px]">
                         {step.latency_ms > 0 && <span>{ms(step.latency_ms)}</span>}
                         {step.cost_usd > 0 && <span className="text-ink-2">{usd(step.cost_usd, { precise: true })}</span>}
                         <ChevronRight className={cn('size-3.5 transition-transform duration-150', open && 'rotate-90')} strokeWidth={1.5} />
                     </span>
                 </button>
                 {open && (
-                    <dl className="bg-raised text-ink-2 mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-[var(--radius-control)] px-3 py-2 font-mono text-[11px] leading-4">
+                    <dl className="bg-raised text-ink-2 font-code mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-[var(--radius-control)] px-3 py-2 text-[11px] leading-4">
                         <dt className="text-ink-3">Status</dt>
                         <dd>{step.status}</dd>
                         {step.model && (
@@ -227,7 +227,7 @@ export function RouteTimeline({ run, running, imported = false }: { run: Run | n
                 title="Route"
                 meta={running ? 'In progress' : run.status === 'failed' ? 'Failed' : `${calls} model ${calls === 1 ? 'call' : 'calls'}`}
             >
-                <span className="text-ink tnum font-mono text-[12px]">{usd(run.cost_usd, { precise: true })}</span>
+                <span className="text-ink tnum text-[12px]">{usd(run.cost_usd, { precise: true })}</span>
             </CardHeader>
             {run.mode === 'baseline' && run.mode_reason && (
                 <p className="border-line bg-warn-soft text-warn border-b px-5 py-3 text-[13px]">{run.mode_reason}</p>
@@ -253,7 +253,7 @@ export function RouteTimeline({ run, running, imported = false }: { run: Run | n
                 ].map(([k, v]) => (
                     <div key={k} className="border-line border-r px-5 py-3 last:border-0">
                         <p className="text-ink-3">{k}</p>
-                        <p className="text-ink tnum mt-0.5 font-mono">{v}</p>
+                        <p className="text-ink tnum mt-0.5">{v}</p>
                     </div>
                 ))}
             </footer>

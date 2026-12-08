@@ -39,7 +39,7 @@ export default function TicketPage({ ticket, run, events, docs, options }: Props
             </Link>
 
             <header className="pb-6">
-                <p className="text-ink-3 font-mono text-[12px]">{ticket.key}</p>
+                <p className="text-ink-3 tnum text-[12px]">{ticket.key}</p>
                 <h1 className="mt-1 max-w-3xl text-[24px] leading-[30px] font-medium tracking-[-0.01em] text-balance">{ticket.title}</h1>
                 <div className="text-ink-2 mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
                     <StatusLabel status={ticket.status} />
@@ -168,7 +168,7 @@ function Redacted({ text }: { text: string }) {
         <>
             {parts.map((p, i) =>
                 /^\[[A-Z]+_\d+\]$/.test(p) ? (
-                    <span key={i} className="bg-raised text-ink-2 rounded-[4px] px-1 font-mono text-[12px]">
+                    <span key={i} className="bg-raised text-ink-2 tnum rounded-[4px] px-1 text-[12px]">
                         {p.slice(1, -1).toLowerCase().replace('_', ' ')}
                     </span>
                 ) : (
@@ -245,7 +245,7 @@ function DuplicateNote({ ticket, canAct }: { ticket: TicketDetail; canAct: boole
         <div className="border-line bg-raised flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border px-4 py-3">
             <p className="text-ink-2 text-[13px]">
                 {linked ? 'Linked as a duplicate of ' : 'Might duplicate '}
-                <Link href={`/tickets/${target.key}`} className="text-accent font-mono text-[12px] hover:underline">
+                <Link href={`/tickets/${target.key}`} className="text-accent tnum text-[12px] hover:underline">
                     {target.key}
                 </Link>{' '}
                 <span className="text-ink">{target.title}</span>
@@ -292,7 +292,7 @@ function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refI
         error: `/records#${refId}`,
     }[source];
     return (
-        <Link href={href} className="text-accent font-mono text-[12px] hover:underline">
+        <Link href={href} className={cn('text-accent text-[12px] hover:underline', source === 'code' ? 'font-code' : 'tnum')}>
             {source === 'ticket' || source === 'change' || source === 'doc' || source === 'code' || source === 'error'
                 ? refId
                 : `${humanize(refId)} ${source}`}
@@ -340,7 +340,7 @@ function InvestigationCard({ ticket }: { ticket: TicketDetail }) {
                                                 </Link>
                                             )}
                                             {e.error && (
-                                                <p className="text-ink-3 mt-1 ml-7 font-mono text-[12px] leading-4 break-all">
+                                                <p className="text-ink-3 font-code mt-1 ml-7 text-[12px] leading-4 break-all">
                                                     {e.error.title}
                                                     {e.error.frame && (
                                                         <>
@@ -368,7 +368,7 @@ function InvestigationCard({ ticket }: { ticket: TicketDetail }) {
                             <ol className="space-y-1.5">
                                 {f.steps.map((s, i) => (
                                     <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
-                                        <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
+                                        <span className="text-ink-3 tnum text-[12px]">{i + 1}</span>
                                         {s}
                                     </li>
                                 ))}
@@ -409,7 +409,7 @@ function ReviewCard({ ticket }: { ticket: TicketDetail }) {
                             <ol className="space-y-1 pt-1">
                                 {r.steps.map((s, i) => (
                                     <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
-                                        <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
+                                        <span className="text-ink-3 tnum text-[12px]">{i + 1}</span>
                                         {s}
                                     </li>
                                 ))}
@@ -430,7 +430,7 @@ function AssignmentCard({ ticket, canAct }: { ticket: TicketDetail; canAct: bool
     return (
         <Card>
             <CardHeader title="Who's on it" meta={ticket.due_at ? `Due ${clock(ticket.due_at)}` : undefined}>
-                {ticket.due_at && <span className={cn('font-mono text-[12px]', due.overdue ? 'text-bad' : 'text-ink-3')}>{due.text}</span>}
+                {ticket.due_at && <span className={cn('tnum text-[12px]', due.overdue ? 'text-bad' : 'text-ink-3')}>{due.text}</span>}
             </CardHeader>
             <div className="space-y-4 px-5 py-4">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -492,13 +492,13 @@ function ScoreTable({ candidates, assigneeId }: { candidates: NonNullable<Ticket
                                 <span className="text-ink">{c.name}</span>
                                 {c.excluded && <span className="text-ink-3 ml-2">{c.excluded}</span>}
                             </td>
-                            <td className="tnum px-3 py-2 text-right font-mono">{sign(c.expertise_points)}</td>
-                            <td className="tnum px-3 py-2 text-right font-mono">{sign(c.experience_points)}</td>
-                            <td className="tnum px-3 py-2 text-right font-mono" title={`${c.open_points} of ${c.capacity} points in use`}>
+                            <td className="tnum px-3 py-2 text-right">{sign(c.expertise_points)}</td>
+                            <td className="tnum px-3 py-2 text-right">{sign(c.experience_points)}</td>
+                            <td className="tnum px-3 py-2 text-right" title={`${c.open_points} of ${c.capacity} points in use`}>
                                 {sign(c.load_points)}
                             </td>
-                            <td className="tnum px-3 py-2 text-right font-mono">{sign(c.security_points)}</td>
-                            <td className="tnum px-3 py-2 text-right font-mono font-medium">{c.total.toFixed(1)}</td>
+                            <td className="tnum px-3 py-2 text-right">{sign(c.security_points)}</td>
+                            <td className="tnum px-3 py-2 text-right font-medium">{c.total.toFixed(1)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -665,14 +665,14 @@ function ActivityCard({ events }: { events: TicketEvent[] }) {
                                     <span className="text-ink truncate">{e.actor_name.split(' ')[0]}</span>
                                 </>
                             ) : (
-                                <span className="text-ink-3 font-mono text-[12px]">{e.actor === 'rules' ? 'rules' : e.actor}</span>
+                                <span className="text-ink-3 tnum text-[12px]">{e.actor === 'rules' ? 'rules' : e.actor}</span>
                             )}
                         </span>
                         <span className="text-ink min-w-0 text-[13px] leading-5">
                             {describe(e)}
                             {e.note && e.action !== 'notified' && <span className="text-ink-3 block text-[12px] leading-4">{e.note}</span>}
                         </span>
-                        <span className="text-ink-3 hidden font-mono text-[11px] sm:block">{clock(e.created_at)}</span>
+                        <span className="text-ink-3 tnum hidden text-[11px] sm:block">{clock(e.created_at)}</span>
                     </li>
                 ))}
             </ol>

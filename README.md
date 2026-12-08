@@ -123,6 +123,10 @@ The tests use a scripted stand-in for Claude, so every failure path (invalid ans
 
 `compose.yaml` runs one image as `web`, `worker` and `scheduler` next to Postgres, and works as a Coolify Docker Compose resource. Set `APP_KEY`, `APP_URL`, `DB_PASSWORD` and, to turn the models on, `ANTHROPIC_API_KEY`. The web container migrates on start and seeds a fresh install; the scheduler resets the demo every night at 03:00 UTC.
 
+## Type
+
+Set in [Allo](https://github.com/joshpuckett/allo) by Josh Puckett, under the SIL Open Font License 1.1, using its Friendly variable build. Code is set in Geist Mono.
+
 ## Where things are
 
 ```

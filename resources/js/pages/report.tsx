@@ -46,8 +46,8 @@ export default function Report({ examples, recent }: { examples: Example[]; rece
                         The real part. The triage tool {org}'s engineers use: three Claude models and plain code that sort each ticket and pass it on.
                     </Setup>
                     <Setup term={`${org}'s records`}>
-                        Past tickets, runbooks, recent changes, service health and docs, written for this demo. When Sift investigates, these are all
-                        it can read.{' '}
+                        Past tickets, runbooks, recent changes, service health, errors, docs and code, written for this demo. When Sift investigates,
+                        these are all it can read.{' '}
                         <Link href="/records" className="text-accent whitespace-nowrap hover:underline">
                             See every record
                         </Link>
@@ -186,7 +186,7 @@ export default function Report({ examples, recent }: { examples: Example[]; rece
                                             <span className="min-w-0">
                                                 <span className="text-ink block truncate text-[13px]">{t.title}</span>
                                                 <span className="text-ink-3 flex items-center gap-2 text-[12px]">
-                                                    <span className="font-mono">{t.key}</span>
+                                                    <span className="tnum">{t.key}</span>
                                                     <span>{ago(t.created_at)}</span>
                                                 </span>
                                             </span>

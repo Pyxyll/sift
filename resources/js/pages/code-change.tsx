@@ -37,8 +37,8 @@ export default function CodeChange({ change, logged }: { change: Change; logged:
             </Link>
             <header className="max-w-3xl pb-6">
                 <p className="text-ink-3 flex flex-wrap gap-x-3 text-[12px]">
-                    <span className="font-mono">{change.ref}</span>
-                    <span className="font-mono">{change.sha}</span>
+                    <span className="tnum">{change.ref}</span>
+                    <span className="tnum">{change.sha}</span>
                     <span>
                         {change.author}, {ago(change.date)}
                     </span>
@@ -68,9 +68,9 @@ export default function CodeChange({ change, logged }: { change: Change; logged:
                         <CardHeader
                             title={
                                 file.status === 'deleted' ? (
-                                    <span className="font-mono text-[13px]">{file.path}</span>
+                                    <span className="font-code text-[13px]">{file.path}</span>
                                 ) : (
-                                    <Link href={`/code/${file.path}`} className="hover:text-accent font-mono text-[13px]">
+                                    <Link href={`/code/${file.path}`} className="hover:text-accent font-code text-[13px]">
                                         {file.path}
                                     </Link>
                                 )
@@ -78,7 +78,7 @@ export default function CodeChange({ change, logged }: { change: Change; logged:
                             meta={file.status === 'modified' ? undefined : file.status === 'added' ? 'New file' : 'Deleted'}
                         />
                         <div className="overflow-x-auto py-2">
-                            <table className="w-full border-collapse font-mono text-[12px] leading-5">
+                            <table className="font-code w-full border-collapse text-[12px] leading-5">
                                 <tbody>
                                     {file.hunks.map((hunk, h) => [
                                         <tr key={`h${h}`} className="text-ink-3">

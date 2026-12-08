@@ -50,7 +50,7 @@ function Persona() {
             <label htmlFor="persona" className="text-ink-3 flex items-center justify-between text-[12px]">
                 Acting as
                 {persona && unread > 0 && (
-                    <Link href="/board?view=mine" className="text-accent font-mono text-[11px] hover:underline">
+                    <Link href="/board?view=mine" className="text-accent tnum text-[11px] hover:underline">
                         {unread} new
                     </Link>
                 )}
@@ -83,8 +83,7 @@ function AiStatus() {
             <span>
                 {on ? (
                     <>
-                        Claude is on. <span className="tnum font-mono">{usd(ai.spent_today, { precise: true })}</span> of {usd(ai.daily_limit)} spent
-                        today
+                        Claude is on. <span className="tnum">{usd(ai.spent_today, { precise: true })}</span> of {usd(ai.daily_limit)} spent today
                     </>
                 ) : (
                     <>Claude is off, so the rules are sorting tickets</>
@@ -101,7 +100,7 @@ function Sidebar({ url, onNavigate }: { url: string; onNavigate?: () => void }) 
             <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5 px-2.5">
                 <TierMarker tier={3} size="lg" />
                 <span className="text-[17px] leading-none font-semibold tracking-[-0.01em]">Sift</span>
-                <span className="text-ink-3 ml-auto font-mono text-[11px]">{org}</span>
+                <span className="text-ink-3 tnum ml-auto text-[11px]">{org}</span>
             </Link>
 
             <nav className="space-y-0.5" aria-label="Main">

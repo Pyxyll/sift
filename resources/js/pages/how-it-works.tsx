@@ -112,7 +112,7 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                                         <ModelTag model={r.model} />
                                         <p className="text-ink mt-1.5 text-[13px] font-medium">{r.job}</p>
                                         {price(r.model) && (
-                                            <p className="text-ink-3 font-mono text-[11px]">
+                                            <p className="text-ink-3 tnum text-[11px]">
                                                 ${price(r.model).input.toFixed(2)} / ${price(r.model).output.toFixed(2)}
                                             </p>
                                         )}
@@ -218,7 +218,7 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                             ].map(([k, v]) => (
                                 <div key={k} className="flex justify-between px-5 py-2.5">
                                     <dt className="text-ink-2">{k}</dt>
-                                    <dd className="text-ink tnum font-mono text-[12px]">{v}</dd>
+                                    <dd className="text-ink tnum text-[12px]">{v}</dd>
                                 </div>
                             ))}
                         </dl>

@@ -1,14 +1,16 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
+@import 'allo-font/friendly';
 @import '@fontsource-variable/geist-mono';
 
 /*
- * Sift design tokens. Graphite neutrals, one cobalt-ink accent, quiet chrome.
+ * Sift design tokens. Graphite neutrals, one cobalt-ink accent, quiet chrome, Allo throughout.
  * The colour goes into the route timeline and the evaluation chart.
  */
 @theme {
-    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Allo (SIL OFL 1.1) for every word and figure; a monospace only where the text is code. */
+    --font-sans: 'Allo', ui-sans-serif, system-ui, sans-serif;
+    --font-code: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: var(--font-code);
 
     --color-page: #fafafa;
     --color-card: #ffffff;
@@ -48,7 +50,6 @@
 
     body {
         @apply bg-page text-ink font-sans text-[14px] leading-5;
-        font-feature-settings: 'ss01' off;
     }
 
     :focus-visible {
@@ -143,7 +144,7 @@
         @apply marker:text-ink-3 list-decimal marker:font-mono marker:text-[12px];
     }
     .doc-body code {
-        @apply bg-raised text-ink rounded-[4px] px-1 py-0.5 font-mono text-[12px];
+        @apply bg-raised text-ink font-code rounded-[4px] px-1 py-0.5 text-[12px];
     }
     .doc-body table {
         @apply border-line w-full border-collapse overflow-hidden rounded-[var(--radius-control)] border text-[13px] leading-5;

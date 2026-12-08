@@ -38,7 +38,7 @@ export function PriorityLabel({ priority, long = false }: { priority: Priority |
     return (
         <span className={cn('inline-flex items-center gap-1.5 text-[13px]', p.text)}>
             <span aria-hidden className={cn('size-1.5 rounded-full', p.dot)} />
-            <span className="font-mono text-[12px]">{priority}</span>
+            <span className="tnum text-[12px]">{priority}</span>
             {long && <span>{p.label}</span>}
         </span>
     );
@@ -47,12 +47,7 @@ export function PriorityLabel({ priority, long = false }: { priority: Priority |
 export function ModelTag({ model, className }: { model: string | null; className?: string }) {
     if (!model) return null;
     return (
-        <span
-            className={cn(
-                'border-line bg-raised text-ink-2 inline-flex h-5 items-center rounded-[5px] border px-1.5 font-mono text-[11px]',
-                className,
-            )}
-        >
+        <span className={cn('border-line bg-raised text-ink-2 tnum inline-flex h-5 items-center rounded-[5px] border px-1.5 text-[11px]', className)}>
             {modelName(model)}
         </span>
     );

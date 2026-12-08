@@ -1,4 +1,4 @@
-import { Card, CardHeader, Mono } from '@/components/ui';
+import { Card, CardHeader, Code } from '@/components/ui';
 import { ago } from '@/lib/format';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
@@ -43,9 +43,9 @@ export default function Doc({ doc, related }: { doc: DocRow & { html: string }; 
                     <Card>
                         <CardHeader title="Who reads this" />
                         <p className="text-ink-2 px-5 py-4 text-[13px] leading-5">
-                            Sonnet can find this page with <Mono className="text-ink">search_docs</Mono> and open it with{' '}
-                            <Mono className="text-ink">read_doc</Mono>. Engineers see it on tickets that share enough of its words. A citation of{' '}
-                            <Mono className="text-ink">{doc.slug}</Mono> on a ticket links here.
+                            Sonnet can find this page with <Code className="text-ink">search_docs</Code> and open it with{' '}
+                            <Code className="text-ink">read_doc</Code>. Engineers see it on tickets that share enough of its words. A citation of{' '}
+                            <Code className="text-ink">{doc.slug}</Code> on a ticket links here.
                         </p>
                     </Card>
                     {related.length > 0 && (

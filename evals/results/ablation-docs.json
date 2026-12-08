@@ -1,0 +1,156 @@
+{
+  "description": "Run 3 experiment: the sorting step with and without related docs, plus a repeat of the docs runs to see run-to-run variation. docs-run3 is run 3 itself; docs-rep2 repeats it; no-docs passes no pages.",
+  "generated_at": "2026-12-08",
+  "rows": [
+    {
+      "label": "docs-run3",
+      "runner": "Sonnet 5.5",
+      "dataset": "holdout2",
+      "all_three": 0.917,
+      "priority": 0.917,
+      "category": 0.917,
+      "component": 1,
+      "cost": 0.002785
+    },
+    {
+      "label": "docs-run3",
+      "runner": "Haiku 5.5",
+      "dataset": "holdout2",
+      "all_three": 0.583,
+      "priority": 0.75,
+      "category": 0.75,
+      "component": 0.909,
+      "cost": 0.00019
+    },
+    {
+      "label": "docs-run3",
+      "runner": "Sonnet 5.5",
+      "dataset": "holdout",
+      "all_three": 0.824,
+      "priority": 0.824,
+      "category": 0.941,
+      "component": 1,
+      "cost": 0.002784
+    },
+    {
+      "label": "docs-run3",
+      "runner": "Haiku 5.5",
+      "dataset": "holdout",
+      "all_three": 0.706,
+      "priority": 0.824,
+      "category": 0.941,
+      "component": 0.933,
+      "cost": 0.00018
+    },
+    {
+      "label": "docs-run3",
+      "runner": "Sonnet 5.5",
+      "dataset": "main",
+      "all_three": 0.755,
+      "priority": 0.878,
+      "category": 0.898,
+      "component": 0.936,
+      "cost": 0.002922
+    },
+    {
+      "label": "docs-run3",
+      "runner": "Haiku 5.5",
+      "dataset": "main",
+      "all_three": 0.694,
+      "priority": 0.714,
+      "category": 0.918,
+      "component": 0.936,
+      "cost": 0.0002
+    },
+    {
+      "label": "docs-rep2",
+      "runner": "Haiku 5.5",
+      "dataset": "main",
+      "all_three": 0.714,
+      "priority": 0.755,
+      "category": 0.939,
+      "component": 0.915,
+      "cost": 0.000187
+    },
+    {
+      "label": "no-docs",
+      "runner": "Haiku 5.5",
+      "dataset": "main",
+      "all_three": 0.776,
+      "priority": 0.816,
+      "category": 0.939,
+      "component": 0.957,
+      "cost": 0.000168
+    },
+    {
+      "label": "docs-rep2",
+      "runner": "Haiku 5.5",
+      "dataset": "holdout",
+      "all_three": 0.706,
+      "priority": 0.824,
+      "category": 0.941,
+      "component": 0.933,
+      "cost": 0.000182
+    },
+    {
+      "label": "no-docs",
+      "runner": "Haiku 5.5",
+      "dataset": "holdout",
+      "all_three": 0.882,
+      "priority": 0.941,
+      "category": 1,
+      "component": 0.933,
+      "cost": 0.000164
+    },
+    {
+      "label": "docs-rep2",
+      "runner": "Haiku 5.5",
+      "dataset": "holdout2",
+      "all_three": 0.667,
+      "priority": 0.833,
+      "category": 0.833,
+      "component": 0.909,
+      "cost": 0.000179
+    },
+    {
+      "label": "no-docs",
+      "runner": "Haiku 5.5",
+      "dataset": "holdout2",
+      "all_three": 0.833,
+      "priority": 0.917,
+      "category": 0.833,
+      "component": 1,
+      "cost": 0.000171
+    },
+    {
+      "label": "no-docs",
+      "runner": "Sonnet 5.5",
+      "dataset": "holdout",
+      "all_three": 0.882,
+      "priority": 0.882,
+      "category": 1,
+      "component": 1,
+      "cost": 0.002781
+    },
+    {
+      "label": "no-docs",
+      "runner": "Sonnet 5.5",
+      "dataset": "holdout2",
+      "all_three": 0.833,
+      "priority": 0.917,
+      "category": 0.833,
+      "component": 1,
+      "cost": 0.002444
+    },
+    {
+      "label": "docs-rep2",
+      "runner": "Sonnet 5.5",
+      "dataset": "holdout2",
+      "all_three": 0.917,
+      "priority": 0.917,
+      "category": 0.917,
+      "component": 1,
+      "cost": 0.002781
+    }
+  ]
+}

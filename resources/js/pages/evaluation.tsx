@@ -153,59 +153,106 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
     );
 }
 
+interface HistoryColumn {
+    label: string;
+    detail: string;
+    unseen: boolean;
+    size: number;
+    all_three: Record<string, number>;
+}
+
 const CHANGES = [
-    "The duplicate check only saw candidate titles, so two reports of the same error code looked unrelated. It now sees each candidate's priority and the start of its text.",
-    'A duplicate takes the priority of the open ticket it repeats. The guide never said so, and every duplicate label assumed it.',
-    'The priority guide said "money or data at risk" without saying for whom. It now spells out what makes a ticket P1 or P2.',
-    'The prompt called injected instructions a sign of spam, so Haiku filed a real problem as spam. It now ignores the instruction and sorts the problem.',
-    'Six labels contradicted the written guide and were corrected. Each one is listed in evals/ITERATIONS.md.',
+    {
+        after: 'After run 1',
+        items: [
+            "The duplicate check only saw candidate titles, so two reports of the same error code looked unrelated. It now sees each candidate's priority and the start of its text.",
+            'A duplicate takes the priority of the open ticket it repeats. The guide never said so, and every duplicate label assumed it.',
+            'The priority guide said "money or data at risk" without saying for whom. It now spells out what makes a ticket P1 or P2.',
+            'The prompt called injected instructions a sign of spam, so Haiku filed a real problem as spam. It now sorts the real problem.',
+            'Six labels contradicted the written guide and were corrected.',
+        ],
+    },
+    {
+        after: 'After run 2',
+        items: [
+            'Larkspur got a docs set. Code gives Haiku the closest pages, and Sonnet can search and read them. Twelve new unseen tickets were written before this run, because the first unseen set had been read by then.',
+        ],
+    },
 ];
 
-function Iterations({ first, current, holdout }: { first: ClassificationEval; current: ClassificationEval; holdout: ClassificationEval | null }) {
-    const find = (e: ClassificationEval | null, name: string) => e?.runs.find((r) => r.name === name)?.accuracy.all_three;
+function Iterations({ history }: { history: HistoryColumn[] }) {
+    const names = ['Rules', 'Haiku 5.5', 'Sonnet 5.5'];
     const cell = (v: number | undefined) => (v === undefined ? '—' : pct(v));
     return (
         <Card className="mt-6">
-            <CardHeader title="Before and after the first round of fixes" meta="All three fields right" />
-            <div className="grid gap-6 px-5 py-5 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-10">
-                <div>
-                    <table className="w-full text-[13px]">
-                        <thead>
-                            <tr className="border-line text-ink-3 border-b text-right text-[12px]">
-                                <th className="pb-2 text-left font-normal">Approach</th>
-                                <th className="pb-2 pl-3 font-normal">First run</th>
-                                <th className="pb-2 pl-3 font-normal">After fixes</th>
-                                <th className="pb-2 pl-3 font-normal">Unseen</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-line tnum divide-y font-mono text-[12px]">
-                            {current.runs.map((r) => (
-                                <tr key={r.name} className="text-right">
-                                    <td className="text-ink py-2.5 text-left font-sans text-[13px]">{r.name}</td>
-                                    <td className="text-ink-3 py-2.5 pl-3">{cell(find(first, r.name))}</td>
-                                    <td className="text-ink-2 py-2.5 pl-3">{cell(r.accuracy.all_three)}</td>
-                                    <td className={cn('py-2.5 pl-3', r.model ? 'text-ink' : 'text-ink-2')}>{cell(find(holdout, r.name))}</td>
-                                </tr>
+            <CardHeader title="How the numbers moved" meta="All three fields right, on each set of tickets" />
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[720px] text-[13px]">
+                    <thead>
+                        <tr className="text-ink-3 text-right text-[12px]">
+                            <th className="pt-3 pl-5 text-left font-normal" rowSpan={2}>
+                                Approach
+                            </th>
+                            {history.map((c, i) => (
+                                <th
+                                    key={i}
+                                    className={cn('pt-3 pr-5 font-normal', c.unseen && i > 0 && !history[i - 1].unseen && 'border-line border-l')}
+                                >
+                                    <span className={cn(c.unseen ? 'text-ink-2' : 'text-ink-3')}>{c.label}</span>
+                                </th>
                             ))}
-                        </tbody>
-                    </table>
-                    <p className="text-ink-3 mt-3 text-[12px] leading-4">
-                        First run and after fixes: {first.dataset.size} tickets. Unseen: {holdout ? holdout.dataset.size : 'not run yet'}
-                        {holdout && ' tickets written after the first run and never tuned on, so that column is the fairer check'}.
-                    </p>
-                </div>
-                <div>
-                    <p className="text-ink-2 mb-2 text-[13px]">What the first run exposed, and what changed</p>
-                    <ol className="space-y-2">
-                        {CHANGES.map((c, i) => (
-                            <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
-                                <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
-                                {c}
-                            </li>
+                        </tr>
+                        <tr className="border-line text-ink-3 border-b text-right text-[12px]">
+                            {history.map((c, i) => (
+                                <th
+                                    key={i}
+                                    className={cn('pr-5 pb-2.5 font-normal', c.unseen && i > 0 && !history[i - 1].unseen && 'border-line border-l')}
+                                >
+                                    {c.detail}, <span className="tnum">{c.size}</span>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-line tnum divide-y font-mono text-[12px]">
+                        {names.map((name) => (
+                            <tr key={name} className="text-right">
+                                <td className="text-ink py-2.5 pl-5 text-left font-sans text-[13px]">{name}</td>
+                                {history.map((c, i) => (
+                                    <td
+                                        key={i}
+                                        className={cn(
+                                            'py-2.5 pr-5',
+                                            i === history.length - 1 ? 'text-ink' : 'text-ink-2',
+                                            c.unseen && i > 0 && !history[i - 1].unseen && 'border-line border-l',
+                                        )}
+                                    >
+                                        {cell(c.all_three[name])}
+                                    </td>
+                                ))}
+                            </tr>
                         ))}
-                    </ol>
-                </div>
+                    </tbody>
+                </table>
             </div>
+            <div className="border-line grid gap-6 border-t px-5 py-5 lg:grid-cols-2">
+                {CHANGES.map((group) => (
+                    <div key={group.after}>
+                        <p className="text-ink-2 mb-2 text-[13px]">{group.after}</p>
+                        <ol className="space-y-2">
+                            {group.items.map((c, i) => (
+                                <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
+                                    <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
+                                    {c}
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                ))}
+            </div>
+            <p className="border-line text-ink-3 border-t px-5 py-3 text-[12px] leading-4">
+                The main set was used to find what to fix, so its later runs are optimistic. Each unseen set was written before the run it was first
+                scored in. Every change, including each corrected label, is in evals/ITERATIONS.md.
+            </p>
         </Card>
     );
 }
@@ -232,13 +279,11 @@ const SERIES: Record<string, string> = { Rules: 'bg-ink-3/35', 'Haiku 5.5': 'bg-
 
 export default function Evaluation({
     classification,
-    first_run,
-    holdout,
+    history,
     redaction,
 }: {
     classification: ClassificationEval | null;
-    first_run: ClassificationEval | null;
-    holdout: ClassificationEval | null;
+    history: HistoryColumn[];
     redaction: RedactionEval | null;
 }) {
     return (
@@ -332,7 +377,7 @@ export default function Evaluation({
                         </div>
                     </Card>
 
-                    {first_run && <Iterations first={first_run} current={classification} holdout={holdout} />}
+                    {history.length > 1 && <Iterations history={history} />}
 
                     {classification.investigation && classification.investigation.runs.length > 0 && (
                         <Investigations runs={classification.investigation.runs} />

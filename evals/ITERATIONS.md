@@ -72,3 +72,25 @@ What's left:
 - The trap tickets still mostly fail at this stage. They need the records, which only the investigation reads.
 
 The whole evaluation, including the smoke test and both runs, cost about $0.40.
+
+## Run 3, 8 December 2026: docs
+
+Larkspur got 34 pages of docs: an engineering wiki and a customer help centre. Two uses were tried. Code passed Haiku the three closest pages when sorting, and Sonnet got `search_docs` and `read_doc` for investigations. Three investigation cases were added whose answer is only in the docs, and 12 new unseen tickets (`holdout2.json`) were written and committed before the run. Labels have been frozen since run 2.
+
+**Investigations: the docs earn their place.** Sonnet found the cause in all 10 cases, including the three that only the docs explain, in 2.4 turns on average for about $0.017 each.
+
+**Sorting: the docs made Haiku worse.** An experiment ran the sorting step with and without the docs, and repeated the docs runs to see how much results move by chance (`results/ablation-docs.json`):
+
+| All three right | Haiku with docs (two runs) | Haiku without docs | Sonnet with docs | Sonnet without docs |
+|---|---|---|---|---|
+| Main, 49 | 69%, 71% | 78% | 76% | 71% (run 2) |
+| Unseen 1, 17 | 71%, 71% | 88% | 82% | 88% |
+| Unseen 2, 12 | 58%, 67% | 83% | 92%, 92% | 83% |
+
+Haiku lost 7 to 25 points with docs on every set, in both runs. For Sonnet the effect is mixed and within noise. Reading the misses, the docs pulled both models towards calling documented behaviour a question and dropping its priority: a widget on an unlisted domain, a locked account, a data request. Haiku also over-escalated more often.
+
+So the sorting step no longer gets the docs (`SIFT_CLASSIFY_WITH_DOCS`, off by default), and the docs stay with the investigation, where they help. Engineers still see the closest pages on each ticket.
+
+The repeat runs also show the noise: the same configuration moved by up to 9 points on the 12-ticket set, about one ticket. Differences smaller than that on these sets mean little.
+
+A label left alone: `trap-bank-hold` is labelled a P3 question, but the revised guide puts questions at P4. Changing it now would make runs 2 and 3 incomparable, so it stays and is counted as a miss.

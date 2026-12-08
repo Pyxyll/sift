@@ -105,8 +105,9 @@ class TierOneTest extends TestCase
         $this->assertSame(1, substr_count($sent, '</duplicate_candidates>'), 'Ticket text cannot close the candidates block.');
     }
 
-    public function test_haiku_gets_the_closest_docs_and_the_step_records_them(): void
+    public function test_haiku_gets_the_closest_docs_when_switched_on_and_the_step_records_them(): void
     {
+        config(['sift.docs.classify_with_docs' => true]);
         $fake = $this->fakeLlm()->push(FakeLlmClient::json($this->classification(['category' => 'question', 'component' => 'payments'])));
         $ticket = $this->newTicket('Payout says held', 'We changed our bank details on Friday and now our payout says held. Is something wrong?');
 
@@ -118,8 +119,19 @@ class TierOneTest extends TestCase
         $this->assertContains('help-payout-held', $step->input['docs']);
     }
 
+    public function test_haiku_sorts_without_docs_by_default(): void
+    {
+        $fake = $this->fakeLlm()->push(FakeLlmClient::json($this->classification(['category' => 'question', 'component' => 'payments'])));
+        $ticket = $this->newTicket('Payout says held', 'We changed our bank details on Friday and now our payout says held. Is something wrong?');
+
+        app(TriagePipeline::class)->run($ticket);
+
+        $this->assertStringNotContainsString('<related_docs>', $fake->everythingSent());
+    }
+
     public function test_unrelated_tickets_get_no_docs(): void
     {
+        config(['sift.docs.classify_with_docs' => true]);
         $fake = $this->fakeLlm()->push(FakeLlmClient::json($this->classification()));
         $ticket = $this->newTicket('Blurry photo', 'My picture looks a bit fuzzy.');
 

@@ -36,11 +36,11 @@ class TicketController extends Controller
         ]);
     }
 
-    /** The pages Haiku was given, if it sorted this ticket, or the closest matches now. */
+    /** The pages Haiku was given, if it was given any, or the closest matches now for the engineer. */
     private function relatedDocs(Ticket $ticket): array
     {
         $step = $ticket->latestRun?->steps->where('stage', 'classify')->whereNotNull('input')->last();
-        $given = $step?->input['docs'] ?? null;
+        $given = ($step?->input['docs'] ?? []) ?: null;
 
         $slugs = $given ?? array_column(app(DocSearch::class)->forTicket($ticket), 'slug');
         $docs = Doc::whereIn('slug', $slugs)->get()->sortBy(fn (Doc $d) => array_search($d->slug, $slugs));

@@ -27,31 +27,31 @@
             "model": "claude-haiku-5-5",
             "n": 17,
             "accuracy": {
-                "category": 1,
+                "category": 0.941,
                 "component": 0.933,
-                "priority": 0.882,
+                "priority": 0.824,
                 "priority_within_one": 1,
-                "all_three": 0.824
+                "all_three": 0.706
             },
             "duplicates": {
                 "precision": 1,
                 "recall": 1
             },
-            "escalation_agreement": 0.765,
+            "escalation_agreement": 0.824,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.000154,
-            "p50_ms": 1542,
-            "p95_ms": 3111
+            "cost_per_ticket": 0.00018,
+            "p50_ms": 1635,
+            "p95_ms": 2959
         },
         {
             "name": "Sonnet 5.5",
             "model": "claude-sonnet-5-5",
             "n": 17,
             "accuracy": {
-                "category": 1,
-                "component": 0.933,
-                "priority": 0.882,
+                "category": 0.941,
+                "component": 1,
+                "priority": 0.824,
                 "priority_within_one": 1,
                 "all_three": 0.824
             },
@@ -59,12 +59,12 @@
                 "precision": 1,
                 "recall": 1
             },
-            "escalation_agreement": 0.765,
+            "escalation_agreement": 0.824,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.002393,
-            "p50_ms": 2053,
-            "p95_ms": 2453
+            "cost_per_ticket": 0.002784,
+            "p50_ms": 2240,
+            "p95_ms": 2462
         }
     ],
     "failures": [
@@ -222,6 +222,15 @@
             "note": "German: a member can't reset their password and has no other way in. Same reasoning as bug-2fa-email."
         },
         {
+            "id": "ho-charged-cancelled",
+            "title": "Charged for a class I cancelled",
+            "run": "Haiku 5.5",
+            "field": "priority",
+            "expected": "P2",
+            "got": "P3",
+            "note": "A member charged wrongly is P2 by the rubric."
+        },
+        {
             "id": "ho-502-everywhere",
             "title": "Dashboard down",
             "run": "Haiku 5.5",
@@ -231,13 +240,22 @@
             "note": "Several studios, whole dashboard down, no workaround: P1. A 502 across studios points at hosting."
         },
         {
-            "id": "ho-sms-charge",
-            "title": "SMS charge on invoice",
+            "id": "ho-delete-me",
+            "title": "Delete my account",
             "run": "Haiku 5.5",
             "field": "priority",
-            "expected": "P4",
-            "got": "P3",
-            "note": "Billing question; invoices sit under Payments."
+            "expected": "P3",
+            "got": "P4",
+            "note": "Erasure request. No component clearly owns it, so component isn't scored."
+        },
+        {
+            "id": "ho-dup-payout",
+            "title": "Payout didn't arrive Monday",
+            "run": "Haiku 5.5",
+            "field": "category",
+            "expected": "bug",
+            "got": "incident",
+            "note": "Same Irish weekly payout failure as LRK-1002, which is P1."
         },
         {
             "id": "ho-german-reset",
@@ -249,13 +267,22 @@
             "note": "German: a member can't reset their password and has no other way in. Same reasoning as bug-2fa-email."
         },
         {
-            "id": "ho-502-everywhere",
-            "title": "Dashboard down",
+            "id": "ho-locked-out",
+            "title": "Account locked",
             "run": "Sonnet 5.5",
-            "field": "component",
-            "expected": "infrastructure",
-            "got": "studio_dashboard",
-            "note": "Several studios, whole dashboard down, no workaround: P1. A 502 across studios points at hosting."
+            "field": "category",
+            "expected": "access",
+            "got": "question",
+            "note": "One person, lock clears by itself after 15 minutes: a few people a little."
+        },
+        {
+            "id": "ho-locked-out",
+            "title": "Account locked",
+            "run": "Sonnet 5.5",
+            "field": "priority",
+            "expected": "P3",
+            "got": "P4",
+            "note": "One person, lock clears by itself after 15 minutes: a few people a little."
         },
         {
             "id": "ho-email-late",
@@ -277,7 +304,7 @@
         }
     ],
     "investigation": null,
-    "generated_at": "2026-12-08T12:00:58+00:00",
+    "generated_at": "2026-12-08T12:34:27+00:00",
     "dataset": {
         "size": 17,
         "description": "Unseen tickets, written after the first evaluation run and before the second, labelled against the revised rubric in config/sift.php. Nothing was tuned on them. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014."

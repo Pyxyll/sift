@@ -92,8 +92,10 @@ return [
 
     // Duplicates are only linked automatically when both the model and the
     // text similarity agree. Otherwise they're shown as a suggestion.
-    // Larkspur's docs: code passes the closest pages to Haiku, and Sonnet can search and read them.
+    // Larkspur's docs. Sonnet can always search and read them. Passing the closest pages to the
+    // sorting step is off: it made Haiku worse on every test set (evals/ITERATIONS.md, run 3).
     'docs' => [
+        'classify_with_docs' => (bool) env('SIFT_CLASSIFY_WITH_DOCS', false),
         'related' => 3,
         'min_rank' => (float) env('SIFT_DOCS_MIN_RANK', 0.3),
     ],

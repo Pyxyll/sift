@@ -34,7 +34,7 @@ final class Classifier
     {
         $model ??= config('sift.models.classify');
         $candidateKeys = array_column($candidates, 'key');
-        $related = $this->docs->forTicket($ticket, (int) config('sift.docs.related'));
+        $related = config('sift.docs.classify_with_docs') ? $this->docs->forTicket($ticket, (int) config('sift.docs.related')) : [];
         $input = ['candidates' => $candidateKeys, 'docs' => array_column($related, 'slug')];
         $messages = [['role' => 'user', 'content' => $this->ticketMessage($ticket, $candidates, $related)]];
 

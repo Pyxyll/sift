@@ -2,37 +2,38 @@
 
 AI triage for an engineering team's ticket queue. Three Claude models each have one job they have to earn, and code makes every change.
 
-A ticket comes in. Code strips personal data and finds similar open tickets. Haiku sorts it. If it's urgent, security-related or unclear, Sonnet investigates with four read-only tools, and Opus checks that investigation against the records it cited. Code then picks an engineer, sets a due time and tells them. The engineer can accept, correct or override any of it, and every correction is counted.
+A ticket comes in. Code strips personal data, finds similar open tickets and the closest pages in the team's docs. Haiku sorts it. If it's urgent, security-related or unclear, Sonnet investigates with six read-only tools, and Opus checks that investigation against the records it cited. Code then picks an engineer, sets a due time and tells them. The engineer can accept, correct or override any of it, and every correction is counted.
 
 The company in the demo, Larkspur, is made up: a booking and payments platform for fitness studios, with a seven-person team and a backlog. Visitors report problems as one of its customers, and Sift is the tool its engineers would use.
 
-The investigator reads Larkspur's records: past tickets, runbooks, recent changes and service health. They were written for the demo, and some of them explain the example tickets, so the investigation is staged: the model isn't told which record is the cause and has to find it among the rest, but the cause was put there to be found. Every record is listed on the Records page, and each citation on a ticket links to the row it cites. In a real team the same four tools would read the issue tracker, the wiki, the deploy log and monitoring, and nothing else in the pipeline would change.
+The investigator reads Larkspur's records: past tickets, runbooks, recent changes, service health, and 34 pages of docs (an engineering wiki and a customer help centre). They were written for the demo, and some of them explain the example tickets, so the investigation is staged: the model isn't told which record is the cause and has to find it among the rest, but the cause was put there to be found. Every record is listed on the Records page, the docs have their own pages, and each citation on a ticket links to what it cites. In a real team the same tools would read the issue tracker, the wiki, the help centre, the deploy log and monitoring, and nothing else in the pipeline would change.
 
 Redaction, sorting, duplicate detection, assignment, the budgets, the evaluation and the cost figures work the same on any text.
 
-**Status:** built and tested. The rules baseline and redaction results are measured. The model results fill in on the first run with an API key (see [Evaluation](#evaluation)).
+**Status:** built, tested and evaluated with the real models (see [Evaluation](#evaluation)).
 
 ## How a ticket moves
 
 ```
-ticket ──► redact (code) ──► similar open tickets (Postgres) ──► Haiku: sort it
-                                                                    │
-                                    urgent, security or unsure ─────┤
-                                                                    ▼
-                                    Sonnet: investigate (4 read-only tools, ≤ 6 turns)
-                                                                    │
-                                    urgent, security or unsure ─────┤
-                                                                    ▼
-                                    Opus: review against the cited records
-                                                                    │
-                                                                    ▼
-                    assign, set due time, link duplicates, notify (code) ──► engineer
+ticket ──► redact (code) ──► similar tickets + related docs (Postgres) ──► Haiku: sort it
+                                                                           │
+                                           urgent, security or unsure ─────┤
+                                                                           ▼
+                                           Sonnet: investigate (6 read-only tools, ≤ 6 turns)
+                                                                           │
+                                           urgent, security or unsure ─────┤
+                                                                           ▼
+                                           Opus: review against the cited records
+                                                                           │
+                                                                           ▼
+                           assign, set due time, link duplicates, notify (code) ──► engineer
 ```
 
 | Step | Who | Why this one |
 |---|---|---|
 | Remove personal data | Code | The check that keeps data away from the API can't be an API call |
 | Find duplicate candidates | Postgres full-text and trigram search | So the model can only pick from real tickets |
+| Find related docs | Postgres full-text search | 34 short pages don't need embeddings; keyword search with a rank cut-off is measured and enough |
 | Sort every ticket | `claude-haiku-5-5` | Runs on everything, so it has to be fast and cheap; a closed choice from fixed lists |
 | Investigate | `claude-sonnet-5-5` | Choosing what to look at and what matters needs judgement; only runs when needed |
 | Review | `claude-opus-5-5` | A stronger second opinion before an engineer acts on a confident but wrong finding |
@@ -41,7 +42,7 @@ ticket ──► redact (code) ──► similar open tickets (Postgres) ──�
 ## Engineering choices
 
 - **Models propose, code acts.** Every model answer is a JSON schema (structured outputs). Code checks what the schema can't, like ranges and that a duplicate is one it was offered. A bad answer gets one retry with the problems listed; a second bad answer, a refusal or an API error falls back to keyword rules and flags the ticket for a person.
-- **A bounded agent loop with typed tools.** The investigator has four read-only tools with strict input schemas, validated again in code before they run. The loop stops at 6 turns, 60,000 input tokens, 120 seconds, or the ticket's budget, whichever comes first, and records which.
+- **A bounded agent loop with typed tools.** The investigator has six read-only tools with strict input schemas, validated again in code before they run. The loop stops at 6 turns, 60,000 input tokens, 120 seconds, or the ticket's budget, whichever comes first, and records which.
 - **Evidence has to be real.** Every item the investigation cites must match something its tools returned in that run. Anything else is dropped and counted; a finding with no real evidence has its confidence capped.
 - **Step-level logging.** Every stage, model call and tool call is a row with its model, tokens (new, cached, cache writes), latency, cost and status. The ticket page draws it as a timeline; the metrics page aggregates it.
 - **Spend limits.** A daily budget and a per-ticket budget are checked before every call. When either is reached, the rules take over and the page says so.

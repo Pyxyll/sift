@@ -21,10 +21,31 @@ class InsightController extends Controller
             return is_file($path) ? json_decode(file_get_contents($path), true) : null;
         };
 
+        // Each column is one set of tickets scored at one point in the project's history.
+        $columns = [
+            ['label' => 'Run 1', 'detail' => 'First prompt', 'file' => 'history/v1-classification.json', 'unseen' => false],
+            ['label' => 'Run 2', 'detail' => 'After fixes', 'file' => 'history/v2-classification.json', 'unseen' => false],
+            ['label' => 'Run 3', 'detail' => 'With docs', 'file' => 'classification.json', 'unseen' => false],
+            ['label' => 'Unseen 1', 'detail' => 'Run 2', 'file' => 'history/v2-holdout.json', 'unseen' => true],
+            ['label' => 'Unseen 1', 'detail' => 'Run 3', 'file' => 'holdout.json', 'unseen' => true],
+            ['label' => 'Unseen 2', 'detail' => 'Run 3', 'file' => 'holdout2.json', 'unseen' => true],
+        ];
+
+        $history = collect($columns)->map(function ($c) use ($read) {
+            $data = $read($c['file']);
+
+            return $data ? [
+                'label' => $c['label'],
+                'detail' => $c['detail'],
+                'unseen' => $c['unseen'],
+                'size' => $data['dataset']['size'],
+                'all_three' => collect($data['runs'])->mapWithKeys(fn ($r) => [$r['name'] => $r['accuracy']['all_three']]),
+            ] : null;
+        })->filter()->values();
+
         return Inertia::render('evaluation', [
             'classification' => $read('classification.json'),
-            'first_run' => $read('history/v1-classification.json'),
-            'holdout' => $read('holdout.json'),
+            'history' => $history,
             'redaction' => $read('redaction.json'),
         ]);
     }

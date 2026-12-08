@@ -88,6 +88,33 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                     </Card>
 
                     <Card>
+                        <CardHeader title="On top of Jira, not instead of it" />
+                        <div className="text-ink-2 space-y-4 px-5 py-5 text-[14px] leading-[22px]">
+                            <p>
+                                The board here stands in for the tracker a team already uses. Linear and Jira Service Management have AI triage of
+                                their own, and for a real team that's where I'd start. Sift shows the moving parts, and how to check whether a feature
+                                like that works on a team's own tickets.
+                            </p>
+                            <ol className="space-y-1.5">
+                                {[
+                                    'A Jira webhook sends each new issue to Sift.',
+                                    'Sift runs the same pipeline: redaction, sorting, and the investigation and review when needed.',
+                                    "Code writes the result back through Jira's API: fields, assignee, due date, and a comment with the findings and citations.",
+                                    'Corrections made in Jira come back through the same webhook and are counted like the ones made here.',
+                                ].map((step, i) => (
+                                    <li key={i} className="grid grid-cols-[20px_1fr]">
+                                        <span className="text-ink-3 text-[12px] leading-[22px]">{i + 1}</span>
+                                        {step}
+                                    </li>
+                                ))}
+                            </ol>
+                            <p>
+                                The tools would read the team's own systems instead of Larkspur's: Jira for past tickets, Confluence for docs and
+                                runbooks, the deploy log, the error tracker and the repository.
+                            </p>
+                        </div>
+                    </Card>
+                    <Card>
                         <CardHeader title="Why each model has its job" meta="Prices per million tokens, in and out" />
                         <div className="divide-line divide-y">
                             {[

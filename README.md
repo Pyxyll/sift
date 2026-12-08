@@ -1,6 +1,6 @@
 # Sift
 
-AI triage for an engineering team's ticket queue. Three Claude models each have one job they have to earn, and code makes every change.
+An AI triage layer for an engineering team's ticket queue. It's meant to sit on top of the tracker a team already uses, such as Jira or Linear, not to replace it; the board in this demo stands in for that tracker. Three Claude models each have one job they have to earn, and code makes every change.
 
 A ticket comes in. Code strips personal data and finds similar open tickets. Haiku sorts it. If it's urgent, security-related or unclear, Sonnet investigates with eleven read-only tools, following the evidence from errors and the change log down to the line of code at fault, and Opus checks that investigation against the records it cited. Code then picks an engineer, sets a due time and tells them. The engineer can accept, correct or override any of it, and every correction is counted.
 
@@ -11,6 +11,23 @@ Larkspur doesn't run, but it has code: about 60 files of TypeScript with a 17-co
 Redaction, sorting, duplicate detection, assignment, the budgets, the evaluation and the cost figures work the same on any text.
 
 **Status:** built, tested and evaluated with the real models (see [Evaluation](#evaluation)).
+
+## Why build this when Jira and Linear have AI triage
+
+They do. Linear's Triage Intelligence suggests assignees, labels and duplicates. Jira Service Management has AI triage and similar-request detection. Sentry's Seer goes from an error to a root cause in the code. For a real team I'd switch those on before building anything.
+
+Sift is for understanding the moving parts, and for showing how to check whether a feature like that works on a team's own tickets. Vendors publish a single accuracy figure. Sift publishes every run, every miss, what each fix changed, and what each model costs.
+
+## Plugging into Jira
+
+The pipeline only needs tickets in and decisions out. Against Jira:
+
+1. A Jira webhook (issue created) sends the issue to Sift.
+2. Sift runs the same pipeline: redaction, sorting, and the investigation and review when the ticket needs them.
+3. Code writes the result back through Jira's REST API: the fields, assignee and due date, a comment with the findings and their citations, and a link for duplicates.
+4. Corrections engineers make in Jira come back through the same webhook (issue updated) and are counted the way the board's are.
+
+The investigator's tools would read the team's own systems instead of Larkspur's: Jira search for past tickets, Confluence for docs and runbooks, the deploy log, the error tracker, and the repository through git or the GitHub API.
 
 ## How a ticket moves
 

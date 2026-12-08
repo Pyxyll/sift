@@ -5,10 +5,12 @@ namespace Database\Seeders;
 use App\Models\Change;
 use App\Models\Doc;
 use App\Models\Engineer;
+use App\Models\ErrorEvent;
 use App\Models\Runbook;
 use App\Models\ServiceSignal;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
+use App\Triage\Code\LarkspurRepo;
 use App\Triage\Docs\DocFiles;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 /** Resets the demo to the fictional Larkspur team and its backlog. */
 class DemoSeeder extends Seeder
 {
-    public const TABLES = ['engineer_notifications', 'pipeline_steps', 'pipeline_runs', 'ticket_events', 'tickets', 'engineers', 'changes', 'runbooks', 'service_signals', 'docs'];
+    public const TABLES = ['engineer_notifications', 'pipeline_steps', 'pipeline_runs', 'ticket_events', 'tickets', 'engineers', 'changes', 'runbooks', 'service_signals', 'docs', 'error_events'];
 
     public function run(): void
     {
@@ -43,6 +45,17 @@ class DemoSeeder extends Seeder
                 'p95_ms' => $p95, 'notes' => $notes, 'measured_at' => now()->subMinutes(3),
             ]);
         }
+
+        foreach ($data['errors'] as [$key, $component, $level, $title, $count, $firstHours, $lastMinutes, $frames, $context]) {
+            ErrorEvent::create([
+                'key' => $key, 'component' => $component, 'level' => $level, 'title' => $title, 'count' => $count,
+                'first_seen_at' => now()->subMinutes($firstHours * 60), 'last_seen_at' => now()->subMinutes($lastMinutes),
+                'frames' => array_map(fn ($f) => ['function' => $f[0], 'path' => $f[1], 'line' => self::lineOf($f[1], $f[2])], $frames),
+                'context' => $context,
+            ]);
+        }
+
+        app(LarkspurRepo::class)->ensureBuilt(force: ! app()->runningUnitTests());
 
         foreach (DocFiles::all() as $doc) {
             Doc::create([
@@ -81,5 +94,17 @@ class DemoSeeder extends Seeder
                 'action' => 'imported', 'created_at' => $created,
             ]);
         }
+    }
+
+    /** The line in larkspur/code that contains a piece of code, so stack traces stay right when the code changes. */
+    public static function lineOf(string $path, string $needle): int
+    {
+        foreach (file(LarkspurRepo::sourceDir()."/code/{$path}") as $i => $line) {
+            if (str_contains($line, $needle)) {
+                return $i + 1;
+            }
+        }
+
+        throw new \RuntimeException("{$path} has no line containing: {$needle}");
     }
 }

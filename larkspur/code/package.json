@@ -1,0 +1,13 @@
+{
+  "name": "larkspur",
+  "private": true,
+  "workspaces": ["services/*", "apps/*", "shared"],
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "vitest": "2.1.4"
+  }
+}

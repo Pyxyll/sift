@@ -1,0 +1,5 @@
+Subject: {{class_title}} on {{date}} is cancelled
+
+Hi {{first_name}},
+
+Sorry, your class has been cancelled. Anything you paid for it has gone back to your account.

@@ -4,11 +4,14 @@ namespace App\Triage\Review;
 
 use App\Models\Change;
 use App\Models\Doc;
+use App\Models\ErrorEvent;
 use App\Models\Runbook;
 use App\Models\ServiceSignal;
 use App\Models\Ticket;
 use App\Triage\Classification\Classification;
+use App\Triage\Code\CodeRepo;
 use App\Triage\Investigation\Findings;
+use App\Triage\Investigation\SubmitFindings;
 use App\Triage\Llm\LlmClient;
 use App\Triage\Llm\LlmException;
 use App\Triage\Llm\LlmRequest;
@@ -172,6 +175,10 @@ final class Reviewer
             'health' => ($s = ServiceSignal::where('component', $ref)->first())
                 ? "Health of {$ref}: {$s->status}, {$s->error_rate}% errors, p95 {$s->p95_ms}ms. {$s->notes}"
                 : null,
+            'code' => $this->codeRecord($ref),
+            'error' => ($e = ErrorEvent::where('key', $ref)->first())
+                ? "Error {$e->key} ({$e->level}, {$e->count} times, first seen {$e->first_seen_at->toIso8601String()}):\n".$e->stackText()."\nContext: ".json_encode($e->context, JSON_UNESCAPED_SLASHES)
+                : null,
             'doc' => ($d = Doc::where('slug', $ref)->first())
                 ? "Doc page \"{$d->title}\" ({$d->section}, last updated {$d->updated_at->toDateString()}): ".mb_strimwidth($d->body, 0, 2500, '…')
                 : null,
@@ -179,5 +186,20 @@ final class Reviewer
         };
 
         return $body ? "[{$source}:{$ref}]\n{$body}" : null;
+    }
+
+    /** The cited lines with a little context, numbered, and which change last touched them. */
+    private function codeRecord(string $ref): ?string
+    {
+        $cited = SubmitFindings::parseCodeRef($ref);
+        $code = app(CodeRepo::class);
+        $file = $cited ? $code->read($cited['path'], max(1, $cited['start'] - 3), $cited['end'] + 3) : null;
+        if (! $file) {
+            return null;
+        }
+        $lines = collect($file['lines'])->map(fn ($t, $n) => str_pad((string) $n, 4, ' ', STR_PAD_LEFT).($n >= $cited['start'] && $n <= $cited['end'] ? ' >' : '  ')."| {$t}")->implode("\n");
+        $changes = collect($code->blame($cited['path'], $cited['start'], $cited['end']))->pluck('ref')->filter()->unique()->implode(', ');
+
+        return "Code {$cited['path']} lines {$cited['start']}-{$cited['end']} (last changed by {$changes}):\n{$lines}";
     }
 }

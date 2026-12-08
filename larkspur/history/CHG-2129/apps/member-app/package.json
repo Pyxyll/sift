@@ -1,0 +1,9 @@
+{
+  "name": "@larkspur/member-app",
+  "version": "4.17.3",
+  "private": true,
+  "dependencies": {
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  }
+}

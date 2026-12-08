@@ -7,7 +7,7 @@ final class SubmitFindings
 {
     public const NAME = 'submit_findings';
 
-    public const SOURCES = ['ticket', 'change', 'runbook', 'health', 'doc'];
+    public const SOURCES = ['ticket', 'change', 'runbook', 'health', 'doc', 'code', 'error'];
 
     public static function definition(): array
     {
@@ -26,7 +26,7 @@ final class SubmitFindings
                             'type' => 'object',
                             'properties' => [
                                 'source' => ['type' => 'string', 'enum' => self::SOURCES],
-                                'ref' => ['type' => 'string', 'description' => 'Ticket key (LRK-1012), change ref (CHG-214), component key for runbook and health, or page slug for doc.'],
+                                'ref' => ['type' => 'string', 'description' => 'Ticket key (LRK-1012), change ref (CHG-2141), component key for runbook and health, page slug for doc, error key (ERR-4120) for error, or path:line or path:start-end for code.'],
                                 'note' => ['type' => 'string', 'description' => 'What this shows, in one short sentence.'],
                             ],
                             'required' => ['source', 'ref', 'note'],
@@ -84,7 +84,7 @@ final class SubmitFindings
         $dropped = 0;
         foreach ($evidence as $item) {
             $key = $item['source'].':'.trim($item['ref']);
-            if (in_array($key, $seenRefs, true)) {
+            if (in_array($key, $seenRefs, true) || ($item['source'] === 'code' && self::codeWasSeen(trim($item['ref']), $seenRefs))) {
                 $kept[] = ['source' => $item['source'], 'ref' => trim($item['ref']), 'note' => (string) $item['note']];
             } else {
                 $dropped++;
@@ -92,5 +92,40 @@ final class SubmitFindings
         }
 
         return [$kept, $dropped];
+    }
+
+    /**
+     * A code citation counts if every line it names was shown by a tool:
+     * "path:58" or "path:55-60" must sit inside a range some tool returned.
+     */
+    public static function codeWasSeen(string $ref, array $seenRefs): bool
+    {
+        $cited = self::parseCodeRef($ref);
+        if (! $cited) {
+            return false;
+        }
+        foreach ($seenRefs as $seen) {
+            if (! str_starts_with($seen, 'code:')) {
+                continue;
+            }
+            $shown = self::parseCodeRef(substr($seen, 5));
+            if ($shown && $shown['path'] === $cited['path'] && $cited['start'] >= $shown['start'] && $cited['end'] <= $shown['end']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array{path: string, start: int, end: int}|null */
+    public static function parseCodeRef(string $ref): ?array
+    {
+        if (! preg_match('/^([A-Za-z0-9_.\/-]+):(\d+)(?:-(\d+))?$/', $ref, $m)) {
+            return null;
+        }
+        $start = (int) $m[2];
+        $end = isset($m[3]) ? (int) $m[3] : $start;
+
+        return $end >= $start ? ['path' => $m[1], 'start' => $start, 'end' => $end] : null;
     }
 }

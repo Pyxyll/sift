@@ -74,9 +74,10 @@ return [
     // Hard limits on the investigation loop. The loop stops at whichever
     // comes first and records why.
     'investigation' => [
-        'max_turns' => 6,
-        'max_input_tokens' => 60000,
-        'max_seconds' => 120,
+        // Following a trail into the code (error, file, blame, diff) takes more steps than reading records.
+        'max_turns' => 8,
+        'max_input_tokens' => 120000,
+        'max_seconds' => 180,
         'request_timeout_seconds' => 60,
     ],
 

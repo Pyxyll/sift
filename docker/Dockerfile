@@ -4,6 +4,8 @@
 # extensions Laravel and Postgres need.
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl opcache
+# git builds Larkspur's demo repository, which the investigator reads with grep, blame and show.
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 

@@ -141,7 +141,7 @@ MD],
         ['ref' => 'CHG-2141', 'component' => 'notifications', 'kind' => 'config', 'summary' => 'Irish SMS moved to the backup sender ID', 'details' => 'SMS to +353 numbers now uses the backup Twilio sender ID "LRKSPUR2" while the primary is renewed. The backup ID has not yet been registered with Irish carriers.', 'author' => 'kofi', 'at' => $d(2.2)],
         ['ref' => 'CHG-2143', 'component' => 'integrations', 'kind' => 'deploy', 'summary' => 'Webhook payloads include class location', 'details' => 'Booking webhooks now include a location object. Additive change.', 'author' => 'kofi', 'at' => $d(1.9)],
         ['ref' => 'CHG-2146', 'component' => 'auth', 'kind' => 'config', 'summary' => 'Two-factor codes sent by SMS through the notifications service', 'details' => 'Two-factor codes for members with a phone number now go by SMS instead of email, using the notifications service\'s per-country routes.', 'author' => 'priya', 'at' => $d(1.4)],
-        ['ref' => 'CHG-2150', 'component' => 'payments', 'kind' => 'deploy', 'summary' => 'Payments service: new payout batching', 'details' => 'Payout batches are now built per schedule instead of per region, to cut the number of provider calls.', 'author' => 'aoife', 'at' => $d(1.1)],
+        ['ref' => 'CHG-2150', 'component' => 'payments', 'kind' => 'deploy', 'summary' => 'Payments service: new payout batching', 'details' => 'Payout batches are now built per schedule instead of per schedule and currency, to cut the number of provider calls.', 'author' => 'aoife', 'at' => $d(1.1)],
         ['ref' => 'CHG-2151', 'component' => 'member_app', 'kind' => 'deploy', 'summary' => 'Member app 4.18.1: fixes for profile photos', 'details' => 'Profile photo upload fixes on Android.', 'author' => 'tomas', 'at' => $d(0.8)],
         ['ref' => 'CHG-2152', 'component' => 'integrations', 'kind' => 'provider', 'summary' => 'Google Calendar API quota reduced for our project', 'details' => 'Google notified us that our project\'s calendar write quota is reduced while they review usage. Expect slower sync until the review completes.', 'author' => 'google', 'at' => $h(8)],
         ['ref' => 'CHG-2153', 'component' => 'infrastructure', 'kind' => 'config', 'summary' => 'Database maintenance window tonight 23:00-23:30 UTC', 'details' => 'Read-only for up to 30 minutes during the window.', 'author' => 'priya', 'at' => $h(2)],
@@ -157,6 +157,29 @@ MD],
         'integrations' => ['degraded', 2.1, 2200, 'Google Calendar sync lag averaging 3 hours (normally under 15 minutes). Rate-limit responses up sharply.'],
         'reporting' => ['healthy', 0.1, 1800, null],
         'infrastructure' => ['healthy', 0.2, 310, 'All workers healthy on the new cluster.'],
+    ],
+
+    // Grouped errors from the error tracker. Each frame names a function, a file
+    // in larkspur/code, and a piece of code on the line; the seeder finds the line.
+    // [key, component, level, title, count, first seen (hours ago), last seen (minutes ago), frames, context]
+    'errors' => [
+        ['ERR-4120', 'payments', 'error', 'LarkspurError: E_PAYOUT_4002 Batch currency GBP does not match payout account currency EUR', 212, 30, 1790, [
+            ['toError', 'services/payments/src/payouts/run-payouts.ts', "return new LarkspurError('E_PAYOUT_4002'"],
+            ['submitBatch', 'services/payments/src/payouts/run-payouts.ts', 'const error = toError(rejection);'],
+            ['runPayouts', 'services/payments/src/payouts/run-payouts.ts', 'await submitBatch(batch);'],
+        ], ['schedule' => 'weekly', 'batch_currency' => 'GBP', 'rejected' => '212 payouts, all to EUR accounts', 'accepted' => '41 GBP payouts in the same batch']],
+        ['ERR-4117', 'notifications', 'error', 'sms.delivery_failed: Twilio 30007 (message filtered by carrier)', 3410, 52, 4, [
+            ['handleDeliveryReceipt', 'services/notifications/src/sms.ts', "log.error('sms.delivery_failed'"],
+        ], ['country' => 'IE 100%', 'sender' => 'LRKSPUR2', 'templates' => 'class-reminder 61%, two-factor-code 37%, other 2%']],
+        ['ERR-4122', 'auth', 'warning', 'two_factor.verify_failed: code expired or never entered', 1206, 33, 2, [
+            ['verifyCode', 'services/auth/src/two-factor.ts', "log.warn('two_factor.verify_failed'"],
+        ], ['country' => 'IE 94%, GB 6%', 'channel' => 'sms 97%, email 3%', 'reason' => 'expired 91%, mismatch 9%']],
+        ['ERR-4119', 'integrations', 'error', 'webhook.delivery_failed: endpoint returned 401', 88, 44, 20, [
+            ['deliver', 'services/integrations/src/webhooks/deliver.ts', "log.error('webhook.delivery_failed'"],
+        ], ['studios' => '3', 'note' => 'All three studios rotated their signing secret in the last 24 hours. No failures from studios that did not rotate.']],
+        ['ERR-4110', 'integrations', 'warning', 'calendar.rate_limited: Google 403 rateLimitExceeded', 5912, 8, 1, [
+            ['syncStudio', 'services/integrations/src/calendar/sync.ts', "log.warn('calendar.rate_limited'"],
+        ], ['studios' => 'all studios with calendar sync', 'backoff' => 'most studios at the 60-minute maximum']],
     ],
 
     // Tickets already in the system. Order matters: they become LRK-1001 onwards.

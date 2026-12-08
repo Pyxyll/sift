@@ -1,0 +1,6 @@
+# Read-only windows for database maintenance. The app shows a banner during them.
+windows:
+  - start: "23:00"
+    end: "23:30"
+    timezone: UTC
+    reason: Postgres minor version upgrade

@@ -1,0 +1,9 @@
+Subject: {{class_title}} on {{date}} is cancelled
+
+Hi {{first_name}},
+
+Sorry, you class has been cancelled by {{studio_name}}. Anything you paid for it has gone back to your account.
+
+Rebook another class: {{rebook_link}}
+
+{{studio_name}}

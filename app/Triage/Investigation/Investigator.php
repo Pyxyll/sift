@@ -4,13 +4,18 @@ namespace App\Triage\Investigation;
 
 use App\Models\Ticket;
 use App\Triage\Classification\Classification;
+use App\Triage\Investigation\Tools\Blame;
 use App\Triage\Investigation\Tools\InvestigationTool;
 use App\Triage\Investigation\Tools\ReadDoc;
+use App\Triage\Investigation\Tools\ReadFile;
 use App\Triage\Investigation\Tools\ReadRunbook;
 use App\Triage\Investigation\Tools\RecentChanges;
+use App\Triage\Investigation\Tools\RecentErrors;
+use App\Triage\Investigation\Tools\SearchCode;
 use App\Triage\Investigation\Tools\SearchDocs;
 use App\Triage\Investigation\Tools\SearchPastTickets;
 use App\Triage\Investigation\Tools\ServiceHealth;
+use App\Triage\Investigation\Tools\ShowChange;
 use App\Triage\Llm\LlmClient;
 use App\Triage\Llm\LlmException;
 use App\Triage\Llm\LlmRequest;
@@ -20,7 +25,7 @@ use App\Triage\Prompts\Prompts;
 use Throwable;
 
 /**
- * Tier 2: Sonnet investigates with six read-only tools.
+ * Tier 2: Sonnet investigates with eleven read-only tools.
  *
  * A bounded loop: it stops at whichever comes first of the turn limit, the
  * input-token limit, the time limit, or the ticket's budget, and records
@@ -44,8 +49,13 @@ final class Investigator
         ServiceHealth $health,
         SearchDocs $searchDocs,
         ReadDoc $readDoc,
+        RecentErrors $errors,
+        SearchCode $searchCode,
+        ReadFile $readFile,
+        Blame $blame,
+        ShowChange $showChange,
     ) {
-        foreach ([$search, $runbook, $changes, $health, $searchDocs, $readDoc] as $tool) {
+        foreach ([$search, $runbook, $changes, $health, $searchDocs, $readDoc, $errors, $searchCode, $readFile, $blame, $showChange] as $tool) {
             $this->tools[$tool->name()] = $tool;
         }
     }

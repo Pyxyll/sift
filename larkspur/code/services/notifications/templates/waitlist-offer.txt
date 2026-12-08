@@ -1,0 +1,9 @@
+Subject: A spot opened up in {{class_title}}
+
+Hi {{first_name}},
+
+A spot opened up in {{class_title}} on {{date}} at {{time}}. It's yours if you accept within two hours:
+
+{{accept_link}}
+
+{{studio_name}}

@@ -1,0 +1,190 @@
+{
+  "description": "Larkspur's commit history, oldest first. Each entry is one commit; history/<ref>/ holds the version of each file before that commit. Provider notices (CHG-2136, CHG-2152) have no commit.",
+  "commits": [
+    {
+      "ref": "CHG-2001",
+      "author": "priya",
+      "days_ago": 140,
+      "message": "Initial import of the Larkspur monorepo",
+      "added": [],
+      "changed": []
+    },
+    {
+      "ref": "CHG-2061",
+      "author": "aoife",
+      "days_ago": 58,
+      "message": "Split payout batches by currency\n\nPayRail rejects a payout when the batch currency doesn't match the payout\naccount. Weekly batches were mixing UK studios on weekly payouts with Irish\nEUR studios, so the Irish payouts failed with E_PAYOUT_4002 (LRK-1018).",
+      "added": [],
+      "changed": [
+        "services/payments/src/payouts/batcher.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2088",
+      "author": "aoife",
+      "days_ago": 22,
+      "message": "Idempotency keys for class pack purchases\n\nA double tap on a slow connection sent two charges (LRK-1019). Charges now\ncarry a key built from the purchase, so PayRail ignores the second.",
+      "added": [],
+      "changed": [
+        "services/payments/src/charges.ts",
+        "services/payments/src/payrail.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2119",
+      "author": "hannah",
+      "days_ago": 18,
+      "message": "Waitlist promoter v2, behind waitlist_auto_promote_v2\n\nOffers a freed spot by email instead of booking it straight away, so members\nwho no longer want the class aren't charged for it. Off for every studio\nuntil we start the rollout.",
+      "added": [
+        "services/bookings/src/waitlist/promoter-v2.ts"
+      ],
+      "changed": [
+        "services/bookings/src/waitlist/promoter.ts",
+        "services/bookings/src/waitlist/store.ts",
+        "shared/flags.json"
+      ]
+    },
+    {
+      "ref": "CHG-2127",
+      "author": "kofi",
+      "days_ago": 9,
+      "message": "New template for class cancellation emails\n\nAdds the studio's name and a rebook link.",
+      "added": [],
+      "changed": [
+        "services/notifications/templates/class-cancelled.txt"
+      ]
+    },
+    {
+      "ref": "CHG-2129",
+      "author": "tomas",
+      "days_ago": 6.2,
+      "message": "Member app 4.18: booking screen is now a bottom sheet\n\nReplaces the full-page booking screen with a bottom sheet that scrolls inside\nthe page. Tested on iOS 17 and 18, and Android 13 to 15.",
+      "added": [
+        "apps/member-app/src/booking/BookingSheet.tsx",
+        "apps/member-app/src/booking/BookingSheet.module.css",
+        "apps/member-app/src/lib/device.ts",
+        "apps/member-app/src/lib/use-scroll-lock.ts"
+      ],
+      "changed": [
+        "apps/member-app/package.json",
+        "apps/member-app/src/booking/BookingScreen.tsx"
+      ]
+    },
+    {
+      "ref": "CHG-2131",
+      "author": "hannah",
+      "days_ago": 5.5,
+      "message": "Dependency updates for the dashboard\n\nRoutine minor version bumps. No behaviour changes expected.",
+      "added": [],
+      "changed": [
+        "apps/dashboard/package.json"
+      ]
+    },
+    {
+      "ref": "CHG-2133",
+      "author": "kofi",
+      "days_ago": 5.1,
+      "message": "Revenue report excludes refunded passes\n\nRefunded passes are no longer counted as revenue, so the report matches\npayouts (LRK-1021). Studios with many refunds will see lower totals.\nAnnounced in the release notes.",
+      "added": [],
+      "changed": [
+        "services/reporting/src/revenue.ts",
+        "shared/flags.json"
+      ]
+    },
+    {
+      "ref": "CHG-2135",
+      "author": "priya",
+      "days_ago": 4.3,
+      "message": "Background workers moved to the new cluster\n\nAll queues now run on workers-eu-west-2. Throughput unchanged in testing.",
+      "added": [],
+      "changed": [
+        "infra/workers.yaml"
+      ]
+    },
+    {
+      "ref": "CHG-2138",
+      "author": "hannah",
+      "days_ago": 3.1,
+      "message": "waitlist_auto_promote_v2 enabled for 50% of studios\n\nStudios chosen at random by the flag bucket.",
+      "added": [],
+      "changed": [
+        "shared/flags.json"
+      ]
+    },
+    {
+      "ref": "CHG-2139",
+      "author": "luca",
+      "days_ago": 2.9,
+      "message": "Copy changes on the settings page\n\nClearer labels for payout and tax settings.",
+      "added": [],
+      "changed": [
+        "apps/dashboard/src/settings/copy.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2141",
+      "author": "kofi",
+      "days_ago": 2.2,
+      "message": "Irish SMS moved to the backup sender ID\n\nThe primary IE sender ID is being renewed with Twilio. Route +353 through the\nbackup, LRKSPUR2, until that's done.",
+      "added": [],
+      "changed": [
+        "services/notifications/config/sms-routes.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2143",
+      "author": "kofi",
+      "days_ago": 1.9,
+      "message": "Webhook payloads include class location\n\nBooking webhooks now include a location object. Additive change. Also moves\nthe rotation overlap check inline while I was in there.",
+      "added": [],
+      "changed": [
+        "services/integrations/src/webhooks/payload.ts",
+        "services/integrations/src/webhooks/sign.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2146",
+      "author": "priya",
+      "days_ago": 1.4,
+      "message": "Two-factor codes sent by SMS through the notifications service\n\nMembers with a phone number now get their code by text, using the per-country\nSMS routes. Others still get email. Behind sms_two_factor, on for everyone.",
+      "added": [
+        "services/notifications/templates/two-factor-code.sms"
+      ],
+      "changed": [
+        "services/auth/src/two-factor.ts",
+        "shared/flags.json"
+      ]
+    },
+    {
+      "ref": "CHG-2150",
+      "author": "aoife",
+      "days_ago": 1.1,
+      "message": "Payments service: new payout batching\n\nPayout batches are now built per schedule instead of per schedule and\ncurrency, to cut the number of PayRail calls.",
+      "added": [],
+      "changed": [
+        "services/payments/src/payouts/batcher.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2151",
+      "author": "tomas",
+      "days_ago": 0.8,
+      "message": "Member app 4.18.1: fixes for profile photos\n\nResize on the device before upload; large Android photos were timing out.",
+      "added": [],
+      "changed": [
+        "apps/member-app/package.json",
+        "apps/member-app/src/profile/photo-upload.ts"
+      ]
+    },
+    {
+      "ref": "CHG-2153",
+      "author": "priya",
+      "days_ago": 0.08333333333333333,
+      "message": "Database maintenance window tonight 23:00-23:30 UTC\n\nRead-only for up to 30 minutes while Postgres is upgraded.",
+      "added": [
+        "infra/maintenance.yaml"
+      ],
+      "changed": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "waitlist_auto_promote_v2": { "percent": 50, "owner": "hannah" },
+  "revenue_excludes_refunds": { "percent": 100, "owner": "kofi" },
+  "sms_two_factor": { "percent": 100, "owner": "priya" }
+}

@@ -3,10 +3,12 @@
 namespace Tests\Feature\Pipeline;
 
 use App\Models\PipelineStep;
+use App\Triage\Investigation\Tools\ReadDoc;
 use App\Triage\Llm\FakeLlmClient;
 use App\Triage\Llm\LlmRequest;
 use App\Triage\Llm\Usage;
 use App\Triage\Pipeline\TriagePipeline;
+use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -137,9 +139,40 @@ class EscalationTest extends TestCase
         $this->assertStringContainsString('Why is my payout on hold?', $fake->everythingSent());
     }
 
+    public function test_the_investigator_can_follow_an_error_into_the_code(): void
+    {
+        $batcher = 'services/payments/src/payouts/batcher.ts';
+        $line = DemoSeeder::lineOf($batcher, 'groupBy(due, (p) => p.studio.payoutSchedule)');
+        $fake = $this->fakeLlm()->push(
+            FakeLlmClient::json($this->classification(['component' => 'payments', 'priority' => 'P1', 'needs_investigation' => true])),
+            FakeLlmClient::toolCall('recent_errors', ['component' => 'payments']),
+            FakeLlmClient::toolCall('read_file', ['path' => $batcher, 'start_line' => null, 'end_line' => null]),
+            FakeLlmClient::toolCall('blame', ['path' => $batcher, 'start_line' => $line, 'end_line' => $line]),
+            FakeLlmClient::toolCall('submit_findings', $this->findings([
+                'evidence' => [
+                    ['source' => 'error', 'ref' => 'ERR-4120', 'note' => '212 EUR payouts rejected.'],
+                    ['source' => 'code', 'ref' => "{$batcher}:{$line}", 'note' => 'Groups by schedule only.'],
+                    ['source' => 'change', 'ref' => 'CHG-2150', 'note' => 'Blame: introduced yesterday.'],
+                    ['source' => 'code', 'ref' => 'services/payments/src/charges.ts:10', 'note' => 'Never opened.'],
+                ],
+            ])),
+            FakeLlmClient::json($this->review(), 'claude-opus-5-5'),
+        );
+        $ticket = $this->payoutTicket();
+
+        app(TriagePipeline::class)->run($ticket);
+        $ticket->refresh();
+
+        $this->assertSame(['ERR-4120', "{$batcher}:{$line}", 'CHG-2150'], array_column($ticket->findings['evidence'], 'ref'));
+        $this->assertSame(1, $ticket->findings['unsupported_evidence']);
+        $reviewBrief = json_encode(end($fake->requests)->messages, JSON_UNESCAPED_SLASHES);
+        $this->assertStringContainsString("Code {$batcher} lines {$line}-{$line} (last changed by CHG-2150)", $reviewBrief);
+        $this->assertStringContainsString('LarkspurError: E_PAYOUT_4002', $reviewBrief);
+    }
+
     public function test_read_doc_rejects_a_bad_slug_and_reports_a_missing_page(): void
     {
-        $tool = app(\App\Triage\Investigation\Tools\ReadDoc::class);
+        $tool = app(ReadDoc::class);
 
         $this->assertNotEmpty($tool->validate(['slug' => '../etc/passwd']));
         $this->assertSame([], $tool->validate(['slug' => 'no-such-page']));

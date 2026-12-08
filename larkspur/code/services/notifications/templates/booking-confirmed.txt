@@ -1,0 +1,7 @@
+Subject: You're booked: {{class_title}}
+
+Hi {{first_name}},
+
+You're booked into {{class_title}} on {{date}} at {{time}}. See you there.
+
+{{studio_name}}

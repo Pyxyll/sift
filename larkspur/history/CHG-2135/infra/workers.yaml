@@ -1,0 +1,6 @@
+cluster: workers-eu-west-1
+queues:
+  default: { replicas: 6 }
+  payouts: { replicas: 2 }
+  reminders: { replicas: 3 }
+  calendar-sync: { replicas: 2 }

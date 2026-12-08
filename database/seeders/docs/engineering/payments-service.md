@@ -16,12 +16,12 @@ Refunds are sent to PayRail straight away and show as "refunded" in the dashboar
 
 ## Payouts
 
-| Studio currency | Schedule | Arrives |
+| Studio | Schedule | Arrives |
 |---|---|---|
-| GBP | Daily at 06:00 UTC, for the previous day's takings | Next business day |
-| EUR | Weekly, Mondays at 06:00 UTC | 1 to 2 business days |
+| UK, GBP | Daily at 06:00 UTC, for the previous day's takings. Studios can ask for weekly instead | Next business day |
+| Ireland, EUR | Weekly, Mondays at 06:00 UTC | 1 to 2 business days |
 
-Payouts are built as batches and sent to PayRail. A batch must contain a single currency, and it must match the payout account of every studio in it. If it doesn't, PayRail rejects the payout for those studios with E_PAYOUT_4002 (see [Error codes](error-codes)).
+Payouts are built as batches and sent to PayRail. A batch must contain a single currency, and it must match the payout account of every studio in it. Because some UK studios are paid weekly too, the weekly run has both GBP and EUR studios in it. If it doesn't, PayRail rejects the payout for those studios with E_PAYOUT_4002 (see [Error codes](error-codes)).
 
 Payout statuses: scheduled, held, paid, failed.
 

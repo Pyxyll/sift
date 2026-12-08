@@ -23,6 +23,8 @@ class InsightController extends Controller
 
         return Inertia::render('evaluation', [
             'classification' => $read('classification.json'),
+            'first_run' => $read('history/v1-classification.json'),
+            'holdout' => $read('holdout.json'),
             'redaction' => $read('redaction.json'),
         ]);
     }

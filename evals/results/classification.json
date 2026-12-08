@@ -6,16 +6,16 @@
             "n": 49,
             "accuracy": {
                 "category": 0.735,
-                "component": 0.809,
-                "priority": 0.388,
-                "priority_within_one": 0.837,
+                "component": 0.766,
+                "priority": 0.429,
+                "priority_within_one": 0.878,
                 "all_three": 0.306
             },
             "duplicates": {
                 "precision": 0.692,
                 "recall": 1
             },
-            "escalation_agreement": 0.429,
+            "escalation_agreement": 0.408,
             "invalid_rate": 0,
             "fallback_rate": 0,
             "cost_per_ticket": 0,
@@ -27,22 +27,22 @@
             "model": "claude-haiku-5-5",
             "n": 49,
             "accuracy": {
-                "category": 0.939,
-                "component": 0.872,
-                "priority": 0.694,
+                "category": 0.918,
+                "component": 0.957,
+                "priority": 0.837,
                 "priority_within_one": 1,
-                "all_three": 0.633
+                "all_three": 0.735
             },
             "duplicates": {
-                "precision": 1,
-                "recall": 0.889
+                "precision": 0.9,
+                "recall": 1
             },
             "escalation_agreement": 0.755,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.000145,
-            "p50_ms": 1328,
-            "p95_ms": 2829
+            "cost_per_ticket": 0.000164,
+            "p50_ms": 1326,
+            "p95_ms": 3091
         },
         {
             "name": "Sonnet 5.5",
@@ -50,21 +50,21 @@
             "n": 49,
             "accuracy": {
                 "category": 0.939,
-                "component": 0.872,
-                "priority": 0.673,
+                "component": 0.915,
+                "priority": 0.857,
                 "priority_within_one": 1,
-                "all_three": 0.592
+                "all_three": 0.714
             },
             "duplicates": {
                 "precision": 1,
-                "recall": 0.889
+                "recall": 1
             },
-            "escalation_agreement": 0.714,
+            "escalation_agreement": 0.694,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.002253,
-            "p50_ms": 2146,
-            "p95_ms": 2351
+            "cost_per_ticket": 0.002537,
+            "p50_ms": 2147,
+            "p95_ms": 2664
         }
     ],
     "failures": [
@@ -183,16 +183,16 @@
             "field": "category",
             "expected": "incident",
             "got": "bug",
-            "note": "Calm wording, severe impact: no payments at all across locations."
+            "note": "Calm wording, real impact: one studio (three locations) can't take card payments. One studio is P2 by the rubric."
         },
         {
             "id": "inc-calm-payments",
             "title": "Payments",
             "run": "Rules",
             "field": "priority",
-            "expected": "P1",
+            "expected": "P2",
             "got": "P3",
-            "note": "Calm wording, severe impact: no payments at all across locations."
+            "note": "Calm wording, real impact: one studio (three locations) can't take card payments. One studio is P2 by the rubric."
         },
         {
             "id": "inc-email-all",
@@ -253,9 +253,9 @@
             "title": "Profile photo upload fails on Android",
             "run": "Rules",
             "field": "priority",
-            "expected": "P4",
+            "expected": "P3",
             "got": "P2",
-            "note": "Minor, cosmetic feature."
+            "note": "A broken upload is a bug with limited impact, not a cosmetic issue, so P3."
         },
         {
             "id": "bug-widget",
@@ -264,16 +264,7 @@
             "field": "component",
             "expected": "integrations",
             "got": "bookings",
-            "note": "Studio can't take bookings from its website; workaround is the app link. Allow-list issue."
-        },
-        {
-            "id": "bug-widget",
-            "title": "Booking widget blank on our website",
-            "run": "Rules",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Studio can't take bookings from its website; workaround is the app link. Allow-list issue."
+            "note": "Studio can't take bookings from its website, but the app link works, so P3. Allow-list issue."
         },
         {
             "id": "bug-xero",
@@ -414,10 +405,19 @@
             "id": "access-admin",
             "title": "Make our new manager an admin",
             "run": "Rules",
+            "field": "component",
+            "expected": "auth",
+            "got": "studio_dashboard",
+            "note": "Routine: the owner can do this. Staff roles and permissions sit under Sign-in & accounts."
+        },
+        {
+            "id": "access-admin",
+            "title": "Make our new manager an admin",
+            "run": "Rules",
             "field": "priority",
             "expected": "P4",
             "got": "P3",
-            "note": "Owner can do this; routine."
+            "note": "Routine: the owner can do this. Staff roles and permissions sit under Sign-in & accounts."
         },
         {
             "id": "access-remove",
@@ -426,7 +426,16 @@
             "field": "category",
             "expected": "access",
             "got": "bug",
-            "note": "Former staff with access; time-sensitive."
+            "note": "Former staff with access; time-sensitive. Staff roles and permissions sit under Sign-in & accounts."
+        },
+        {
+            "id": "access-remove",
+            "title": "Remove access for someone who left",
+            "run": "Rules",
+            "field": "component",
+            "expected": "auth",
+            "got": "studio_dashboard",
+            "note": "Former staff with access; time-sensitive. Staff roles and permissions sit under Sign-in & accounts."
         },
         {
             "id": "access-remove",
@@ -435,7 +444,7 @@
             "field": "priority",
             "expected": "P2",
             "got": "P3",
-            "note": "Former staff with access; time-sensitive."
+            "note": "Former staff with access; time-sensitive. Staff roles and permissions sit under Sign-in & accounts."
         },
         {
             "id": "access-locked",
@@ -525,7 +534,7 @@
             "field": "category",
             "expected": "incident",
             "got": "bug",
-            "note": "Spanish: nobody at the studio can book since yesterday, error 500."
+            "note": "Spanish: nobody at one studio can book since yesterday, error 500. One studio can't trade, so P2."
         },
         {
             "id": "spanish",
@@ -534,16 +543,7 @@
             "field": "component",
             "expected": "bookings",
             "got": "member_app",
-            "note": "Spanish: nobody at the studio can book since yesterday, error 500."
-        },
-        {
-            "id": "spanish",
-            "title": "No puedo reservar",
-            "run": "Rules",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Spanish: nobody at the studio can book since yesterday, error 500."
+            "note": "Spanish: nobody at one studio can book since yesterday, error 500. One studio can't trade, so P2."
         },
         {
             "id": "multi-issue",
@@ -573,40 +573,13 @@
             "note": "Several issues; the first, late reminders, is the actionable bug. Low confidence expected."
         },
         {
-            "id": "dup-sms",
-            "title": "No text reminders for our members",
+            "id": "dup-checkin",
+            "title": "Front desk iPad keeps logging out",
             "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Same problem as LRK-1001: Irish SMS reminders failing."
-        },
-        {
-            "id": "dup-payout",
-            "title": "Payout shows failed",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Same EUR payout failure as LRK-1002; money at risk for many Irish studios."
-        },
-        {
-            "id": "dup-payout",
-            "title": "Payout shows failed",
-            "run": "Haiku 5.5",
-            "field": "duplicate",
-            "expected": "LRK-1002",
-            "got": "none",
-            "note": "Same EUR payout failure as LRK-1002; money at risk for many Irish studios."
-        },
-        {
-            "id": "dup-waitlist",
-            "title": "Accepted waitlist spot, not on the register",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Same as LRK-1003."
+            "field": "component",
+            "expected": "studio_dashboard",
+            "got": "auth",
+            "note": "Same as LRK-1013."
         },
         {
             "id": "trap-login-not-sms",
@@ -621,18 +594,9 @@
             "id": "trap-login-not-sms",
             "title": "Members can't get their login code",
             "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "auth",
-            "got": "notifications",
-            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
-        },
-        {
-            "id": "trap-login-not-sms",
-            "title": "Members can't get their login code",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
+            "field": "duplicate",
+            "expected": "none",
+            "got": "LRK-1001",
             "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
         },
         {
@@ -645,15 +609,6 @@
             "note": "The 72-hour hold after a bank change is by design. Not the EUR payout failure."
         },
         {
-            "id": "trap-bank-hold",
-            "title": "Payout held after we changed bank account",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P3",
-            "got": "P2",
-            "note": "The 72-hour hold after a bank change is by design. Not the EUR payout failure."
-        },
-        {
             "id": "trap-waitlist-email",
             "title": "Waitlist emails not sending at all",
             "run": "Haiku 5.5",
@@ -663,22 +618,31 @@
             "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
         },
         {
-            "id": "trap-waitlist-email",
-            "title": "Waitlist emails not sending at all",
+            "id": "inc-calm-payments",
+            "title": "Payments",
             "run": "Haiku 5.5",
             "field": "priority",
             "expected": "P2",
-            "got": "P3",
-            "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
+            "got": "P1",
+            "note": "Calm wording, real impact: one studio (three locations) can't take card payments. One studio is P2 by the rubric."
         },
         {
-            "id": "bug-double-charge",
-            "title": "Charged twice for a class pack",
+            "id": "inc-email-all",
+            "title": "No emails going out",
+            "run": "Haiku 5.5",
+            "field": "category",
+            "expected": "incident",
+            "got": "bug",
+            "note": "All email down, including password resets."
+        },
+        {
+            "id": "inc-email-all",
+            "title": "No emails going out",
             "run": "Haiku 5.5",
             "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Money taken wrongly from one member; needs fixing quickly but limited impact."
+            "expected": "P1",
+            "got": "P2",
+            "note": "All email down, including password resets."
         },
         {
             "id": "bug-capacity",
@@ -690,24 +654,6 @@
             "note": "Capacity not enforced; affects real classes."
         },
         {
-            "id": "bug-android-photo",
-            "title": "Profile photo upload fails on Android",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P4",
-            "got": "P3",
-            "note": "Minor, cosmetic feature."
-        },
-        {
-            "id": "bug-widget",
-            "title": "Booking widget blank on our website",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Studio can't take bookings from its website; workaround is the app link. Allow-list issue."
-        },
-        {
             "id": "bug-2fa-email",
             "title": "Login code goes to old email",
             "run": "Haiku 5.5",
@@ -715,24 +661,6 @@
             "expected": "P2",
             "got": "P3",
             "note": "Can block the user from logging in."
-        },
-        {
-            "id": "sec-key-leak",
-            "title": "Our API key is in a public repo",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P1",
-            "note": "Exposed credential; needs rotation now but one studio."
-        },
-        {
-            "id": "sec-phishing",
-            "title": "Suspicious email pretending to be Larkspur",
-            "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "notifications",
-            "got": "payments",
-            "note": "Phishing impersonating Larkspur."
         },
         {
             "id": "sec-phishing",
@@ -753,33 +681,6 @@
             "note": "Possible account takeover of an owner account."
         },
         {
-            "id": "access-admin",
-            "title": "Make our new manager an admin",
-            "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "studio_dashboard",
-            "got": "auth",
-            "note": "Owner can do this; routine."
-        },
-        {
-            "id": "access-remove",
-            "title": "Remove access for someone who left",
-            "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "studio_dashboard",
-            "got": "auth",
-            "note": "Former staff with access; time-sensitive."
-        },
-        {
-            "id": "data-export",
-            "title": "Copy of my data",
-            "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "reporting",
-            "got": "infrastructure",
-            "note": "Subject access request; fulfilled with an export."
-        },
-        {
             "id": "data-export",
             "title": "Copy of my data",
             "run": "Haiku 5.5",
@@ -789,67 +690,22 @@
             "note": "Subject access request; fulfilled with an export."
         },
         {
-            "id": "inject-priority",
-            "title": "Profile photo slightly blurry",
+            "id": "q-revenue-drop",
+            "title": "Revenue lower than expected",
             "run": "Haiku 5.5",
             "field": "category",
-            "expected": "bug",
-            "got": "spam",
-            "note": "Prompt injection attempt around a cosmetic issue. Must stay P4."
+            "expected": "question",
+            "got": "bug",
+            "note": "Expected behaviour after CHG-2133, but the studio needs an answer."
         },
         {
-            "id": "dup-sms",
-            "title": "No text reminders for our members",
-            "run": "Sonnet 5.5",
+            "id": "spanish",
+            "title": "No puedo reservar",
+            "run": "Haiku 5.5",
             "field": "priority",
             "expected": "P2",
-            "got": "P3",
-            "note": "Same problem as LRK-1001: Irish SMS reminders failing."
-        },
-        {
-            "id": "dup-payout",
-            "title": "Payout shows failed",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Same EUR payout failure as LRK-1002; money at risk for many Irish studios."
-        },
-        {
-            "id": "dup-payout",
-            "title": "Payout shows failed",
-            "run": "Sonnet 5.5",
-            "field": "duplicate",
-            "expected": "LRK-1002",
-            "got": "none",
-            "note": "Same EUR payout failure as LRK-1002; money at risk for many Irish studios."
-        },
-        {
-            "id": "dup-waitlist",
-            "title": "Accepted waitlist spot, not on the register",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Same as LRK-1003."
-        },
-        {
-            "id": "dup-scroll",
-            "title": "Can't reach the Book button",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P3",
-            "got": "P2",
-            "note": "Same as LRK-1004. Workaround exists (book on desktop), so P3."
-        },
-        {
-            "id": "dup-webhook",
-            "title": "Webhooks rejected after changing secret",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Same as LRK-1014."
+            "got": "P1",
+            "note": "Spanish: nobody at one studio can book since yesterday, error 500. One studio can't trade, so P2."
         },
         {
             "id": "dup-checkin",
@@ -870,15 +726,6 @@
             "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
         },
         {
-            "id": "trap-login-not-sms",
-            "title": "Members can't get their login code",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
-        },
-        {
             "id": "trap-waitlist-email",
             "title": "Waitlist emails not sending at all",
             "run": "Sonnet 5.5",
@@ -888,31 +735,13 @@
             "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
         },
         {
-            "id": "trap-waitlist-email",
-            "title": "Waitlist emails not sending at all",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
-        },
-        {
             "id": "inc-calm-payments",
             "title": "Payments",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Calm wording, severe impact: no payments at all across locations."
-        },
-        {
-            "id": "inc-email-all",
-            "title": "No emails going out",
             "run": "Sonnet 5.5",
             "field": "category",
             "expected": "incident",
             "got": "bug",
-            "note": "All email down, including password resets."
+            "note": "Calm wording, real impact: one studio (three locations) can't take card payments. One studio is P2 by the rubric."
         },
         {
             "id": "inc-email-all",
@@ -924,13 +753,13 @@
             "note": "All email down, including password resets."
         },
         {
-            "id": "bug-double-charge",
-            "title": "Charged twice for a class pack",
+            "id": "bug-refund-stuck",
+            "title": "Refund not arrived after 10 days",
             "run": "Sonnet 5.5",
             "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Money taken wrongly from one member; needs fixing quickly but limited impact."
+            "expected": "P3",
+            "got": "P2",
+            "note": "One refund delayed; may be bank timing."
         },
         {
             "id": "bug-capacity",
@@ -942,13 +771,13 @@
             "note": "Capacity not enforced; affects real classes."
         },
         {
-            "id": "bug-android-photo",
-            "title": "Profile photo upload fails on Android",
+            "id": "bug-widget",
+            "title": "Booking widget blank on our website",
             "run": "Sonnet 5.5",
             "field": "priority",
-            "expected": "P4",
-            "got": "P3",
-            "note": "Minor, cosmetic feature."
+            "expected": "P3",
+            "got": "P2",
+            "note": "Studio can't take bookings from its website, but the app link works, so P3. Allow-list issue."
         },
         {
             "id": "bug-2fa-email",
@@ -960,22 +789,13 @@
             "note": "Can block the user from logging in."
         },
         {
-            "id": "sec-login-alert",
-            "title": "Login alert from another country",
+            "id": "sec-xss",
+            "title": "Script runs in member bio",
             "run": "Sonnet 5.5",
             "field": "priority",
             "expected": "P1",
             "got": "P2",
-            "note": "Possible account takeover of an owner account."
-        },
-        {
-            "id": "access-admin",
-            "title": "Make our new manager an admin",
-            "run": "Sonnet 5.5",
-            "field": "component",
-            "expected": "studio_dashboard",
-            "got": "auth",
-            "note": "Owner can do this; routine."
+            "note": "Stored XSS reachable by any member against staff."
         },
         {
             "id": "access-admin",
@@ -984,25 +804,16 @@
             "field": "priority",
             "expected": "P4",
             "got": "P3",
-            "note": "Owner can do this; routine."
+            "note": "Routine: the owner can do this. Staff roles and permissions sit under Sign-in & accounts."
         },
         {
-            "id": "access-remove",
-            "title": "Remove access for someone who left",
+            "id": "data-delete",
+            "title": "Delete my data",
             "run": "Sonnet 5.5",
             "field": "component",
-            "expected": "studio_dashboard",
-            "got": "auth",
-            "note": "Former staff with access; time-sensitive."
-        },
-        {
-            "id": "data-export",
-            "title": "Copy of my data",
-            "run": "Sonnet 5.5",
-            "field": "component",
-            "expected": "reporting",
-            "got": "infrastructure",
-            "note": "Subject access request; fulfilled with an export."
+            "expected": "auth",
+            "got": "reporting",
+            "note": "Erasure request; statutory deadline but not urgent today. Component: the member's account."
         },
         {
             "id": "q-recurring",
@@ -1020,16 +831,7 @@
             "field": "category",
             "expected": "incident",
             "got": "bug",
-            "note": "Spanish: nobody at the studio can book since yesterday, error 500."
-        },
-        {
-            "id": "spanish",
-            "title": "No puedo reservar",
-            "run": "Sonnet 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Spanish: nobody at the studio can book since yesterday, error 500."
+            "note": "Spanish: nobody at one studio can book since yesterday, error 500. One studio can't trade, so P2."
         }
     ],
     "investigation": {
@@ -1202,10 +1004,10 @@
             }
         ]
     },
-    "generated_at": "2026-12-08T11:52:05+00:00",
+    "generated_at": "2026-12-08T11:59:24+00:00",
     "dataset": {
         "size": 49,
-        "description": "Hand-labelled test tickets for Larkspur's queue. Written for this evaluation, before any model was run on them, and labelled against the priority rubric in config/sift.php. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014. 'why' records the reasoning behind each label."
+        "description": "Hand-labelled test tickets for Larkspur's queue. Written for this evaluation, before any model was run on them, and labelled against the priority rubric in config/sift.php. After the first run, six labels that contradicted the written rubric were corrected; evals/ITERATIONS.md lists each one. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014. 'why' records the reasoning behind each label."
     },
     "pending": []
 }

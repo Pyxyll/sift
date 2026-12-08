@@ -153,6 +153,63 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
     );
 }
 
+const CHANGES = [
+    "The duplicate check only saw candidate titles, so two reports of the same error code looked unrelated. It now sees each candidate's priority and the start of its text.",
+    'A duplicate takes the priority of the open ticket it repeats. The guide never said so, and every duplicate label assumed it.',
+    'The priority guide said "money or data at risk" without saying for whom. It now spells out what makes a ticket P1 or P2.',
+    'The prompt called injected instructions a sign of spam, so Haiku filed a real problem as spam. It now ignores the instruction and sorts the problem.',
+    'Six labels contradicted the written guide and were corrected. Each one is listed in evals/ITERATIONS.md.',
+];
+
+function Iterations({ first, current, holdout }: { first: ClassificationEval; current: ClassificationEval; holdout: ClassificationEval | null }) {
+    const find = (e: ClassificationEval | null, name: string) => e?.runs.find((r) => r.name === name)?.accuracy.all_three;
+    const cell = (v: number | undefined) => (v === undefined ? '—' : pct(v));
+    return (
+        <Card className="mt-6">
+            <CardHeader title="Before and after the first round of fixes" meta="All three fields right" />
+            <div className="grid gap-6 px-5 py-5 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-10">
+                <div>
+                    <table className="w-full text-[13px]">
+                        <thead>
+                            <tr className="border-line text-ink-3 border-b text-right text-[12px]">
+                                <th className="pb-2 text-left font-normal">Approach</th>
+                                <th className="pb-2 pl-3 font-normal">First run</th>
+                                <th className="pb-2 pl-3 font-normal">After fixes</th>
+                                <th className="pb-2 pl-3 font-normal">Unseen</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-line tnum divide-y font-mono text-[12px]">
+                            {current.runs.map((r) => (
+                                <tr key={r.name} className="text-right">
+                                    <td className="text-ink py-2.5 text-left font-sans text-[13px]">{r.name}</td>
+                                    <td className="text-ink-3 py-2.5 pl-3">{cell(find(first, r.name))}</td>
+                                    <td className="text-ink-2 py-2.5 pl-3">{cell(r.accuracy.all_three)}</td>
+                                    <td className={cn('py-2.5 pl-3', r.model ? 'text-ink' : 'text-ink-2')}>{cell(find(holdout, r.name))}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <p className="text-ink-3 mt-3 text-[12px] leading-4">
+                        First run and after fixes: {first.dataset.size} tickets. Unseen: {holdout ? holdout.dataset.size : 'not run yet'}
+                        {holdout && ' tickets written after the first run and never tuned on, so that column is the fairer check'}.
+                    </p>
+                </div>
+                <div>
+                    <p className="text-ink-2 mb-2 text-[13px]">What the first run exposed, and what changed</p>
+                    <ol className="space-y-2">
+                        {CHANGES.map((c, i) => (
+                            <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
+                                <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
+                                {c}
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </div>
+        </Card>
+    );
+}
+
 interface RedactionEval {
     generated_at: string;
     cases: number;
@@ -173,7 +230,17 @@ const FIELDS: [keyof EvalRun['accuracy'], string][] = [
 
 const SERIES: Record<string, string> = { Rules: 'bg-ink-3/35', 'Haiku 5.5': 'bg-accent', 'Sonnet 5.5': 'bg-ink-2/75', 'Opus 5.5': 'bg-ink/90' };
 
-export default function Evaluation({ classification, redaction }: { classification: ClassificationEval | null; redaction: RedactionEval | null }) {
+export default function Evaluation({
+    classification,
+    first_run,
+    holdout,
+    redaction,
+}: {
+    classification: ClassificationEval | null;
+    first_run: ClassificationEval | null;
+    holdout: ClassificationEval | null;
+    redaction: RedactionEval | null;
+}) {
     return (
         <>
             <Head title="Evaluation" />
@@ -249,8 +316,7 @@ export default function Evaluation({ classification, redaction }: { classificati
                                     {classification.runs.map((r) => (
                                         <tr key={r.name} className="text-right">
                                             <td className="py-3 pl-5 text-left font-sans text-[13px]">
-                                                <span className="text-ink mr-2">{r.name}</span>
-                                                {r.model && <ModelTag model={r.model} />}
+                                                <span className="text-ink">{r.name}</span>
                                             </td>
                                             <td className="text-ink py-3 pr-4">{r.model ? perThousand(r.cost_per_ticket) : '$0'}</td>
                                             <td className="py-3 pr-4">{r.model ? ms(r.p50_ms) : 'under 1 ms'}</td>
@@ -265,6 +331,8 @@ export default function Evaluation({ classification, redaction }: { classificati
                             </table>
                         </div>
                     </Card>
+
+                    {first_run && <Iterations first={first_run} current={classification} holdout={holdout} />}
 
                     {classification.investigation && classification.investigation.runs.length > 0 && (
                         <Investigations runs={classification.investigation.runs} />

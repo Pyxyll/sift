@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Change;
+use App\Models\Doc;
 use App\Models\Engineer;
 use App\Models\Runbook;
 use App\Models\ServiceSignal;
@@ -60,6 +61,12 @@ class RecordsController extends Controller
                 'title' => $r->title,
                 'body' => $r->body,
             ]),
+
+            'docs' => [
+                'total' => Doc::count(),
+                'engineering' => Doc::where('section', 'engineering')->count(),
+                'help' => Doc::where('section', 'help')->count(),
+            ],
 
             'past' => [
                 'total' => Ticket::where('source', 'seed')->count(),

@@ -79,10 +79,10 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                                 API is down, or the day's budget is spent, keyword rules take over and the ticket is flagged for a person.
                             </p>
                             <p>
-                                The bigger models only run when a ticket needs them. Routine tickets stop after Haiku. Urgent, security and unclear
-                                ones go to Sonnet, which can read the team's past tickets, runbooks, recent changes and service health, and nothing
-                                else. Opus then checks that investigation against the records it cited, re-read from the database, before an engineer
-                                acts on it.
+                                The bigger models only run when a ticket needs them. Routine tickets stop after Haiku, which is given the closest
+                                pages from the team's docs alongside the ticket. Urgent, security and unclear ones go to Sonnet, which can read the
+                                team's past tickets, runbooks, recent changes, service health and docs, and nothing else. Opus then checks that
+                                investigation against the records it cited, re-read from the database, before an engineer acts on it.
                             </p>
                         </div>
                     </Card>
@@ -193,7 +193,7 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                         </Node>
                         <Arrow label={`Urgent, security, or under ${Math.round(escalation.investigate_below_confidence * 100)}% sure`} />
                         <Node who="Tier 2" tier={2} model={models.investigate} title="Investigate">
-                            Four read-only tools, at most {limits.max_turns} turns
+                            Six read-only tools, at most {limits.max_turns} turns
                         </Node>
                         <Arrow label={`Urgent, security, or under ${Math.round(escalation.review_below_confidence * 100)}% sure`} />
                         <Node who="Tier 3" tier={3} model={models.review} title="Review">

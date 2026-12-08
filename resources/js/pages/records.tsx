@@ -46,6 +46,7 @@ interface Props {
     changes: Change[];
     runbooks: Runbook[];
     past: { total: number; resolved: number };
+    docs: { total: number; engineering: number; help: number };
 }
 
 const STATUS = {
@@ -87,7 +88,7 @@ function Section({ id, title, tool, meta, children }: { id: string; title: strin
     );
 }
 
-export default function Records({ about, components, health, changes, runbooks, past }: Props) {
+export default function Records({ about, components, health, changes, runbooks, past, docs }: Props) {
     const { org } = usePage<SharedData>().props;
     const target = useHashTarget();
     const hit = (id: string) => target === id && 'bg-accent-soft';
@@ -108,8 +109,8 @@ export default function Records({ about, components, health, changes, runbooks, 
                             report page have a real cause to find.
                         </Fact>
                         <Fact term="The answer isn't given">
-                            The investigator isn't told which record explains a ticket. It searches with four read-only tools and has to pick the
-                            right one out of everything here, or say the records don't explain it.
+                            The investigator isn't told which record explains a ticket. It searches with six read-only tools and has to pick the right
+                            one out of everything here, or say the records don't explain it.
                         </Fact>
                         <Fact term="Citations are checked">
                             A citation only counts if a tool returned it during that investigation. Each one on a ticket links back to its row here,
@@ -203,6 +204,19 @@ export default function Records({ about, components, health, changes, runbooks, 
                 </Section>
 
                 <Runbooks runbooks={runbooks} target={target} />
+
+                <Section id="docs" title="Docs" tool="search_docs, read_doc">
+                    <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+                        <p className="text-ink-2 max-w-2xl text-[13px] leading-5">
+                            {docs.total} pages: {docs.engineering} in the engineering wiki and {docs.help} in the help centre. Haiku is given the
+                            closest pages when it sorts a ticket. Each page shows when it was last updated, and some are out of date on purpose.
+                        </p>
+                        <Link href="/docs" className="text-accent inline-flex items-center gap-1.5 text-[13px] hover:underline">
+                            Read the docs
+                            <ArrowRight className="size-3.5" strokeWidth={1.5} />
+                        </Link>
+                    </div>
+                </Section>
 
                 <Section id="past-tickets" title="Past tickets" tool="search_past_tickets">
                     <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">

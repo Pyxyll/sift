@@ -111,3 +111,53 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Rendered markdown for Larkspur's docs. Same scale as the rest of the app. */
+@layer components {
+    .doc-body {
+        @apply text-ink-2 text-[14px] leading-6;
+    }
+    .doc-body > * + * {
+        @apply mt-3;
+    }
+    .doc-body h2 {
+        @apply text-ink mt-7 text-[15px] leading-6 font-medium;
+    }
+    .doc-body h2:first-child {
+        @apply mt-0;
+    }
+    .doc-body strong {
+        @apply text-ink font-medium;
+    }
+    .doc-body a {
+        @apply text-accent hover:underline;
+    }
+    .doc-body ul,
+    .doc-body ol {
+        @apply space-y-1 pl-5;
+    }
+    .doc-body ul {
+        @apply marker:text-ink-3 list-disc;
+    }
+    .doc-body ol {
+        @apply marker:text-ink-3 list-decimal marker:font-mono marker:text-[12px];
+    }
+    .doc-body code {
+        @apply bg-raised text-ink rounded-[4px] px-1 py-0.5 font-mono text-[12px];
+    }
+    .doc-body table {
+        @apply border-line w-full border-collapse overflow-hidden rounded-[var(--radius-control)] border text-[13px] leading-5;
+    }
+    .doc-body th {
+        @apply border-line bg-raised text-ink-3 border-b px-3 py-2 text-left text-[12px] font-normal;
+    }
+    .doc-body td {
+        @apply border-line border-b px-3 py-2 align-top;
+    }
+    .doc-body tr:last-child td {
+        @apply border-b-0;
+    }
+    .doc-body td code {
+        @apply whitespace-nowrap;
+    }
+}

@@ -40,7 +40,7 @@ export interface TicketRow {
 }
 
 export interface Evidence {
-    source: 'ticket' | 'change' | 'runbook' | 'health';
+    source: 'ticket' | 'change' | 'runbook' | 'health' | 'doc';
     ref: string;
     note: string;
 }

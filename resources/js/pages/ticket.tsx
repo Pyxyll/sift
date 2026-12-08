@@ -5,7 +5,7 @@ import { ago, clock, humanize, pct, until } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Run, SharedData, TicketDetail, TicketEvent } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Check, FileText, GitCommitHorizontal, HeartPulse, Ticket as TicketIcon } from 'lucide-react';
+import { ArrowLeft, BookText, Check, FileText, GitCommitHorizontal, HeartPulse, Ticket as TicketIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface Props {
@@ -13,18 +13,19 @@ interface Props {
     run: Run | null;
     runs: number;
     events: TicketEvent[];
+    docs: { seen_by_model: boolean; items: { slug: string; title: string; section: 'engineering' | 'help' }[] };
     options: { categories: Option[]; components: Option[]; priorities: Option[] };
 }
 
 const TIER_TEXT = ['Waiting to be sorted', 'Sorted by the first tier', 'Investigated by Sonnet', 'Investigation reviewed by Opus'];
 
-export default function TicketPage({ ticket, run, events, options }: Props) {
+export default function TicketPage({ ticket, run, events, docs, options }: Props) {
     const { persona } = usePage<SharedData>().props;
     const running = ticket.status === 'new' || ticket.status === 'triaging' || run?.status === 'running';
 
     useEffect(() => {
         if (!running) return;
-        const t = setInterval(() => router.reload({ only: ['ticket', 'run', 'events', 'runs'] }), 1200);
+        const t = setInterval(() => router.reload({ only: ['ticket', 'run', 'events', 'runs', 'docs'] }), 1200);
         return () => clearInterval(t);
     }, [running]);
 
@@ -78,6 +79,7 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
                 </div>
                 <aside className="space-y-6 xl:sticky xl:top-8 xl:self-start">
                     <RouteTimeline run={run} running={running} imported={ticket.source === 'seed'} />
+                    {docs.items.length > 0 && <RelatedDocs docs={docs} />}
                     {!running && persona && <EngineerActions ticket={ticket} />}
                     {!persona && (
                         <p className="text-ink-3 px-1 text-[13px] leading-5">
@@ -263,7 +265,7 @@ function DuplicateNote({ ticket, canAct }: { ticket: TicketDetail; canAct: boole
     );
 }
 
-const SOURCE_ICON = { ticket: TicketIcon, change: GitCommitHorizontal, runbook: FileText, health: HeartPulse };
+const SOURCE_ICON = { ticket: TicketIcon, change: GitCommitHorizontal, runbook: FileText, health: HeartPulse, doc: BookText };
 
 function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refId: string }) {
     const href = {
@@ -271,10 +273,11 @@ function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refI
         change: `/records#${refId}`,
         runbook: `/records#runbook-${refId}`,
         health: `/records#health-${refId}`,
+        doc: `/docs/${refId}`,
     }[source];
     return (
         <Link href={href} className="text-accent font-mono text-[12px] hover:underline">
-            {source === 'ticket' || source === 'change' ? refId : `${humanize(refId)} ${source}`}
+            {source === 'ticket' || source === 'change' || source === 'doc' ? refId : `${humanize(refId)} ${source}`}
         </Link>
     );
 }
@@ -628,6 +631,32 @@ function ActivityCard({ events }: { events: TicketEvent[] }) {
                     </li>
                 ))}
             </ol>
+        </Card>
+    );
+}
+
+function RelatedDocs({ docs }: { docs: Props['docs'] }) {
+    return (
+        <Card>
+            <CardHeader title="Related docs" meta={docs.seen_by_model ? 'Given to Haiku when it sorted this' : 'Closest matches by keyword'} />
+            <ul className="py-1">
+                {docs.items.map((d) => (
+                    <li key={d.slug}>
+                        <Link
+                            href={`/docs/${d.slug}`}
+                            className="hover:bg-raised grid grid-cols-[16px_1fr] items-baseline gap-3 px-5 py-2 transition-colors duration-150"
+                        >
+                            <BookText className="text-ink-3 size-4 translate-y-[3px]" strokeWidth={1.5} />
+                            <span className="min-w-0">
+                                <span className="text-ink block text-[13px] leading-5">{d.title}</span>
+                                <span className="text-ink-3 block text-[12px] leading-4">
+                                    {d.section === 'help' ? 'Help centre' : 'Engineering wiki'}
+                                </span>
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
         </Card>
     );
 }

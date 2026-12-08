@@ -3,7 +3,7 @@ import { usd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, ClipboardCheck, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
+import { Archive, BookOpen, BookText, ClipboardCheck, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
     { href: '/board', label: 'Board', icon: LayoutList, match: (u: string) => u.startsWith('/board') || u.startsWith('/tickets') },
     { href: '/team', label: 'Team', icon: Users, match: (u: string) => u.startsWith('/team') },
     { href: '/records', label: "{org}'s records", icon: Archive, match: (u: string) => u.startsWith('/records') },
+    { href: '/docs', label: "{org}'s docs", icon: BookText, match: (u: string) => u.startsWith('/docs') },
 ];
 
 const INSIGHT = [

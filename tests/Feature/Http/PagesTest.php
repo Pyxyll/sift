@@ -24,7 +24,7 @@ class PagesTest extends TestCase
 
     public function test_every_page_renders(): void
     {
-        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
+        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/docs' => 'docs', '/docs/payments-service' => 'doc', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
             $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
         }
     }
@@ -40,6 +40,26 @@ class PagesTest extends TestCase
             ->where('changes.0.ref', 'CHG-2153')
             ->where('changes.0.author', 'Priya Natarajan')
             ->where('past.total', 34));
+    }
+
+    public function test_a_doc_page_renders_its_markdown_with_tables_and_strips_html(): void
+    {
+        \App\Models\Doc::where('slug', 'error-codes')->update(['body' => "| Code | Meaning |\n|---|---|\n| E_X | Test |\n\n<script>alert(1)</script>"]);
+
+        $this->get('/docs/error-codes')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('doc')
+            ->where('doc.html', fn ($html) => str_contains($html, '<table>') && ! str_contains($html, '<script>'))
+            ->has('related'));
+        $this->get('/docs/no-such-page')->assertNotFound();
+    }
+
+    public function test_a_ticket_shows_the_docs_closest_to_it(): void
+    {
+        $ticket = $this->newTicket('Payout says held', 'We changed our bank details on Friday and now the payout says held.');
+
+        $this->get("/tickets/{$ticket->key}")->assertInertia(fn (Assert $page) => $page
+            ->where('docs.seen_by_model', false)
+            ->where('docs.items.0.slug', 'help-payout-held'));
     }
 
     public function test_reporting_a_problem_queues_triage_and_shows_the_ticket(): void

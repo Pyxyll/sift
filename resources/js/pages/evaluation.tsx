@@ -33,6 +33,8 @@ interface InvestigationRun {
     model: string;
     n: number;
     found: number;
+    code_cases?: number;
+    code_found?: number;
     submitted: number;
     avg_turns: number;
     avg_cost: number;
@@ -43,6 +45,7 @@ interface InvestigationRun {
         title: string;
         status: string;
         found: boolean;
+        code_found?: boolean | null;
         cited: string[];
         expected: string[];
         likely_cause: string | null;
@@ -121,7 +124,7 @@ function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
 function Investigations({ runs }: { runs: InvestigationRun[] }) {
     return (
         <Card className="mt-6">
-            <CardHeader title="Did the investigation find the real cause?" meta="Each test case has one known cause among the recent changes" />
+            <CardHeader title="Did the investigation find the real cause?" meta="Each case has a known cause among the changes, docs or code" />
             <div className="divide-line divide-y">
                 {runs.map((r) => (
                     <div key={r.model} className="px-5 py-5">
@@ -129,6 +132,12 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                             <p className="text-ink flex items-center gap-2 text-[13px]">
                                 <ModelTag model={r.model} />
                                 found the cause in <span className="tnum font-mono">{r.found}</span> of <span className="tnum font-mono">{r.n}</span>
+                                {!!r.code_cases && (
+                                    <>
+                                        , and cited the faulty line in <span className="tnum font-mono">{r.code_found}</span> of{' '}
+                                        <span className="tnum font-mono">{r.code_cases}</span> where the cause is in the code
+                                    </>
+                                )}
                             </p>
                             <p className="text-ink-3 tnum font-mono text-[12px]">
                                 {r.avg_turns} turns, {perThousand(r.avg_cost)} per 1,000, median {ms(r.p50_ms)}
@@ -143,6 +152,11 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                                     <span className={cn('size-1.5 shrink-0 translate-y-[-1px] rounded-full', c.found ? 'bg-good' : 'bg-bad')} />
                                     <span className="text-ink">{c.title}</span>
                                     <span className="text-ink-3 font-mono text-[11px]">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
+                                    {c.code_found !== undefined && c.code_found !== null && (
+                                        <span className={cn('text-[11px]', c.code_found ? 'text-good' : 'text-bad')}>
+                                            {c.code_found ? 'line cited' : 'line missed'}
+                                        </span>
+                                    )}
                                 </li>
                             ))}
                         </ul>

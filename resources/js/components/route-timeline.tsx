@@ -11,6 +11,13 @@ const TOOL_LABEL: Record<string, string> = {
     read_runbook: 'Read the runbook',
     recent_changes: 'Listed recent changes',
     service_health: 'Checked service health',
+    search_docs: 'Searched the docs',
+    read_doc: 'Read a doc',
+    recent_errors: 'Checked recent errors',
+    search_code: 'Searched the code',
+    read_file: 'Read a file',
+    blame: 'Blamed lines',
+    show_change: "Read a change's diff",
     submit_findings: 'Submitted findings',
 };
 
@@ -76,6 +83,14 @@ function detail(step: Step): string | null {
     if (step.stage === 'tool:recent_changes')
         return `${input.component ? humanize(String(input.component)) : 'All components'}, last ${input.days} days`;
     if (step.stage === 'tool:read_runbook' || step.stage === 'tool:service_health') return humanize(String(input.component ?? ''));
+    if (step.stage === 'tool:recent_errors') return input.component ? humanize(String(input.component)) : 'All components';
+    if (step.stage === 'tool:search_docs' || step.stage === 'tool:search_code')
+        return `"${String(input.query ?? '')}"${input.section ? ` in the ${input.section === 'help' ? 'help centre' : 'wiki'}` : ''}${input.path ? ` under ${String(input.path)}` : ''}`;
+    if (step.stage === 'tool:read_doc') return String(input.slug ?? '');
+    if (step.stage === 'tool:read_file')
+        return `${String(input.path ?? '')}${input.start_line ? `, lines ${input.start_line}-${input.end_line ?? ''}` : ''}`;
+    if (step.stage === 'tool:blame') return `${String(input.path ?? '')}, lines ${input.start_line}-${input.end_line}`;
+    if (step.stage === 'tool:show_change') return String(input.ref ?? '');
     if (step.stage === 'investigate') {
         const calls = (out.tool_calls ?? []) as string[];
         if (!step.served_model) return step.note;

@@ -45,11 +45,11 @@ export default function CodeFile({
                 <p className="text-ink-3 mt-1 text-[13px]">{lines.length} lines. The left column shows which change last touched each line.</p>
             </header>
 
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="space-y-6">
                 <Card className="enter min-w-0 py-3">
                     <CodeLines lines={lines} blame={blame} highlight={highlight} />
                 </Card>
-                <aside className="xl:sticky xl:top-8 xl:self-start">
+                <aside className="max-w-xl">
                     <Card>
                         <CardHeader title="History of this file" />
                         <ul className="py-1">

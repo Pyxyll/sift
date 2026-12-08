@@ -1,0 +1,76 @@
+# Production: one image in three roles (web, worker, scheduler) plus Postgres.
+# Works as a Coolify "Docker Compose" resource. Set APP_KEY, APP_URL and
+# DB_PASSWORD, and ANTHROPIC_API_KEY to turn the AI on.
+x-env: &env
+  APP_NAME: Sift
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?set APP_KEY}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  DB_CONNECTION: pgsql
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_DATABASE: sift
+  DB_USERNAME: sift
+  DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+  QUEUE_CONNECTION: database
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  SIFT_DAILY_BUDGET_USD: ${SIFT_DAILY_BUDGET_USD:-2.00}
+  SIFT_TICKET_BUDGET_USD: ${SIFT_TICKET_BUDGET_USD:-0.25}
+  SIFT_DEMO_MODE: ${SIFT_DEMO_MODE:-true}
+
+x-app: &app
+  image: sift:latest
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: prod
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: web
+    ports:
+      - "${PORT:-8080}:8080"
+
+  worker:
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: worker
+    healthcheck:
+      disable: true
+
+  scheduler:
+    <<: *app
+    environment:
+      <<: *env
+      ROLE: scheduler
+    healthcheck:
+      disable: true
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sift
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: sift
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sift"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

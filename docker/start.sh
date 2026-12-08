@@ -9,6 +9,7 @@ php artisan view:cache
 case "${ROLE:-web}" in
   web)
     php artisan migrate --force
+    php artisan sift:reset-demo --if-empty
     exec frankenphp php-server --root public/ --listen :8080
     ;;
   worker)

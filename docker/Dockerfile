@@ -22,7 +22,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY resources ./resources
-COPY vite.config.js tsconfig.json components.json ./
+COPY vite.config.js tsconfig.json ./
 RUN npm run build
 
 # Production image: one image, three roles (web, worker, scheduler), picked
@@ -40,7 +40,8 @@ COPY . .
 COPY --from=assets /app/public/build ./public/build
 RUN composer dump-autoload --optimize --no-dev \
  && rm -f public/hot .env \
- && chown -R www-data:www-data storage bootstrap/cache \
+ && mkdir -p /tmp/caddy-config /tmp/caddy-data \
+ && chown -R www-data:www-data storage bootstrap/cache /tmp/caddy-config /tmp/caddy-data \
  && chmod +x docker/start.sh
 USER www-data
 EXPOSE 8080

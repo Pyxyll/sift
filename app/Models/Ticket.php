@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Triage\Redaction\Redactor;
+use App\Triage\Redaction\RedactionResult;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +35,13 @@ class Ticket extends Model
 
     protected static function booted(): void
     {
+        // Redact on every write, so no code path can hand the AI raw text.
+        static::saving(function (Ticket $ticket) {
+            if ($ticket->isDirty(['title', 'body', 'reporter_name']) || $ticket->body_redacted === null) {
+                $ticket->applyRedaction();
+            }
+        });
+
         static::created(function (Ticket $ticket) {
             if (! $ticket->key) {
                 $ticket->key = config('sift.org.ticket_prefix').'-'.(1000 + $ticket->id);
@@ -96,7 +105,33 @@ class Ticket extends Model
         return (int) config("sift.priorities.{$this->priority}.points", 1);
     }
 
-    /** The text the AI may see. Falls back to the title alone, never the raw body. */
+    public function applyRedaction(): RedactionResult
+    {
+        $redactor = app(Redactor::class);
+        $names = array_filter([$this->reporter_name]);
+        $title = $redactor->redact($this->title, $names);
+        $body = $redactor->redact($this->body, $names);
+
+        $counts = $body->counts;
+        foreach ($title->counts as $type => $n) {
+            $counts[$type] = max($counts[$type] ?? 0, $n);
+        }
+        ksort($counts);
+
+        $this->title_redacted = $title->text;
+        $this->body_redacted = $body->text;
+        $this->redactions = $counts;
+
+        return new RedactionResult($body->text, $counts);
+    }
+
+    /** The title the AI may see. Never the raw one. */
+    public function titleForAi(): string
+    {
+        return $this->title_redacted ?? '';
+    }
+
+    /** The body the AI may see. Never the raw one. */
     public function textForAi(): string
     {
         return $this->body_redacted ?? '';

@@ -86,8 +86,9 @@ final class Redactor
         $text = preg_replace_callback(self::POSTCODE, fn ($m) => $replace('POSTCODE', $m[0]), $text);
 
         // Names we already know (the reporter), then names that follow a cue.
-        foreach ($this->expandNames($knownNames) as $name) {
-            $text = preg_replace_callback('/\b'.preg_quote($name, '/').'\b/iu', fn ($m) => $replace('NAME', $m[0]), $text);
+        // Every part of a known name maps to the same placeholder as the full name.
+        foreach ($this->expandNames($knownNames) as $variant => $canonical) {
+            $text = preg_replace_callback('/\b'.preg_quote($variant, '/').'\b/iu', fn () => $replace('NAME', $canonical), $text);
         }
         foreach (self::NAME_CUES as $pattern) {
             $text = preg_replace_callback($pattern, function ($m) use ($replace) {
@@ -105,7 +106,11 @@ final class Redactor
         return new RedactionResult($text, $counts);
     }
 
-    /** "Aoife Brennan" also matches "Aoife" and "Brennan" on their own. */
+    /**
+     * "Aoife Brennan" also matches "Aoife" and "Brennan" on their own.
+     *
+     * @return array<string, string> variant => full name, longest variants first
+     */
     private function expandNames(array $names): array
     {
         $out = [];
@@ -114,15 +119,14 @@ final class Redactor
             if (mb_strlen($name) < 2) {
                 continue;
             }
-            $out[] = $name;
+            $out[$name] = $name;
             foreach (preg_split('/\s+/', $name) as $part) {
                 if (mb_strlen($part) >= 3 && ! in_array(ucfirst(mb_strtolower($part)), self::NOT_NAMES, true)) {
-                    $out[] = $part;
+                    $out[$part] ??= $name;
                 }
             }
         }
-        $out = array_unique($out);
-        usort($out, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        uksort($out, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
 
         return $out;
     }

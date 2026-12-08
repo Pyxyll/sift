@@ -24,6 +24,9 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       target: dev
+    environment:
+      XDG_CONFIG_HOME: /tmp/xdg-config
+      XDG_DATA_HOME: /tmp/xdg-data
     volumes:
       - .:/app
     ports:

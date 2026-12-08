@@ -28,10 +28,11 @@ return new class extends Migration
 
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
-            $table->string('key')->unique();
+            $table->string('key')->nullable()->unique();
             $table->string('title');
             $table->text('body');
-            // What the AI is allowed to see: the body with personal data replaced.
+            // What the AI is allowed to see: title and body with personal data replaced.
+            $table->string('title_redacted')->nullable();
             $table->text('body_redacted')->nullable();
             $table->jsonb('redactions')->nullable();
             $table->string('reporter_name')->nullable();
@@ -65,13 +66,13 @@ return new class extends Migration
         DB::statement(<<<'SQL'
             ALTER TABLE tickets ADD COLUMN search tsvector
             GENERATED ALWAYS AS (
-                setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
+                setweight(to_tsvector('english', coalesce(title_redacted, '')), 'A') ||
                 setweight(to_tsvector('english', coalesce(body_redacted, '')), 'B') ||
                 setweight(to_tsvector('english', coalesce(resolution, '')), 'C')
             ) STORED
         SQL);
         DB::statement('CREATE INDEX tickets_search_idx ON tickets USING GIN (search)');
-        DB::statement('CREATE INDEX tickets_title_trgm_idx ON tickets USING GIN (title gin_trgm_ops)');
+        DB::statement('CREATE INDEX tickets_title_trgm_idx ON tickets USING GIN (title_redacted gin_trgm_ops)');
 
         Schema::create('ticket_events', function (Blueprint $table) {
             $table->id();

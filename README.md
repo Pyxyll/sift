@@ -87,6 +87,10 @@ Both models found every duplicate on all three sets. Haiku made one wrong link o
 
 **Investigations.** Sonnet found the cause in all 10 investigation cases and cited the exact faulty line in 4 of the 6 where the cause is in the code. It averaged 3.2 turns, $0.023 and 8 seconds, and cited nothing its tools hadn't shown it. Both misses were the Irish SMS route: the change log names that change plainly, so Sonnet stopped with the right answer before opening the config file.
 
+**When there's nothing to find.** Three more investigation cases have no planted cause, each with a tempting nearby change. Sonnet said the records didn't explain all three, at 15 to 20% confidence, and suggested what to check first.
+
+**Whether the review earns its place.** Opus was given five prepared investigations, three of them wrong. It rejected all three wrong ones and agreed with both right ones. On its first pass it also rejected a right one, because the payout error in the seeded data started before the change blamed for it. It was right: the demo's timeline was wrong, and has been fixed.
+
 **This is why Haiku sorts every ticket.** It matches Sonnet on every set at about a fourteenth of the cost. Sonnet's extra judgement goes where it shows: following evidence into the code.
 
 **How the numbers got here.** Haiku went from 63% on the first run to 80% now. In between:

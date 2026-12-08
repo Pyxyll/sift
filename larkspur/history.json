@@ -145,7 +145,7 @@
     {
       "ref": "CHG-2146",
       "author": "priya",
-      "days_ago": 1.4,
+      "days_ago": 1.6,
       "message": "Two-factor codes sent by SMS through the notifications service\n\nMembers with a phone number now get their code by text, using the per-country\nSMS routes. Others still get email. Behind sms_two_factor, on for everyone.",
       "added": [
         "services/notifications/templates/two-factor-code.sms"
@@ -158,7 +158,7 @@
     {
       "ref": "CHG-2150",
       "author": "aoife",
-      "days_ago": 1.1,
+      "days_ago": 1.5,
       "message": "Payments service: new payout batching\n\nPayout batches are now built per schedule instead of per schedule and\ncurrency, to cut the number of PayRail calls.",
       "added": [],
       "changed": [

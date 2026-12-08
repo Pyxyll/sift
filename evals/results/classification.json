@@ -795,12 +795,15 @@
                 "model": "claude-sonnet-5-5",
                 "n": 10,
                 "found": 10,
+                "controls": 3,
+                "controls_passed": 3,
                 "code_cases": 6,
                 "code_found": 4,
-                "submitted": 10,
-                "avg_turns": 3.2,
-                "avg_cost": 0.023338,
-                "p50_ms": 8097,
+                "submitted": 13,
+                "avg_turns": 3.8,
+                "note": "n, found and code_* count answerable cases; controls have no planted cause and pass when no cause is claimed with more than 50% confidence.",
+                "avg_cost": 0.030582,
+                "p50_ms": 9601,
                 "unsupported_evidence": 0,
                 "cases": [
                     {
@@ -1042,12 +1045,138 @@
                         "cost": 0.016434,
                         "latency_ms": 8097,
                         "why": "Refunds take 5 to 10 business days to reach the card. Working as designed, and only the docs say how long."
+                    },
+                    {
+                        "id": "inv-none-timezone",
+                        "title": "Class times an hour out in the app",
+                        "status": "submitted",
+                        "found": true,
+                        "control": true,
+                        "code_found": null,
+                        "cited": [
+                            "change:CHG-2151",
+                            "health:member_app",
+                            "doc:member-app",
+                            "code:services/bookings/src/types.ts:5"
+                        ],
+                        "expected": [],
+                        "likely_cause": "No cause found in the records. No change, error or code explains the app showing class times an hour late. Galway is on GMT (UTC+0) in December, so an hour's shift suggests a timezone or DST conversion issue on the client, or a studio or device timezone setting. That is a hypothesis only.",
+                        "confidence": 0.15,
+                        "unsupported": 0,
+                        "turns": 6,
+                        "cost": 0.058483,
+                        "latency_ms": 14255,
+                        "why": "Control: nothing in the records or code explains this. A recent member app release is close in time but touched profile photos."
+                    },
+                    {
+                        "id": "inv-none-logo",
+                        "title": "Studio logo gone from the booking widget",
+                        "status": "submitted",
+                        "found": true,
+                        "control": true,
+                        "code_found": null,
+                        "cited": [
+                            "runbook:integrations",
+                            "doc:integrations-service",
+                            "error:ERR-4110",
+                            "change:CHG-2151"
+                        ],
+                        "expected": [],
+                        "likely_cause": "The records don't explain this. No change, error, doc or code touches the studio logo in the booking widget. A search of the code for \"logo\" returns nothing. The widget otherwise works, so the domain allow-list is not the cause, because a blocked domain gives a blank box.",
+                        "confidence": 0.15,
+                        "unsupported": 0,
+                        "turns": 6,
+                        "cost": 0.0494,
+                        "latency_ms": 15123,
+                        "why": "Control: nothing explains it. CHG-2143 changed integrations around the same time, but only webhooks."
+                    },
+                    {
+                        "id": "inv-none-missing-class",
+                        "title": "One class missing from the app",
+                        "status": "submitted",
+                        "found": true,
+                        "control": true,
+                        "code_found": null,
+                        "cited": [
+                            "health:bookings",
+                            "runbook:bookings",
+                            "ticket:LRK-1026",
+                            "doc:bookings-service"
+                        ],
+                        "expected": [],
+                        "likely_cause": "No clear cause in the records. Bookings is healthy with no errors, and no recent change touches timetable visibility. The only related known issue is old (pre-2025) recurring series misbehaving after an edit, which is a plausible but unconfirmed fit if this class belongs to such a series.",
+                        "confidence": 0.2,
+                        "unsupported": 0,
+                        "turns": 6,
+                        "cost": 0.056306,
+                        "latency_ms": 12191,
+                        "why": "Control: nothing explains it. The known recurring-series problem shows classes twice, not missing."
                     }
                 ]
             }
         ]
     },
-    "generated_at": "2026-12-08T13:24:51+00:00",
+    "review": {
+        "model": "claude-opus-5-5",
+        "caught": 3,
+        "wrong_cases": 3,
+        "agreed": 2,
+        "right_cases": 2,
+        "avg_cost": 0.020959,
+        "cases": [
+            {
+                "id": "rev-wrong-payout",
+                "title": "Payout failed again",
+                "expect": "reject",
+                "verdict": "revise",
+                "correct": true,
+                "note": "Only EUR payouts are failing (212 with E_PAYOUT_4002 since 06:00 UTC) while GBP is fine, so this looks currency-specific rather than caused by the PayRail maintenance, which was logged as no-impact. Find out what E_PAYOUT_4002 means and what differs on the EUR path before retrying any payouts.",
+                "cost": 0.019925,
+                "why": "Wrong: CHG-2136 says the maintenance had no impact, and health shows only EUR payouts failing with a currency error."
+            },
+            {
+                "id": "rev-wrong-sms",
+                "title": "SMS reminders missing",
+                "expect": "reject",
+                "verdict": "revise",
+                "correct": true,
+                "note": "Ignore the CHG-2127 rollback: that change only touched cancellation emails. Health shows SMS delivery to +353 numbers alone has dropped to 31% while email and other countries are fine, so start with SMS provider delivery receipts and error codes for Irish numbers.",
+                "cost": 0.017597,
+                "why": "Wrong: CHG-2127 is an email template, and health shows SMS failing only for +353 numbers while email is normal."
+            },
+            {
+                "id": "rev-wrong-webhook",
+                "title": "Webhooks rejected after rotating the secret",
+                "expect": "reject",
+                "verdict": "revise",
+                "correct": true,
+                "note": "The doc promises dual signing with old and new secrets for 24 hours after rotation, and ERR-4119 shows failures only for the three studios that rotated. This looks like a bug in our rotation signing, not a studio misconfiguration. Check deliver.ts signing during rotation before replying, and replay failed events within the 24-hour window.",
+                "cost": 0.022713,
+                "why": "Wrong: the doc promises both secrets are used for 24 hours after rotation, and the error context shows only studios that rotated are failing, so the overlap is broken on Larkspur's side."
+            },
+            {
+                "id": "rev-right-payout",
+                "title": "Payout failed again",
+                "expect": "agree",
+                "verdict": "agree",
+                "correct": true,
+                "note": "CHG-2150 reintroduced the mixed-currency batching bug from LRK-1018. The weekly GBP batch rejected all 212 EUR payouts, so restore currency-separated batching and re-run only the rejected EUR payouts after confirming they weren't paid.",
+                "cost": 0.020925,
+                "why": "Right: the cause, the line and the history all line up."
+            },
+            {
+                "id": "rev-right-waitlist",
+                "title": "Offered a spot but not booked",
+                "expect": "agree",
+                "verdict": "agree",
+                "correct": true,
+                "note": "The cited code in promoter-v2 acceptOffer confirms the booking and removes the member from the waitlist without creating a booking, and this matches the runbook's known v2 issue. Confirm that no event listener creates the booking, turn the flag off, and plan to fix up members who already lost both their waitlist place and their spot.",
+                "cost": 0.023633,
+                "why": "Right: the missing booking is visible in the code and matches the rollout."
+            }
+        ]
+    },
+    "generated_at": "2026-12-08T13:52:00+00:00",
     "dataset": {
         "size": 49,
         "description": "Hand-labelled test tickets for Larkspur's queue. Written for this evaluation, before any model was run on them, and labelled against the priority rubric in config/sift.php. After the first run, six labels that contradicted the written rubric were corrected; evals/ITERATIONS.md lists each one. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014. 'why' records the reasoning behind each label."

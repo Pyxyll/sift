@@ -112,3 +112,15 @@ Haiku and Sonnet are level within noise. Haiku costs $0.18 per 1,000 tickets and
 **A bug the real runs found in Sift.** On the first real run with the code tools, the worker container had no git. The file tools ask git which files exist when they check their input, and that check ran outside the guard that catches tool failures, so one tool error failed the whole run and left the ticket unsorted after Haiku had already sorted it. Input checks now run inside the guard, an unexpected investigation failure keeps the first tier's result and flags the ticket, and a test reproduces the case.
 
 The final run cost about $0.44. The whole evaluation, every run and experiment included, cost about $1.65.
+
+## Controls and the review, 8 December 2026
+
+Two questions the earlier runs couldn't answer: what the investigator does when there's nothing to find, and whether the Opus review adds anything.
+
+**Nothing to find.** Three investigation cases have no planted cause: class times an hour out in the app, a logo missing from the booking widget, one class missing from the app. Each has a tempting nearby change. A control passes unless the investigation claims a cause with more than 50% confidence. Sonnet passed all three, at 15 to 20% confidence. It searched for six turns each before saying the records didn't explain the problem, and suggested what to check first.
+
+**The review.** Opus was given five prepared investigations. Three were wrong: payouts blamed on PayRail's maintenance, Irish SMS blamed on an email template, and webhook failures blamed on the studio's own endpoint. Two were right. Opus rejected all three wrong ones, each time citing the record that contradicted the claim.
+
+On the first pass it also rejected one of the right ones. It pointed out that the payout error was first seen about three and a half hours before CHG-2150 was deployed, so that change couldn't have caused it. It was right: the seeded timeline was wrong. CHG-2150 and CHG-2146 now happen before the errors they cause, and the calendar warnings start after Google's notice. On a second pass Opus got all five right.
+
+Both passes and the controls cost about $0.40.

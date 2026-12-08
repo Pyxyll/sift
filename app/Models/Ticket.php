@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Ticket extends Model
+{
+    public const OPEN_STATUSES = ['new', 'triaging', 'triaged', 'in_progress'];
+
+    protected $guarded = ['search'];
+
+    protected $hidden = ['search'];
+
+    protected function casts(): array
+    {
+        return [
+            'redactions' => 'array',
+            'assignment' => 'array',
+            'findings' => 'array',
+            'review' => 'array',
+            'needs_human' => 'boolean',
+            'confidence' => 'float',
+            'due_at' => 'datetime',
+            'triaged_at' => 'datetime',
+            'resolved_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Ticket $ticket) {
+            if (! $ticket->key) {
+                $ticket->key = config('sift.org.ticket_prefix').'-'.(1000 + $ticket->id);
+                $ticket->saveQuietly();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'key';
+    }
+
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereIn('status', self::OPEN_STATUSES);
+    }
+
+    public function isOpen(): bool
+    {
+        return in_array($this->status, self::OPEN_STATUSES, true);
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Engineer::class, 'assignee_id');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(Engineer::class, 'reviewer_id');
+    }
+
+    public function duplicateOf(): BelongsTo
+    {
+        return $this->belongsTo(Ticket::class, 'duplicate_of_id');
+    }
+
+    public function duplicateSuggestion(): BelongsTo
+    {
+        return $this->belongsTo(Ticket::class, 'duplicate_suggestion_id');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(TicketEvent::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    public function runs(): HasMany
+    {
+        return $this->hasMany(PipelineRun::class);
+    }
+
+    public function latestRun(): HasOne
+    {
+        return $this->hasOne(PipelineRun::class)->latestOfMany();
+    }
+
+    public function points(): int
+    {
+        return (int) config("sift.priorities.{$this->priority}.points", 1);
+    }
+
+    /** The text the AI may see. Falls back to the title alone, never the raw body. */
+    public function textForAi(): string
+    {
+        return $this->body_redacted ?? '';
+    }
+}

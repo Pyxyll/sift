@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run a command inside the dev PHP container, e.g. `bin/dev php artisan test`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec docker compose -f compose.dev.yaml run --rm -T -e COMPOSER_HOME=/tmp/composer app "$@"

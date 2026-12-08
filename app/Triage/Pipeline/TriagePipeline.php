@@ -5,6 +5,7 @@ namespace App\Triage\Pipeline;
 use App\Models\PipelineRun;
 use App\Models\Ticket;
 use App\Triage\Baseline\RuleClassifier;
+use App\Triage\Classification\Classification;
 use App\Triage\Classification\Classifier;
 use App\Triage\Duplicates\DuplicateFinder;
 use App\Triage\Investigation\Investigator;
@@ -58,6 +59,81 @@ final class TriagePipeline
                 'needs_human' => true,
                 'needs_human_reason' => 'Triage failed partway through, so a person needs to sort this ticket.',
             ]);
+        }
+
+        return $run->refresh();
+    }
+
+    /**
+     * An engineer asked for a closer look at a ticket the first tier handled.
+     * Runs tiers 2 and 3 on the ticket as it stands now, including any
+     * corrections people have made.
+     */
+    public function escalate(Ticket $ticket): PipelineRun
+    {
+        $unavailable = $this->budget->aiUnavailableReason();
+        $run = PipelineRun::create([
+            'ticket_id' => $ticket->id,
+            'mode' => $unavailable ? 'baseline' : 'ai',
+            'mode_reason' => $unavailable,
+            'status' => 'running',
+            'started_at' => now(),
+        ]);
+        $recorder = new StepRecorder($run);
+
+        try {
+            if ($unavailable) {
+                $recorder->record('escalate', 'skipped', note: $unavailable);
+                $ticket->update(['status' => 'triaged']);
+                $run->update(['status' => 'done', 'finished_at' => now()]);
+
+                return $run;
+            }
+
+            $classification = new Classification(
+                category: $ticket->category ?? 'bug',
+                component: $ticket->component ?? 'infrastructure',
+                priority: $ticket->priority ?? 'P3',
+                summary: $ticket->summary ?? $ticket->titleForAi(),
+                confidence: (float) ($ticket->confidence ?? 0.5),
+                duplicateOf: null,
+                duplicateConfidence: 0,
+                needsInvestigation: true,
+                reasons: ['An engineer asked for a closer look.'],
+                source: 'human',
+            );
+
+            $recorder->record('escalate', 'ok', note: 'To Sonnet: an engineer asked for a closer look.');
+            $findings = $this->investigator->investigate($ticket, $classification, $recorder);
+            $review = null;
+            $tier = 2;
+            $reviewWhy = $this->policy->reviewReason($classification, $findings->submitted() ? $findings : null);
+            if ($reviewWhy && $this->budget->allows($run, 'review')) {
+                $recorder->record('escalate', 'ok', note: 'To Opus: '.$reviewWhy);
+                $review = $this->reviewer->review($ticket, $classification, $findings, $recorder);
+                $tier = 3;
+            }
+
+            $ticket->findings = $findings->toArray();
+            $ticket->review = $review?->toArray();
+            $ticket->tier = max($ticket->tier, $tier);
+            $ticket->status = 'triaged';
+            if (! $findings->submitted()) {
+                $ticket->needs_human = true;
+                $ticket->needs_human_reason = 'The investigation stopped without findings ('.str_replace('_', ' ', $findings->status).').';
+            }
+            $ticket->save();
+            \App\Models\TicketEvent::create([
+                'ticket_id' => $ticket->id, 'actor_type' => 'ai', 'actor' => config('sift.models.investigate'),
+                'action' => 'investigated', 'note' => $findings->submitted() ? $findings->likelyCause : $findings->note,
+            ]);
+
+            $run->update(['status' => 'done', 'tier_reached' => $tier, 'finished_at' => now()]);
+        } catch (Throwable $e) {
+            report($e);
+            $recorder->record('pipeline', 'error', note: class_basename($e).': '.mb_strimwidth($e->getMessage(), 0, 500, '…'));
+            $run->update(['status' => 'failed', 'error' => mb_strimwidth($e->getMessage(), 0, 1000, '…'), 'finished_at' => now()]);
+            $ticket->update(['status' => 'triaged']);
         }
 
         return $run->refresh();

@@ -1,29 +1,22 @@
 import '../css/app.css';
 
+import AppLayout from '@/layouts/app-layout';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { route as routeFn } from 'ziggy-js';
-import { initializeTheme } from './hooks/use-appearance';
 
-declare global {
-    const route: typeof routeFn;
-}
-
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+type PageModule = { default: ComponentType & { layout?: (page: ReactNode) => ReactNode } };
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
-    resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
+    title: (title) => (title ? `${title} · Sift` : 'Sift'),
+    resolve: async (name) => {
+        const page = (await resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx'))) as PageModule;
+        page.default.layout ??= (child: ReactNode) => <AppLayout>{child}</AppLayout>;
+        return page;
+    },
     setup({ el, App, props }) {
-        const root = createRoot(el);
-
-        root.render(<App {...props} />);
+        createRoot(el).render(<App {...props} />);
     },
-    progress: {
-        color: '#4B5563',
-    },
+    progress: { color: '#2747b8', delay: 250 },
 });
-
-// This will set light / dark mode on load...
-initializeTheme();

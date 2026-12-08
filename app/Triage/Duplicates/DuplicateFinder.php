@@ -16,49 +16,64 @@ final class DuplicateFinder
     private const STOPWORDS = ['the', 'and', 'for', 'that', 'this', 'with', 'have', 'from', 'they', 'when', 'what', 'just', 'been', 'were', 'will', 'into', 'your', 'some', 'there', 'their', 'them', 'than', 'then', 'also', 'only', 'very', 'about', 'after', 'again', 'still', 'please', 'thanks', 'hello', 'cannot', 'doesnt', 'isnt', 'dont', 'since', 'today', 'yesterday', 'anyone', 'could', 'would', 'should'];
 
     /**
+     * Postgres narrows the field to tickets that share words or look alike by
+     * title; the score is then title similarity plus how many content words
+     * the two tickets share. One shared common word ("members") scores low.
+     *
      * @return list<array{id: int, key: string, title: string, status: string, component: ?string, created_at: string, similarity: float}>
      */
     public function candidates(Ticket $ticket, ?int $limit = null): array
     {
         $limit ??= (int) config('sift.duplicates.candidates');
-        $terms = $this->terms($ticket->titleForAi().' '.$ticket->textForAi());
-        if ($terms === []) {
+        $mine = $this->terms($ticket->titleForAi().' '.$ticket->textForAi(), 40);
+        if ($mine === []) {
             return [];
         }
 
-        $query = implode(' | ', $terms);
+        $query = implode(' | ', array_slice($mine, 0, 20));
 
         $rows = DB::select(<<<'SQL'
-            SELECT id, key, title_redacted AS title, status, component, created_at,
-                   round((0.6 * similarity(title_redacted, :title) + 0.4 * ts_rank_cd(search, to_tsquery('english', :query), 32))::numeric, 3) AS similarity
+            SELECT id, key, title_redacted AS title, body_redacted AS body, status, component, created_at,
+                   similarity(title_redacted, :title) AS title_similarity
             FROM tickets
             WHERE id <> :id
               AND status IN ('new', 'triaging', 'triaged', 'in_progress')
               AND duplicate_of_id IS NULL
               AND created_at > now() - interval '45 days'
-              AND (search @@ to_tsquery('english', :query2) OR similarity(title_redacted, :title2) > 0.2)
-            ORDER BY similarity DESC, id DESC
-            LIMIT :limit
+              AND (search @@ to_tsquery('english', :query) OR similarity(title_redacted, :title2) > 0.2)
+            ORDER BY ts_rank_cd(search, to_tsquery('english', :query2), 32) DESC
+            LIMIT 25
         SQL, [
             'title' => $ticket->titleForAi(),
             'title2' => $ticket->titleForAi(),
             'query' => $query,
             'query2' => $query,
             'id' => $ticket->id ?? 0,
-            'limit' => $limit,
         ]);
 
         $min = (float) config('sift.duplicates.min_similarity');
+        $scored = [];
+        foreach ($rows as $r) {
+            $theirs = $this->terms($r->title.' '.$r->body, 40);
+            $shared = count(array_intersect($mine, $theirs));
+            $union = count(array_unique(array_merge($mine, $theirs))) ?: 1;
+            $score = round(0.5 * (float) $r->title_similarity + 0.5 * min(1, 2.5 * $shared / $union), 3);
+            if ($score >= $min) {
+                $scored[] = [
+                    'id' => (int) $r->id,
+                    'key' => $r->key,
+                    'title' => $r->title,
+                    'status' => $r->status,
+                    'component' => $r->component,
+                    'created_at' => (string) $r->created_at,
+                    'similarity' => $score,
+                ];
+            }
+        }
 
-        return array_values(array_map(fn ($r) => [
-            'id' => (int) $r->id,
-            'key' => $r->key,
-            'title' => $r->title,
-            'status' => $r->status,
-            'component' => $r->component,
-            'created_at' => (string) $r->created_at,
-            'similarity' => (float) $r->similarity,
-        ], array_filter($rows, fn ($r) => (float) $r->similarity >= $min)));
+        usort($scored, fn ($a, $b) => [$b['similarity'], $b['id']] <=> [$a['similarity'], $a['id']]);
+
+        return array_slice($scored, 0, $limit);
     }
 
     /** Distinct content words, safe to put in a tsquery. @return list<string> */
@@ -66,7 +81,8 @@ final class DuplicateFinder
     {
         $text = preg_replace('/\[[A-Z]+_\d+\]/', ' ', $text);
         preg_match_all('/[a-z][a-z0-9]{3,}/', mb_strtolower($text), $m);
-        $words = array_values(array_unique(array_diff($m[0], self::STOPWORDS)));
+        $words = array_map(fn ($w) => preg_replace('/(ing|ed|es|s)$/', '', $w), $m[0]);
+        $words = array_values(array_unique(array_filter(array_diff($words, self::STOPWORDS), fn ($w) => strlen($w) >= 3)));
 
         return array_slice($words, 0, $max);
     }

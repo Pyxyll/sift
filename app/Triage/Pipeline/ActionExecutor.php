@@ -99,10 +99,11 @@ final class ActionExecutor
         }
 
         $cfg = config('sift.duplicates');
+        $who = $c->source === 'baseline' ? 'Rules' : 'Model';
         if ($c->duplicateConfidence >= $cfg['auto_link_confidence'] && $candidate['similarity'] >= $cfg['auto_link_similarity']) {
             $ticket->duplicate_of_id = $original->id;
             $this->event($ticket, $actor, 'linked_duplicate', 'duplicate_of', null, $original->key,
-                sprintf('Model %d%% sure, text similarity %.2f.', round($c->duplicateConfidence * 100), $candidate['similarity']));
+                sprintf('%s %d%% sure, text similarity %.2f.', $who, round($c->duplicateConfidence * 100), $candidate['similarity']));
             $done[] = "Linked it as a duplicate of {$original->key}.";
 
             return $original;
@@ -110,7 +111,7 @@ final class ActionExecutor
 
         $ticket->duplicate_suggestion_id = $original->id;
         $this->event($ticket, $actor, 'suggested_duplicate', 'duplicate_of', null, $original->key,
-            sprintf('Not linked automatically: model %d%% sure, text similarity %.2f.', round($c->duplicateConfidence * 100), $candidate['similarity']));
+            sprintf('Not linked automatically: %s %d%% sure, text similarity %.2f.', strtolower($who), round($c->duplicateConfidence * 100), $candidate['similarity']));
         $done[] = "Suggested it may duplicate {$original->key}.";
 
         return null;

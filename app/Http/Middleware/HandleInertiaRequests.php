@@ -2,49 +2,33 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\Engineer;
+use App\Models\EngineerNotification;
+use App\Triage\Pipeline\BudgetGuard;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
-     */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
-    public function version(Request $request): ?string
-    {
-        return parent::version($request);
-    }
-
-    /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
-     * @return array<string, mixed>
-     */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $personaId = $request->session()->get('persona_id');
+        $budget = app(BudgetGuard::class);
 
-        return array_merge(parent::share($request), [
+        return [
             ...parent::share($request),
-            'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
-            'auth' => [
-                'user' => $request->user(),
+            'org' => config('sift.org.name'),
+            'persona' => fn () => $personaId ? Engineer::find($personaId)?->only(['id', 'name', 'handle', 'title', 'color']) : null,
+            'unread' => fn () => $personaId ? EngineerNotification::where('engineer_id', $personaId)->whereNull('read_at')->count() : 0,
+            'team' => fn () => Engineer::orderBy('name')->get(['id', 'name', 'handle', 'title', 'color', 'on_leave']),
+            'ai' => fn () => [
+                'off_reason' => $budget->aiUnavailableReason(),
+                'spent_today' => round($budget->spentToday(), 4),
+                'daily_limit' => $budget->dailyLimit(),
             ],
-        ]);
+            'flash' => fn () => $request->session()->get('flash'),
+        ];
     }
 }

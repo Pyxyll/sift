@@ -1,8 +1,9 @@
 # Production: one image in three roles (web, worker, scheduler) plus Postgres.
 # Works as a Coolify "Docker Compose" resource: set the app service's domain to
 # https://your.domain:8080 and Coolify's proxy routes to it. Set APP_KEY, APP_URL
-# and DB_PASSWORD, and ANTHROPIC_API_KEY to turn the AI on. Only the worker gets
-# the key. To run this locally, add compose.local.yaml for a host port.
+# and DB_PASSWORD, and ANTHROPIC_API_KEY to turn the AI on. Here only the worker
+# gets the key, but Coolify passes every variable to every service, so give the
+# demo its own key with a spend limit. To run this locally, add compose.local.yaml.
 x-env: &env
   APP_NAME: Sift
   APP_ENV: production

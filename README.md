@@ -144,7 +144,9 @@ The tests use a scripted stand-in for Claude, so every failure path (invalid ans
 
 ## Deploy
 
-`compose.yaml` runs one image as `web`, `worker` and `scheduler` next to Postgres, and works as a Coolify Docker Compose resource. Set `APP_KEY`, `APP_URL`, `DB_PASSWORD` and, to turn the models on, `ANTHROPIC_API_KEY`. The web container migrates on start and seeds a fresh install; the scheduler resets the demo every night at 03:00 UTC.
+`compose.yaml` runs one image as `web`, `worker` and `scheduler` next to Postgres, and works as a Coolify Docker Compose resource. Give the `app` service a domain with its port (`https://sift.example.com:8080`) and Coolify's proxy routes to it; no host port is published. Set `APP_KEY`, `APP_URL` and `DB_PASSWORD`. To turn the models on, set `ANTHROPIC_API_KEY`, which only the worker receives, and `SIFT_AI_ON_WORKER=true`, which lets the web container's status line show it. The web container migrates on start and seeds a fresh install; the scheduler resets the demo every night at 03:00 UTC.
+
+To run the production stack locally: `docker compose -f compose.yaml -f compose.local.yaml up --build`.
 
 ## Type
 

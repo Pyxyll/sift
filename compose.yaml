@@ -1,6 +1,8 @@
 # Production: one image in three roles (web, worker, scheduler) plus Postgres.
-# Works as a Coolify "Docker Compose" resource. Set APP_KEY, APP_URL and
-# DB_PASSWORD, and ANTHROPIC_API_KEY to turn the AI on.
+# Works as a Coolify "Docker Compose" resource: set the app service's domain to
+# https://your.domain:8080 and Coolify's proxy routes to it. Set APP_KEY, APP_URL
+# and DB_PASSWORD, and ANTHROPIC_API_KEY to turn the AI on. Only the worker gets
+# the key. To run this locally, add compose.local.yaml for a host port.
 x-env: &env
   APP_NAME: Sift
   APP_ENV: production
@@ -15,8 +17,8 @@ x-env: &env
   DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
   QUEUE_CONNECTION: database
   SESSION_DRIVER: database
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
   CACHE_STORE: database
-  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   SIFT_DAILY_BUDGET_USD: ${SIFT_DAILY_BUDGET_USD:-2.00}
   SIFT_TICKET_BUDGET_USD: ${SIFT_TICKET_BUDGET_USD:-0.25}
   SIFT_DEMO_MODE: ${SIFT_DEMO_MODE:-true}
@@ -38,14 +40,16 @@ services:
     environment:
       <<: *env
       ROLE: web
-    ports:
-      - "${PORT:-8080}:8080"
+      SIFT_AI_ON_WORKER: ${SIFT_AI_ON_WORKER:-false}
+    expose:
+      - "8080"
 
   worker:
     <<: *app
     environment:
       <<: *env
       ROLE: worker
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     healthcheck:
       disable: true
 

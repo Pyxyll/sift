@@ -35,6 +35,23 @@ final class BudgetGuard
         return null;
     }
 
+    /**
+     * What the status line shows. Like aiUnavailableReason(), except a web
+     * container without the key trusts SIFT_AI_ON_WORKER, because triage runs
+     * on the worker, which has it.
+     */
+    public function statusReason(): ?string
+    {
+        if (! $this->llm->isAvailable() && ! config('sift.ai_on_worker')) {
+            return 'No API key is configured, so the rules are running on their own.';
+        }
+        if ($this->spentToday() >= $this->dailyLimit()) {
+            return sprintf('Today\'s AI budget of $%.2f is used up, so the rules are running on their own until midnight UTC.', $this->dailyLimit());
+        }
+
+        return null;
+    }
+
     public function allows(PipelineRun $run, string $stage): bool
     {
         $estimate = self::ESTIMATES[$stage] ?? 0.05;

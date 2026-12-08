@@ -14,3 +14,5 @@ bootstrap/cache/*.php
 !.env.example
 tests
 evals/results/runs
+storage/app/larkspur-repo
+storage/app/tmp

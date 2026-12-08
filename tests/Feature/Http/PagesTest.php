@@ -7,6 +7,7 @@ use App\Models\Doc;
 use App\Models\Engineer;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
+use App\Triage\Pipeline\BudgetGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -75,6 +76,17 @@ class PagesTest extends TestCase
         $this->get('/code/changes/CHG-2152')->assertNotFound();
         $this->get('/code/..%2F.env')->assertNotFound();
         $this->get('/code/no/such/file.ts')->assertNotFound();
+    }
+
+    public function test_a_web_container_without_the_key_still_shows_claude_on_when_the_worker_has_it(): void
+    {
+        $this->fakeLlm(available: false);
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('ai.off_reason', fn ($r) => str_contains((string) $r, 'No API key')));
+
+        config(['sift.ai_on_worker' => true]);
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('ai.off_reason', null));
+        $this->assertNotNull(app(BudgetGuard::class)->aiUnavailableReason(), 'The pipeline itself still needs the key.');
     }
 
     public function test_reporting_a_problem_queues_triage_and_shows_the_ticket(): void

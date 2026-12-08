@@ -66,6 +66,10 @@ return [
         'claude-opus-4-8' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
     ],
 
+    // In production only the worker holds the API key. The web container sets this so
+    // its status line can say Claude is on without having the key itself.
+    'ai_on_worker' => (bool) env('SIFT_AI_ON_WORKER', false),
+
     'budget' => [
         'daily_usd' => (float) env('SIFT_DAILY_BUDGET_USD', 2.00),
         'ticket_usd' => (float) env('SIFT_TICKET_BUDGET_USD', 0.25),

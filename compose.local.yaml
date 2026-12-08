@@ -1,0 +1,9 @@
+# Running the production stack on your own machine:
+#   docker compose -f compose.yaml -f compose.local.yaml up --build
+# Publishes the web container on a host port and allows cookies over plain http.
+services:
+  app:
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      SESSION_SECURE_COOKIE: "false"

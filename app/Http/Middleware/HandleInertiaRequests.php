@@ -24,7 +24,7 @@ class HandleInertiaRequests extends Middleware
             'unread' => fn () => $personaId ? EngineerNotification::where('engineer_id', $personaId)->whereNull('read_at')->count() : 0,
             'team' => fn () => Engineer::orderBy('name')->get(['id', 'name', 'handle', 'title', 'color', 'on_leave']),
             'ai' => fn () => [
-                'off_reason' => $budget->aiUnavailableReason(),
+                'off_reason' => $budget->statusReason(),
                 'spent_today' => round($budget->spentToday(), 4),
                 'daily_limit' => $budget->dailyLimit(),
             ],

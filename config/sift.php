@@ -27,7 +27,7 @@ return [
         'studio_dashboard' => ['name' => 'Studio dashboard', 'description' => 'The web app studio owners and staff use: timetable editor, member lists, check-in screen, settings.'],
         'member_app' => ['name' => 'Member app', 'description' => 'The mobile web app members use to book, pay and manage their account. Layout and device-specific problems.'],
         'integrations' => ['name' => 'Integrations & API', 'description' => 'Public API, webhooks, calendar sync, website booking widget, Zapier, accounting exports to other tools.'],
-        'reporting' => ['name' => 'Reports & exports', 'description' => 'Attendance and revenue reports, CSV exports, data accuracy in reports.'],
+        'reporting' => ['name' => 'Reports & exports', 'description' => 'Attendance and revenue reports, CSV exports, copies of the data held about a member, data accuracy in reports.'],
         'infrastructure' => ['name' => 'Infrastructure', 'description' => 'Whole-site outages, slowness everywhere, hosting, background jobs, anything not tied to one feature.'],
     ],
 
@@ -44,10 +44,10 @@ return [
 
     // Points measure workload; SLA hours set the due time an action applies.
     'priorities' => [
-        'P1' => ['label' => 'Urgent', 'points' => 5, 'sla_hours' => 4, 'description' => 'Down or broken for many studios, money or data at risk, no workaround.'],
-        'P2' => ['label' => 'High', 'points' => 3, 'sla_hours' => 24, 'description' => 'A major feature is broken for some users, or one studio cannot trade, and there is no good workaround.'],
-        'P3' => ['label' => 'Normal', 'points' => 2, 'sla_hours' => 120, 'description' => 'A bug with a workaround, or limited impact.'],
-        'P4' => ['label' => 'Low', 'points' => 1, 'sla_hours' => 336, 'description' => 'Cosmetic issues, questions, feature requests, spam.'],
+        'P1' => ['label' => 'Urgent', 'points' => 5, 'sla_hours' => 4, 'description' => 'Down or broken for many studios or members at once with no workaround, or someone may be getting into an account or data right now.'],
+        'P2' => ['label' => 'High', 'points' => 3, 'sla_hours' => 24, 'description' => 'A major feature is broken for one studio or some members with no good workaround, a member has been charged wrongly, or a credential is exposed but not known to be misused.'],
+        'P3' => ['label' => 'Normal', 'points' => 2, 'sla_hours' => 120, 'description' => 'A bug with a reasonable workaround, or one that affects a few people a little.'],
+        'P4' => ['label' => 'Low', 'points' => 1, 'sla_hours' => 336, 'description' => 'Cosmetic issues, questions, routine requests a studio owner could do themselves, feature requests, spam.'],
     ],
 
     'models' => [

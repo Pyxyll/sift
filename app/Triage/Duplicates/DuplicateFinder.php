@@ -20,7 +20,7 @@ final class DuplicateFinder
      * title; the score is then title similarity plus how many content words
      * the two tickets share. One shared common word ("members") scores low.
      *
-     * @return list<array{id: int, key: string, title: string, status: string, component: ?string, created_at: string, similarity: float}>
+     * @return list<array{id: int, key: string, title: string, excerpt: string, status: string, priority: ?string, component: ?string, created_at: string, similarity: float}>
      */
     public function candidates(Ticket $ticket, ?int $limit = null): array
     {
@@ -33,7 +33,7 @@ final class DuplicateFinder
         $query = implode(' | ', array_slice($mine, 0, 20));
 
         $rows = DB::select(<<<'SQL'
-            SELECT id, key, title_redacted AS title, body_redacted AS body, status, component, created_at,
+            SELECT id, key, title_redacted AS title, body_redacted AS body, status, priority, component, created_at,
                    similarity(title_redacted, :title) AS title_similarity
             FROM tickets
             WHERE id <> :id
@@ -63,7 +63,10 @@ final class DuplicateFinder
                     'id' => (int) $r->id,
                     'key' => $r->key,
                     'title' => $r->title,
+                    // Titles alone hide the detail that makes two reports one problem, like a shared error code.
+                    'excerpt' => $this->excerpt($r->body),
                     'status' => $r->status,
+                    'priority' => $r->priority,
                     'component' => $r->component,
                     'created_at' => (string) $r->created_at,
                     'similarity' => $score,
@@ -74,6 +77,13 @@ final class DuplicateFinder
         usort($scored, fn ($a, $b) => [$b['similarity'], $b['id']] <=> [$a['similarity'], $a['id']]);
 
         return array_slice($scored, 0, $limit);
+    }
+
+    private function excerpt(string $body, int $max = 240): string
+    {
+        $flat = trim(preg_replace('/\s+/', ' ', $body));
+
+        return mb_strlen($flat) > $max ? rtrim(mb_substr($flat, 0, $max - 1)).'…' : $flat;
     }
 
     /** Distinct content words, safe to put in a tsquery. @return list<string> */

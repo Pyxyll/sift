@@ -27,7 +27,7 @@ final class Classifier
         private readonly Prompts $prompts,
     ) {}
 
-    /** @param list<array{key: string, title: string, status: string, component: ?string, created_at: string, similarity: float}> $candidates */
+    /** @param list<array{key: string, title: string, excerpt?: string, status: string, priority?: ?string, component: ?string, created_at: string, similarity: float}> $candidates */
     public function classify(Ticket $ticket, array $candidates, StepRecorder $recorder, ?string $model = null): ?Classification
     {
         $model ??= config('sift.models.classify');
@@ -95,7 +95,10 @@ final class Classifier
             $lines[] = '<duplicate_candidates>';
             foreach ($candidates as $c) {
                 $area = $c['component'] ? config("sift.components.{$c['component']}.name", $c['component']) : 'unsorted';
-                $lines[] = sprintf('- %s (%s, %s, opened %s): "%s"', $c['key'], $c['status'], $area, substr($c['created_at'], 0, 10), $this->clean($c['title']));
+                $lines[] = sprintf('- %s (%s, %s, %s, opened %s): "%s"', $c['key'], $c['status'], $c['priority'] ?? 'no priority', $area, substr($c['created_at'], 0, 10), $this->clean($c['title']));
+                if (($c['excerpt'] ?? '') !== '') {
+                    $lines[] = '  '.$this->clean($c['excerpt']);
+                }
             }
             $lines[] = '</duplicate_candidates>';
         }
@@ -114,6 +117,10 @@ final class Classifier
     /** Stop ticket text from closing our tags early. */
     private function clean(string $text): string
     {
-        return str_replace(['</ticket>', '<ticket>', '</body>', '</title>'], ['[/ticket]', '[ticket]', '[/body]', '[/title]'], $text);
+        return str_replace(
+            ['</ticket>', '<ticket>', '</body>', '</title>', '</duplicate_candidates>', '<duplicate_candidates>'],
+            ['[/ticket]', '[ticket]', '[/body]', '[/title]', '[/duplicate_candidates]', '[duplicate_candidates]'],
+            $text,
+        );
     }
 }

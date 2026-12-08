@@ -29,6 +29,7 @@ class EvalClassification extends Command
 {
     protected $signature = 'sift:eval
         {--runner=* : rules, haiku, sonnet or opus (default: all three of rules, haiku, sonnet)}
+        {--dataset=main : main (evals/dataset.json) or holdout (evals/holdout.json, tickets nothing was tuned on)}
         {--investigate : also run the investigation cases}
         {--investigator=sonnet : model for the investigation cases: sonnet or haiku}
         {--limit=0 : only the first N cases}
@@ -45,9 +46,23 @@ class EvalClassification extends Command
 
     private const ORDER = ['Rules', 'Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'];
 
+    private const DATASETS = [
+        'main' => ['input' => 'evals/dataset.json', 'output' => 'evals/results/classification.json'],
+        'holdout' => ['input' => 'evals/holdout.json', 'output' => 'evals/results/holdout.json'],
+    ];
+
+    private string $resultsPath;
+
     public function handle(LlmClient $llm, RuleClassifier $rules, Classifier $classifier, DuplicateFinder $finder, EscalationPolicy $policy, Investigator $investigator): int
     {
-        $data = json_decode(file_get_contents(base_path('evals/dataset.json')), true);
+        $dataset = self::DATASETS[$this->option('dataset')] ?? null;
+        if (! $dataset) {
+            $this->error('The dataset must be main or holdout.');
+
+            return self::FAILURE;
+        }
+        $this->resultsPath = $dataset['output'];
+        $data = json_decode(file_get_contents(base_path($dataset['input'])), true);
         $cases = $data['cases'];
         if ($limit = (int) $this->option('limit')) {
             $cases = array_slice($cases, 0, $limit);
@@ -107,8 +122,8 @@ class EvalClassification extends Command
         $have = array_column($results['runs'], 'name');
         $results['pending'] = array_values(array_diff(['Rules', 'Haiku 5.5', 'Sonnet 5.5'], $have));
 
-        file_put_contents(base_path('evals/results/classification.json'), json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
-        $this->info('Wrote evals/results/classification.json');
+        file_put_contents(base_path($this->resultsPath), json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+        $this->info("Wrote {$this->resultsPath}");
 
         return self::SUCCESS;
     }
@@ -313,7 +328,7 @@ class EvalClassification extends Command
 
     private function load(): array
     {
-        $path = base_path('evals/results/classification.json');
+        $path = base_path($this->resultsPath);
         $data = is_file($path) ? json_decode(file_get_contents($path), true) : [];
 
         return ['runs' => $data['runs'] ?? [], 'failures' => $data['failures'] ?? [], 'investigation' => $data['investigation'] ?? null];

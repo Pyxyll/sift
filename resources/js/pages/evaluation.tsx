@@ -3,6 +3,7 @@ import { Card, CardHeader, Empty, PageHeader } from '@/components/ui';
 import { clock, ms, num, pct, perThousand } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Head } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface EvalRun {
     name: string;
@@ -28,12 +29,111 @@ interface Failure {
     note: string | null;
 }
 
+interface InvestigationRun {
+    model: string;
+    n: number;
+    found: number;
+    submitted: number;
+    avg_turns: number;
+    avg_cost: number;
+    p50_ms: number | null;
+    unsupported_evidence: number;
+    cases: { id: string; title: string; status: string; found: boolean; cited: string[]; expected: string[]; likely_cause: string | null; turns: number; cost: number; why: string }[];
+}
+
 interface ClassificationEval {
     generated_at: string;
     dataset: { size: number; description: string };
     runs: EvalRun[];
     failures: Failure[];
     pending: string[];
+    investigation: { runs: InvestigationRun[] } | null;
+}
+
+function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
+    const preferred = runs.find((r) => r.startsWith('Haiku')) ?? runs[0];
+    const [run, setRun] = useState(preferred);
+    const mine = failures.filter((f) => f.run === run);
+    const byTicket = Object.values(
+        mine.reduce<Record<string, { id: string; title: string; note: string | null; errors: Failure[] }>>((acc, f) => {
+            acc[f.id] ??= { id: f.id, title: f.title, note: f.note, errors: [] };
+            acc[f.id].errors.push(f);
+            return acc;
+        }, {}),
+    );
+
+    return (
+        <Card className="mt-6">
+            <CardHeader title="Where each one got it wrong" meta={`${byTicket.length} tickets with at least one mistake, every one listed`}>
+                <div className="flex rounded-[var(--radius-control)] bg-raised p-0.5 text-[12px]">
+                    {runs.map((r) => (
+                        <button
+                            key={r}
+                            type="button"
+                            onClick={() => setRun(r)}
+                            className={cn('h-7 rounded-[6px] px-2.5 transition-colors duration-150', run === r ? 'bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-ink-3 hover:text-ink')}
+                        >
+                            {r}
+                        </button>
+                    ))}
+                </div>
+            </CardHeader>
+            {byTicket.length === 0 ? (
+                <Empty>No mistakes recorded for {run}.</Empty>
+            ) : (
+                <ul className="divide-y divide-line">
+                    {byTicket.map((t) => (
+                        <li key={t.id} className="grid gap-2 px-5 py-3 lg:grid-cols-[1fr_auto] lg:gap-6">
+                            <span className="min-w-0 text-[13px] leading-5">
+                                <span className="text-ink">{t.title}</span>
+                                {t.note && <span className="block text-[12px] text-ink-3">{t.note}</span>}
+                            </span>
+                            <span className="space-y-0.5 font-mono text-[12px] text-ink-2 lg:text-right">
+                                {t.errors.map((f) => (
+                                    <span key={f.field} className="block whitespace-nowrap">
+                                        {f.field}: <span className="text-bad">{f.got}</span> <span className="text-ink-3">not</span> <span className="text-good">{f.expected}</span>
+                                    </span>
+                                ))}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Card>
+    );
+}
+
+function Investigations({ runs }: { runs: InvestigationRun[] }) {
+    return (
+        <Card className="mt-6">
+            <CardHeader title="Did the investigation find the real cause?" meta="Each test case has one known cause among the recent changes" />
+            <div className="divide-y divide-line">
+                {runs.map((r) => (
+                    <div key={r.model} className="px-5 py-5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                            <p className="flex items-center gap-2 text-[13px] text-ink">
+                                <ModelTag model={r.model} />
+                                found the cause in <span className="font-mono tnum">{r.found}</span> of <span className="font-mono tnum">{r.n}</span>
+                            </p>
+                            <p className="font-mono text-[12px] text-ink-3 tnum">
+                                {r.avg_turns} turns, {perThousand(r.avg_cost)} per 1,000, median {ms(r.p50_ms)}
+                                {r.unsupported_evidence > 0 && <span className="ml-2 text-warn">{r.unsupported_evidence} invented citations dropped</span>}
+                            </p>
+                        </div>
+                        <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                            {r.cases.map((c) => (
+                                <li key={c.id} className="flex items-baseline gap-2 text-[13px] leading-5" title={c.likely_cause ?? c.status}>
+                                    <span className={cn('size-1.5 shrink-0 translate-y-[-1px] rounded-full', c.found ? 'bg-good' : 'bg-bad')} />
+                                    <span className="text-ink">{c.title}</span>
+                                    <span className="font-mono text-[11px] text-ink-3">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+        </Card>
+    );
 }
 
 interface RedactionEval {
@@ -114,6 +214,7 @@ export default function Evaluation({ classification, redaction }: { classificati
                                         <th className="py-2.5 pr-4 font-normal">Slowest 5%</th>
                                         <th className="py-2.5 pr-4 font-normal">Failed checks</th>
                                         <th className="py-2.5 pr-4 font-normal">Duplicates found</th>
+                                        <th className="py-2.5 pr-4 font-normal">Wrong links</th>
                                         <th className="py-2.5 pr-5 font-normal">Escalation agrees</th>
                                     </tr>
                                 </thead>
@@ -125,10 +226,11 @@ export default function Evaluation({ classification, redaction }: { classificati
                                                 {r.model && <ModelTag model={r.model} />}
                                             </td>
                                             <td className="py-3 pr-4 text-ink">{r.model ? perThousand(r.cost_per_ticket) : '$0'}</td>
-                                            <td className="py-3 pr-4">{ms(r.p50_ms)}</td>
-                                            <td className="py-3 pr-4">{ms(r.p95_ms)}</td>
+                                            <td className="py-3 pr-4">{r.model ? ms(r.p50_ms) : 'under 1 ms'}</td>
+                                            <td className="py-3 pr-4">{r.model ? ms(r.p95_ms) : 'under 1 ms'}</td>
                                             <td className="py-3 pr-4">{pct(r.invalid_rate)}</td>
                                             <td className="py-3 pr-4">{r.duplicates.recall === null ? '—' : pct(r.duplicates.recall)}</td>
+                                            <td className="py-3 pr-4">{r.duplicates.precision === null ? '—' : pct(1 - r.duplicates.precision)}</td>
                                             <td className="py-3 pr-5">{pct(r.escalation_agreement)}</td>
                                         </tr>
                                     ))}
@@ -137,27 +239,9 @@ export default function Evaluation({ classification, redaction }: { classificati
                         </div>
                     </Card>
 
-                    <Card className="mt-6">
-                        <CardHeader title="Where it got it wrong" meta={`${classification.failures.length} mistakes, every one listed`} />
-                        {classification.failures.length === 0 ? (
-                            <Empty>No mistakes recorded.</Empty>
-                        ) : (
-                            <ul className="divide-y divide-line">
-                                {classification.failures.map((f, i) => (
-                                    <li key={i} className="grid gap-2 px-5 py-3 sm:grid-cols-[120px_1fr_auto] sm:gap-4">
-                                        <span className="text-[12px] text-ink-3">{f.run}</span>
-                                        <span className="min-w-0 text-[13px] leading-5">
-                                            <span className="text-ink">{f.title}</span>
-                                            {f.note && <span className="block text-[12px] text-ink-3">{f.note}</span>}
-                                        </span>
-                                        <span className="font-mono text-[12px] whitespace-nowrap text-ink-2">
-                                            {f.field}: <span className="text-bad">{f.got}</span> <span className="text-ink-3">not</span> <span className="text-good">{f.expected}</span>
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </Card>
+                    {classification.investigation && classification.investigation.runs.length > 0 && <Investigations runs={classification.investigation.runs} />}
+
+                    <Failures runs={classification.runs.map((r) => r.name)} failures={classification.failures} />
                 </>
             )}
 

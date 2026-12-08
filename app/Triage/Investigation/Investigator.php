@@ -46,10 +46,10 @@ final class Investigator
         }
     }
 
-    public function investigate(Ticket $ticket, Classification $classification, StepRecorder $recorder): Findings
+    public function investigate(Ticket $ticket, Classification $classification, StepRecorder $recorder, ?string $model = null): Findings
     {
         $limits = config('sift.investigation');
-        $model = config('sift.models.investigate');
+        $model ??= config('sift.models.investigate');
         $started = microtime(true);
         $inputTokens = 0;
         $seenRefs = [];

@@ -1,0 +1,127 @@
+<?php
+
+namespace Tests\Feature\Http;
+
+use App\Jobs\TriageTicket;
+use App\Models\Engineer;
+use App\Models\Ticket;
+use App\Models\TicketEvent;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class PagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedDemo();
+        $this->withoutVite();
+    }
+
+    public function test_every_page_renders(): void
+    {
+        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
+            $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
+        }
+    }
+
+    public function test_reporting_a_problem_queues_triage_and_shows_the_ticket(): void
+    {
+        Queue::fake();
+
+        $response = $this->post('/tickets', ['title' => 'Cannot cancel a booking', 'body' => 'The cancel button does nothing on Thursday classes.', 'name' => 'Aine Fahy']);
+
+        $ticket = Ticket::where('source', 'form')->sole();
+        $response->assertRedirect("/tickets/{$ticket->key}");
+        Queue::assertPushed(TriageTicket::class, fn ($job) => $job->ticketId === $ticket->id);
+        $this->assertTrue(TicketEvent::where('ticket_id', $ticket->id)->where('action', 'created')->exists());
+    }
+
+    public function test_intake_is_rate_limited_per_visitor(): void
+    {
+        Queue::fake();
+        config(['sift.demo.intake_per_ip_per_hour' => 2]);
+
+        foreach (range(1, 3) as $i) {
+            $response = $this->post('/tickets', ['title' => "Problem {$i}", 'body' => 'Something is broken here.']);
+        }
+
+        $response->assertSessionHasErrors('title');
+        $this->assertSame(2, Ticket::where('source', 'form')->count());
+    }
+
+    public function test_only_the_reporter_sees_the_original_text(): void
+    {
+        Queue::fake();
+        $this->post('/tickets', ['title' => 'Refund for Orla', 'body' => 'Please refund me, call 087 123 4567.', 'name' => 'Orla Daly']);
+        $ticket = Ticket::where('source', 'form')->sole();
+
+        $this->get("/tickets/{$ticket->key}")->assertInertia(fn (Assert $page) => $page
+            ->where('ticket.showing_original', true)
+            ->where('ticket.body', 'Please refund me, call 087 123 4567.'));
+
+        // A different visitor, in a fresh session.
+        $this->flushSession();
+        $this->get("/tickets/{$ticket->key}")->assertInertia(fn (Assert $page) => $page
+            ->where('ticket.showing_original', false)
+            ->where('ticket.title', 'Refund for [NAME_1]')
+            ->where('ticket.body', fn ($body) => ! str_contains($body, '087')));
+    }
+
+    public function test_engineer_actions_need_a_persona(): void
+    {
+        $this->post('/tickets/LRK-1001/accept')->assertSessionHas('flash');
+        $this->assertNotSame('aoife', Ticket::where('key', 'LRK-1001')->first()->assignee->handle);
+    }
+
+    public function test_a_correction_is_logged_against_the_person_and_moves_the_due_time(): void
+    {
+        $priya = Engineer::where('handle', 'priya')->first();
+        $ticket = Ticket::where('key', 'LRK-1005')->first();
+
+        $this->withSession(['persona_id' => $priya->id])
+            ->post("/tickets/{$ticket->key}/override", ['field' => 'priority', 'value' => 'P1'])
+            ->assertSessionHas('flash');
+
+        $ticket->refresh();
+        $this->assertSame('P1', $ticket->priority);
+        $this->assertTrue($ticket->due_at->equalTo($ticket->created_at->copy()->addHours(4)));
+        $this->assertTrue(TicketEvent::where('ticket_id', $ticket->id)->where('actor_type', 'human')->where('actor', 'priya')
+            ->where('field', 'priority')->where('from_value', 'P3')->where('to_value', 'P1')->exists());
+    }
+
+    public function test_overrides_only_accept_known_values(): void
+    {
+        $priya = Engineer::where('handle', 'priya')->first();
+
+        $this->withSession(['persona_id' => $priya->id])
+            ->post('/tickets/LRK-1005/override', ['field' => 'priority', 'value' => 'P0'])
+            ->assertSessionHasErrors('value');
+    }
+
+    public function test_resolution_notes_are_redacted_before_saving(): void
+    {
+        $priya = Engineer::where('handle', 'priya')->first();
+
+        $this->withSession(['persona_id' => $priya->id])
+            ->post('/tickets/LRK-1005/resolve', ['resolution' => 'Called the owner on 087 765 4321, quota restored.']);
+
+        $ticket = Ticket::where('key', 'LRK-1005')->first();
+        $this->assertSame('resolved', $ticket->status);
+        $this->assertStringNotContainsString('765 4321', $ticket->resolution);
+    }
+
+    public function test_putting_someone_on_leave_takes_them_out_of_assignment(): void
+    {
+        $priya = Engineer::where('handle', 'priya')->first();
+        $hannah = Engineer::where('handle', 'hannah')->first();
+
+        $this->withSession(['persona_id' => $priya->id])->post("/team/{$hannah->id}/leave");
+
+        $this->assertTrue($hannah->fresh()->on_leave);
+    }
+}

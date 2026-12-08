@@ -1,0 +1,31 @@
+{
+    "generated_at": "2026-12-08T10:14:56+00:00",
+    "cases": 24,
+    "items": 25,
+    "caught": 20,
+    "clean_cases": 15,
+    "clean_untouched": 15,
+    "misses": [
+        {
+            "text": "ask siobhan at reception, she saw it happen",
+            "missed": "siobhan"
+        },
+        {
+            "text": "Tomás on the morning shift says the till froze.",
+            "missed": "Tomás"
+        },
+        {
+            "text": "Her PPS number 1234567TA is on the form by mistake.",
+            "missed": "1234567TA"
+        },
+        {
+            "text": "Send it to 14 Harbour View, Cobh.",
+            "missed": "14 Harbour View"
+        },
+        {
+            "text": "Date of birth 03/04/1991 is wrong on her profile.",
+            "missed": "03/04/1991"
+        }
+    ],
+    "false_positives": []
+}

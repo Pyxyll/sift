@@ -28,9 +28,9 @@ final class Classifier
     ) {}
 
     /** @param list<array{key: string, title: string, status: string, component: ?string, created_at: string, similarity: float}> $candidates */
-    public function classify(Ticket $ticket, array $candidates, StepRecorder $recorder): ?Classification
+    public function classify(Ticket $ticket, array $candidates, StepRecorder $recorder, ?string $model = null): ?Classification
     {
-        $model = config('sift.models.classify');
+        $model ??= config('sift.models.classify');
         $candidateKeys = array_column($candidates, 'key');
         $messages = [['role' => 'user', 'content' => $this->ticketMessage($ticket, $candidates)]];
 

@@ -42,7 +42,14 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
                 <div className="text-ink-2 mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
                     <StatusLabel status={ticket.status} />
                     <PriorityLabel priority={ticket.priority} long />
-                    {ticket.component_name && <span>{ticket.component_name}</span>}
+                    {ticket.component_name && (
+                        <Link
+                            href={`/records#part-${ticket.component}`}
+                            className="decoration-line-strong hover:text-ink underline decoration-dotted underline-offset-4"
+                        >
+                            {ticket.component_name}
+                        </Link>
+                    )}
                     {ticket.category && <span className="text-ink-3">{humanize(ticket.category)}</span>}
                     <span className="inline-flex items-center gap-2">
                         <TierMarker tier={ticket.tier} live={running} />
@@ -259,14 +266,17 @@ function DuplicateNote({ ticket, canAct }: { ticket: TicketDetail; canAct: boole
 const SOURCE_ICON = { ticket: TicketIcon, change: GitCommitHorizontal, runbook: FileText, health: HeartPulse };
 
 function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refId: string }) {
-    if (source === 'ticket') {
-        return (
-            <Link href={`/tickets/${refId}`} className="text-accent font-mono text-[12px] hover:underline">
-                {refId}
-            </Link>
-        );
-    }
-    return <span className="text-ink font-mono text-[12px]">{source === 'change' ? refId : `${humanize(refId)} ${source}`}</span>;
+    const href = {
+        ticket: `/tickets/${refId}`,
+        change: `/records#${refId}`,
+        runbook: `/records#runbook-${refId}`,
+        health: `/records#health-${refId}`,
+    }[source];
+    return (
+        <Link href={href} className="text-accent font-mono text-[12px] hover:underline">
+            {source === 'ticket' || source === 'change' ? refId : `${humanize(refId)} ${source}`}
+        </Link>
+    );
 }
 
 function InvestigationCard({ ticket }: { ticket: TicketDetail }) {

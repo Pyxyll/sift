@@ -4,7 +4,11 @@ AI triage for an engineering team's ticket queue. Three Claude models each have 
 
 A ticket comes in. Code strips personal data and finds similar open tickets. Haiku sorts it. If it's urgent, security-related or unclear, Sonnet investigates with four read-only tools, and Opus checks that investigation against the records it cited. Code then picks an engineer, sets a due time and tells them. The engineer can accept, correct or override any of it, and every correction is counted.
 
-The company in the demo, Larkspur, is made up: a booking and payments platform for fitness studios, with a six-person team, a backlog, runbooks and a few live problems planted in its recent changes. The pipeline, the evaluation and the cost figures are real.
+The company in the demo, Larkspur, is made up: a booking and payments platform for fitness studios, with a seven-person team and a backlog. Visitors report problems as one of its customers, and Sift is the tool its engineers would use.
+
+The investigator reads Larkspur's records: past tickets, runbooks, recent changes and service health. They were written for the demo, and some of them explain the example tickets, so the investigation is staged: the model isn't told which record is the cause and has to find it among the rest, but the cause was put there to be found. Every record is listed on the Records page, and each citation on a ticket links to the row it cites. In a real team the same four tools would read the issue tracker, the wiki, the deploy log and monitoring, and nothing else in the pipeline would change.
+
+Redaction, sorting, duplicate detection, assignment, the budgets, the evaluation and the cost figures work the same on any text.
 
 **Status:** built and tested. The rules baseline and redaction results are measured. The model results fill in on the first run with an API key (see [Evaluation](#evaluation)).
 

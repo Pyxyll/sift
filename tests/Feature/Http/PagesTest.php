@@ -24,9 +24,22 @@ class PagesTest extends TestCase
 
     public function test_every_page_renders(): void
     {
-        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
+        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
             $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
         }
+    }
+
+    public function test_records_page_lists_everything_the_investigator_can_read(): void
+    {
+        $this->get('/records')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('records')
+            ->has('components', count(config('sift.components')))
+            ->has('health', 9)
+            ->has('changes', 15)
+            ->has('runbooks', 9)
+            ->where('changes.0.ref', 'CHG-2153')
+            ->where('changes.0.author', 'Priya Natarajan')
+            ->where('past.total', 34));
     }
 
     public function test_reporting_a_problem_queues_triage_and_shows_the_ticket(): void

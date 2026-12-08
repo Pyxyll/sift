@@ -3,6 +3,7 @@
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\IntakeController;
+use App\Http\Controllers\RecordsController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketActionController;
 use App\Http\Controllers\TicketController;
@@ -27,6 +28,7 @@ Route::middleware(RequirePersona::class)->prefix('/tickets/{ticket}')->name('tic
 });
 
 Route::get('/team', [TeamController::class, 'index'])->name('team');
+Route::get('/records', [RecordsController::class, 'index'])->name('records');
 Route::post('/persona', [TeamController::class, 'persona'])->name('persona');
 Route::post('/team/{engineer}/leave', [TeamController::class, 'leave'])->name('team.leave');
 

@@ -60,7 +60,7 @@ export function CardHeader({ title, meta, children, className }: { title: ReactN
     return (
         <header className={cn('border-line flex min-h-12 items-center justify-between gap-4 border-b px-5 py-3', className)}>
             <div className="flex min-w-0 items-baseline gap-3">
-                <h2 className="text-ink text-[14px] font-medium">{title}</h2>
+                <h2 className="text-ink shrink-0 text-[14px] font-medium">{title}</h2>
                 {meta && <span className="text-ink-3 truncate text-[13px]">{meta}</span>}
             </div>
             {children}

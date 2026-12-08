@@ -15,7 +15,7 @@ interface Example {
 const ROUTE = [
     { who: 'Code', what: 'Removes names, emails, numbers and card details', when: 'Every ticket' },
     { who: 'Haiku', what: 'Sorts it and checks it against open tickets', when: 'Every ticket', tier: 1 },
-    { who: 'Sonnet', what: "Investigates with the team's records", when: 'Urgent, security or unclear', tier: 2 },
+    { who: 'Sonnet', what: "Investigates with {org}'s records", when: 'Urgent, security or unclear', tier: 2 },
     { who: 'Opus', what: 'Checks the investigation before anyone acts on it', when: 'Urgent, security or unsure', tier: 3 },
     { who: 'Code', what: 'Picks an engineer, sets a due time and tells them', when: 'Every ticket' },
 ];
@@ -33,9 +33,27 @@ export default function Report({ examples, recent }: { examples: Example[]; rece
         <>
             <Head title="Report a problem" />
             <PageHeader
-                title={`Report a problem to ${org} engineering`}
-                description="Sift reads each ticket, checks it against what's already open and passes it to the right engineer. Urgent or unclear ones get a closer look from a bigger model first. Every step is shown, with what it cost and why."
+                title={`Report a problem with ${org}`}
+                description={`Send a problem as one of ${org}'s customers and watch Sift sort it, look into it and hand it to the right engineer. Every step is shown, with what it cost and why.`}
             />
+
+            <Card className="enter mb-6">
+                <dl className="divide-line grid divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
+                    <Setup term="You">
+                        A fitness studio, or one of its members, using {org} to book classes and take payments. {org} is a made-up company.
+                    </Setup>
+                    <Setup term="Sift">
+                        The real part. The triage tool {org}'s engineers use: three Claude models and plain code that sort each ticket and pass it on.
+                    </Setup>
+                    <Setup term={`${org}'s records`}>
+                        Past tickets, runbooks, recent changes and service health, written for this demo. When Sift investigates, these are all it can
+                        read.{' '}
+                        <Link href="/records" className="text-accent whitespace-nowrap hover:underline">
+                            See every record
+                        </Link>
+                    </Setup>
+                </dl>
+            </Card>
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
                 <Card className="enter self-start">
@@ -140,7 +158,7 @@ export default function Report({ examples, recent }: { examples: Example[]; rece
                                         <span className="text-ink text-[13px] font-medium">{step.who}</span>
                                     </div>
                                     <div>
-                                        <p className="text-ink text-[13px] leading-5">{step.what}</p>
+                                        <p className="text-ink text-[13px] leading-5">{step.what.replace('{org}', org)}</p>
                                         <p className="text-ink-3 text-[12px] leading-4">{step.when}</p>
                                     </div>
                                 </li>
@@ -185,5 +203,14 @@ export default function Report({ examples, recent }: { examples: Example[]; rece
                 </div>
             </div>
         </>
+    );
+}
+
+function Setup({ term, children }: { term: string; children: React.ReactNode }) {
+    return (
+        <div className="px-5 py-4">
+            <dt className="text-ink-3 text-[12px]">{term}</dt>
+            <dd className="text-ink-2 mt-1 text-[13px] leading-5">{children}</dd>
+        </div>
     );
 }

@@ -3,13 +3,14 @@ import { usd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { BookOpen, ClipboardCheck, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
+import { Archive, BookOpen, ClipboardCheck, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 const NAV = [
     { href: '/', label: 'Report a problem', icon: PenLine, match: (u: string) => u === '/' },
     { href: '/board', label: 'Board', icon: LayoutList, match: (u: string) => u.startsWith('/board') || u.startsWith('/tickets') },
     { href: '/team', label: 'Team', icon: Users, match: (u: string) => u.startsWith('/team') },
+    { href: '/records', label: "{org}'s records", icon: Archive, match: (u: string) => u.startsWith('/records') },
 ];
 
 const INSIGHT = [
@@ -19,6 +20,7 @@ const INSIGHT = [
 ];
 
 function NavLink({ item, url, onNavigate }: { item: (typeof NAV)[number]; url: string; onNavigate?: () => void }) {
+    const { org } = usePage<SharedData>().props;
     const active = item.match(url.split('?')[0]);
     const Icon = item.icon;
     return (
@@ -31,7 +33,7 @@ function NavLink({ item, url, onNavigate }: { item: (typeof NAV)[number]; url: s
             )}
         >
             <Icon className={cn('size-4 shrink-0', active ? 'text-ink' : 'text-ink-3')} strokeWidth={1.5} />
-            {item.label}
+            {item.label.replace('{org}', org)}
         </Link>
     );
 }

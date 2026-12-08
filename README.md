@@ -15,7 +15,7 @@ Redaction, sorting, duplicate detection, assignment, the budgets, the evaluation
 ## How a ticket moves
 
 ```
-ticket ──► redact (code) ──► similar open tickets (Postgres) ──────────► Haiku: sort it
+ticket ──► redact (code) ──► similar open tickets (Postgres) ────────────► Haiku: sort it
                                                                            │
                                            urgent, security or unsure ─────┤
                                                                            ▼

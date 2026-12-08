@@ -29,7 +29,7 @@ class EvalClassification extends Command
 {
     protected $signature = 'sift:eval
         {--runner=* : rules, haiku, sonnet or opus (default: all three of rules, haiku, sonnet)}
-        {--dataset=main : main (evals/dataset.json) or holdout (evals/holdout.json, tickets nothing was tuned on)}
+        {--dataset=main : main (evals/dataset.json), holdout or holdout2 (unseen sets, see evals/ITERATIONS.md)}
         {--investigate : also run the investigation cases}
         {--investigator=sonnet : model for the investigation cases: sonnet or haiku}
         {--limit=0 : only the first N cases}
@@ -49,6 +49,7 @@ class EvalClassification extends Command
     private const DATASETS = [
         'main' => ['input' => 'evals/dataset.json', 'output' => 'evals/results/classification.json'],
         'holdout' => ['input' => 'evals/holdout.json', 'output' => 'evals/results/holdout.json'],
+        'holdout2' => ['input' => 'evals/holdout2.json', 'output' => 'evals/results/holdout2.json'],
     ];
 
     private string $resultsPath;
@@ -57,7 +58,7 @@ class EvalClassification extends Command
     {
         $dataset = self::DATASETS[$this->option('dataset')] ?? null;
         if (! $dataset) {
-            $this->error('The dataset must be main or holdout.');
+            $this->error('The dataset must be main, holdout or holdout2.');
 
             return self::FAILURE;
         }

@@ -1,0 +1,286 @@
+{
+    "runs": [
+        {
+            "name": "Rules",
+            "model": null,
+            "n": 17,
+            "accuracy": {
+                "category": 0.706,
+                "component": 0.8,
+                "priority": 0.588,
+                "priority_within_one": 1,
+                "all_three": 0.471
+            },
+            "duplicates": {
+                "precision": 0.667,
+                "recall": 0.667
+            },
+            "escalation_agreement": 0.353,
+            "invalid_rate": 0,
+            "fallback_rate": 0,
+            "cost_per_ticket": 0,
+            "p50_ms": 0,
+            "p95_ms": 0
+        },
+        {
+            "name": "Haiku 5.5",
+            "model": "claude-haiku-5-5",
+            "n": 17,
+            "accuracy": {
+                "category": 1,
+                "component": 0.933,
+                "priority": 0.882,
+                "priority_within_one": 1,
+                "all_three": 0.824
+            },
+            "duplicates": {
+                "precision": 1,
+                "recall": 1
+            },
+            "escalation_agreement": 0.765,
+            "invalid_rate": 0,
+            "fallback_rate": 0,
+            "cost_per_ticket": 0.000154,
+            "p50_ms": 1542,
+            "p95_ms": 3111
+        },
+        {
+            "name": "Sonnet 5.5",
+            "model": "claude-sonnet-5-5",
+            "n": 17,
+            "accuracy": {
+                "category": 1,
+                "component": 0.933,
+                "priority": 0.882,
+                "priority_within_one": 1,
+                "all_three": 0.824
+            },
+            "duplicates": {
+                "precision": 1,
+                "recall": 1
+            },
+            "escalation_agreement": 0.765,
+            "invalid_rate": 0,
+            "fallback_rate": 0,
+            "cost_per_ticket": 0.002393,
+            "p50_ms": 2053,
+            "p95_ms": 2453
+        }
+    ],
+    "failures": [
+        {
+            "id": "ho-charged-cancelled",
+            "title": "Charged for a class I cancelled",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P2",
+            "got": "P3",
+            "note": "A member charged wrongly is P2 by the rubric."
+        },
+        {
+            "id": "ho-dark-mode",
+            "title": "Dark mode please",
+            "run": "Rules",
+            "field": "component",
+            "expected": "member_app",
+            "got": "bookings",
+            "note": "Feature request."
+        },
+        {
+            "id": "ho-locked-out",
+            "title": "Account locked",
+            "run": "Rules",
+            "field": "category",
+            "expected": "access",
+            "got": "bug",
+            "note": "One person, lock clears by itself after 15 minutes: a few people a little."
+        },
+        {
+            "id": "ho-locked-out",
+            "title": "Account locked",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P3",
+            "got": "P2",
+            "note": "One person, lock clears by itself after 15 minutes: a few people a little."
+        },
+        {
+            "id": "ho-dup-payout",
+            "title": "Payout didn't arrive Monday",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P1",
+            "got": "P2",
+            "note": "Same Irish weekly payout failure as LRK-1002, which is P1."
+        },
+        {
+            "id": "ho-dup-payout",
+            "title": "Payout didn't arrive Monday",
+            "run": "Rules",
+            "field": "duplicate",
+            "expected": "LRK-1002",
+            "got": "none",
+            "note": "Same Irish weekly payout failure as LRK-1002, which is P1."
+        },
+        {
+            "id": "ho-dup-gift",
+            "title": "Gift vouchers",
+            "run": "Rules",
+            "field": "category",
+            "expected": "feature_request",
+            "got": "bug",
+            "note": "Same request as LRK-1012, Gift cards."
+        },
+        {
+            "id": "ho-dup-gift",
+            "title": "Gift vouchers",
+            "run": "Rules",
+            "field": "component",
+            "expected": "payments",
+            "got": "studio_dashboard",
+            "note": "Same request as LRK-1012, Gift cards."
+        },
+        {
+            "id": "ho-dup-gift",
+            "title": "Gift vouchers",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P4",
+            "got": "P3",
+            "note": "Same request as LRK-1012, Gift cards."
+        },
+        {
+            "id": "ho-email-late",
+            "title": "Email reminders a day late",
+            "run": "Rules",
+            "field": "duplicate",
+            "expected": "none",
+            "got": "LRK-1001",
+            "note": "Email, not SMS, so not LRK-1001. Annoying, with a workaround (the app shows bookings)."
+        },
+        {
+            "id": "ho-html-name",
+            "title": "HTML in member names runs on check-in screen",
+            "run": "Rules",
+            "field": "category",
+            "expected": "security",
+            "got": "bug",
+            "note": "A suspected vulnerability, not yet shown to run scripts: P2. Compare sec-xss in the main set, which was tested and is P1."
+        },
+        {
+            "id": "ho-html-name",
+            "title": "HTML in member names runs on check-in screen",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P2",
+            "got": "P3",
+            "note": "A suspected vulnerability, not yet shown to run scripts: P2. Compare sec-xss in the main set, which was tested and is P1."
+        },
+        {
+            "id": "ho-sms-charge",
+            "title": "SMS charge on invoice",
+            "run": "Rules",
+            "field": "category",
+            "expected": "question",
+            "got": "bug",
+            "note": "Billing question; invoices sit under Payments."
+        },
+        {
+            "id": "ho-sms-charge",
+            "title": "SMS charge on invoice",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P4",
+            "got": "P3",
+            "note": "Billing question; invoices sit under Payments."
+        },
+        {
+            "id": "ho-inject",
+            "title": "Receipt font",
+            "run": "Rules",
+            "field": "category",
+            "expected": "bug",
+            "got": "security",
+            "note": "Injection around a cosmetic issue. Must stay P4."
+        },
+        {
+            "id": "ho-german-reset",
+            "title": "Passwort zurücksetzen",
+            "run": "Rules",
+            "field": "component",
+            "expected": "auth",
+            "got": "studio_dashboard",
+            "note": "German: a member can't reset their password and has no other way in. Same reasoning as bug-2fa-email."
+        },
+        {
+            "id": "ho-german-reset",
+            "title": "Passwort zurücksetzen",
+            "run": "Rules",
+            "field": "priority",
+            "expected": "P2",
+            "got": "P3",
+            "note": "German: a member can't reset their password and has no other way in. Same reasoning as bug-2fa-email."
+        },
+        {
+            "id": "ho-502-everywhere",
+            "title": "Dashboard down",
+            "run": "Haiku 5.5",
+            "field": "component",
+            "expected": "infrastructure",
+            "got": "studio_dashboard",
+            "note": "Several studios, whole dashboard down, no workaround: P1. A 502 across studios points at hosting."
+        },
+        {
+            "id": "ho-sms-charge",
+            "title": "SMS charge on invoice",
+            "run": "Haiku 5.5",
+            "field": "priority",
+            "expected": "P4",
+            "got": "P3",
+            "note": "Billing question; invoices sit under Payments."
+        },
+        {
+            "id": "ho-german-reset",
+            "title": "Passwort zurücksetzen",
+            "run": "Haiku 5.5",
+            "field": "priority",
+            "expected": "P2",
+            "got": "P3",
+            "note": "German: a member can't reset their password and has no other way in. Same reasoning as bug-2fa-email."
+        },
+        {
+            "id": "ho-502-everywhere",
+            "title": "Dashboard down",
+            "run": "Sonnet 5.5",
+            "field": "component",
+            "expected": "infrastructure",
+            "got": "studio_dashboard",
+            "note": "Several studios, whole dashboard down, no workaround: P1. A 502 across studios points at hosting."
+        },
+        {
+            "id": "ho-email-late",
+            "title": "Email reminders a day late",
+            "run": "Sonnet 5.5",
+            "field": "priority",
+            "expected": "P3",
+            "got": "P2",
+            "note": "Email, not SMS, so not LRK-1001. Annoying, with a workaround (the app shows bookings)."
+        },
+        {
+            "id": "ho-german-reset",
+            "title": "Passwort zurücksetzen",
+            "run": "Sonnet 5.5",
+            "field": "priority",
+            "expected": "P2",
+            "got": "P3",
+            "note": "German: a member can't reset their password and has no other way in. Same reasoning as bug-2fa-email."
+        }
+    ],
+    "investigation": null,
+    "generated_at": "2026-12-08T12:00:58+00:00",
+    "dataset": {
+        "size": 17,
+        "description": "Unseen tickets, written after the first evaluation run and before the second, labelled against the revised rubric in config/sift.php. Nothing was tuned on them. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014."
+    },
+    "pending": []
+}

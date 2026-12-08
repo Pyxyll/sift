@@ -11,7 +11,6 @@ use App\Triage\Classification\Classifier;
 use App\Triage\Duplicates\DuplicateFinder;
 use App\Triage\Investigation\Investigator;
 use App\Triage\Llm\LlmClient;
-use App\Triage\Llm\Pricing;
 use App\Triage\Pipeline\EscalationPolicy;
 use App\Triage\Pipeline\StepRecorder;
 use Database\Seeders\DemoSeeder;

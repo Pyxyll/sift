@@ -39,15 +39,19 @@ export default function Team({ engineers }: { engineers: Engineer[] }) {
                                 <div className="flex items-center gap-3">
                                     <Avatar person={e} size={36} />
                                     <div>
-                                        <p className="text-[14px] font-medium text-ink">{e.name}</p>
-                                        <p className="text-[13px] text-ink-3">
+                                        <p className="text-ink text-[14px] font-medium">{e.name}</p>
+                                        <p className="text-ink-3 text-[13px]">
                                             {e.title}
                                             {e.skills.includes('security') && ', covers security'}
                                         </p>
                                     </div>
                                 </div>
                                 {persona && (
-                                    <Button size="sm" variant="ghost" onClick={() => router.post(`/team/${e.id}/leave`, {}, { preserveScroll: true })}>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => router.post(`/team/${e.id}/leave`, {}, { preserveScroll: true })}
+                                    >
                                         {e.on_leave ? 'Back from leave' : 'Put on leave'}
                                     </Button>
                                 )}
@@ -55,13 +59,18 @@ export default function Team({ engineers }: { engineers: Engineer[] }) {
 
                             <div className="mt-5">
                                 <div className="mb-1.5 flex items-baseline justify-between text-[12px]">
-                                    <span className="text-ink-3">{e.on_leave ? 'On leave' : `${e.open_tickets} open ${e.open_tickets === 1 ? 'ticket' : 'tickets'}`}</span>
-                                    <span className="font-mono text-ink-2 tnum">
+                                    <span className="text-ink-3">
+                                        {e.on_leave ? 'On leave' : `${e.open_tickets} open ${e.open_tickets === 1 ? 'ticket' : 'tickets'}`}
+                                    </span>
+                                    <span className="text-ink-2 tnum font-mono">
                                         {e.open_points} of {e.capacity_points} points
                                     </span>
                                 </div>
-                                <div className="h-1.5 overflow-hidden rounded-full bg-raised">
-                                    <div className={cn('h-full rounded-full', load >= 0.85 ? 'bg-warn' : 'bg-ink-3')} style={{ width: `${load * 100}%` }} />
+                                <div className="bg-raised h-1.5 overflow-hidden rounded-full">
+                                    <div
+                                        className={cn('h-full rounded-full', load >= 0.85 ? 'bg-warn' : 'bg-ink-3')}
+                                        style={{ width: `${load * 100}%` }}
+                                    />
                                 </div>
                             </div>
 
@@ -69,11 +78,14 @@ export default function Team({ engineers }: { engineers: Engineer[] }) {
                                 {e.expertise.map((x) => (
                                     <li key={x.key} className="flex items-center justify-between text-[13px]">
                                         <span className="text-ink">{x.name}</span>
-                                        <span className="flex items-center gap-2 text-[12px] text-ink-3">
+                                        <span className="text-ink-3 flex items-center gap-2 text-[12px]">
                                             {LEVEL[x.level]}
                                             <span className="flex gap-[2px]" aria-hidden>
                                                 {[1, 2, 3].map((n) => (
-                                                    <span key={n} className={cn('h-2 w-1 rounded-[1px]', n <= x.level ? 'bg-ink-2' : 'bg-line-strong')} />
+                                                    <span
+                                                        key={n}
+                                                        className={cn('h-2 w-1 rounded-[1px]', n <= x.level ? 'bg-ink-2' : 'bg-line-strong')}
+                                                    />
                                                 ))}
                                             </span>
                                         </span>

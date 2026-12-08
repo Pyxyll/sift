@@ -71,8 +71,10 @@ function detail(step: Step): string | null {
         return `${humanize(o.category)} in ${humanize(o.component)}, ${o.priority}${conf}`;
     }
     if (step.stage === 'escalate') return step.note?.replace(/^To (Sonnet|Opus): /, '') ?? null;
-    if (step.stage === 'tool:search_past_tickets') return `"${String(input.query ?? '')}"${input.component ? ` in ${humanize(String(input.component))}` : ''}`;
-    if (step.stage === 'tool:recent_changes') return `${input.component ? humanize(String(input.component)) : 'All components'}, last ${input.days} days`;
+    if (step.stage === 'tool:search_past_tickets')
+        return `"${String(input.query ?? '')}"${input.component ? ` in ${humanize(String(input.component))}` : ''}`;
+    if (step.stage === 'tool:recent_changes')
+        return `${input.component ? humanize(String(input.component)) : 'All components'}, last ${input.days} days`;
     if (step.stage === 'tool:read_runbook' || step.stage === 'tool:service_health') return humanize(String(input.component ?? ''));
     if (step.stage === 'investigate') {
         const calls = (out.tool_calls ?? []) as string[];
@@ -98,22 +100,27 @@ function StepRow({ step, last }: { step: Step; last: boolean }) {
     return (
         <li className={cn('relative grid grid-cols-[20px_1fr] gap-3', tool && 'pl-5')}>
             <span aria-hidden className="relative flex justify-center">
-                {!last && <span className="absolute top-4 bottom-[-4px] w-px bg-line-strong" />}
+                {!last && <span className="bg-line-strong absolute top-4 bottom-[-4px] w-px" />}
                 <span
                     className={cn(
                         'relative mt-[5px] size-2.5 rounded-full border-2',
                         model ? 'border-accent bg-card' : 'border-ink-3 bg-card',
-                        tool && 'size-2 border-[1.5px] border-line-strong',
+                        tool && 'border-line-strong size-2 border-[1.5px]',
                         problem?.tone === 'bad' && 'border-bad',
                         problem?.tone === 'warn' && 'border-warn',
                     )}
                 />
             </span>
             <div className="min-w-0 pb-4">
-                <button type="button" onClick={() => setOpen(!open)} className="group flex w-full items-start justify-between gap-3 text-left" aria-expanded={open}>
+                <button
+                    type="button"
+                    onClick={() => setOpen(!open)}
+                    className="group flex w-full items-start justify-between gap-3 text-left"
+                    aria-expanded={open}
+                >
                     <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
-                            <span className={cn('text-[13px] leading-5', tool ? 'text-ink-2' : 'font-medium text-ink')}>{label(step)}</span>
+                            <span className={cn('text-[13px] leading-5', tool ? 'text-ink-2' : 'text-ink font-medium')}>{label(step)}</span>
                             {model && <ModelTag model={model} />}
                             {problem && (
                                 <span
@@ -128,16 +135,16 @@ function StepRow({ step, last }: { step: Step; last: boolean }) {
                                 </span>
                             )}
                         </span>
-                        {text && <span className="mt-0.5 line-clamp-2 block text-[12px] leading-4 text-ink-3">{text}</span>}
+                        {text && <span className="text-ink-3 mt-0.5 line-clamp-2 block text-[12px] leading-4">{text}</span>}
                     </span>
-                    <span className="flex shrink-0 items-center gap-2 pt-0.5 font-mono text-[11px] text-ink-3 tnum">
+                    <span className="text-ink-3 tnum flex shrink-0 items-center gap-2 pt-0.5 font-mono text-[11px]">
                         {step.latency_ms > 0 && <span>{ms(step.latency_ms)}</span>}
                         {step.cost_usd > 0 && <span className="text-ink-2">{usd(step.cost_usd, { precise: true })}</span>}
                         <ChevronRight className={cn('size-3.5 transition-transform duration-150', open && 'rotate-90')} strokeWidth={1.5} />
                     </span>
                 </button>
                 {open && (
-                    <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-[var(--radius-control)] bg-raised px-3 py-2 font-mono text-[11px] leading-4 text-ink-2">
+                    <dl className="bg-raised text-ink-2 mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-[var(--radius-control)] px-3 py-2 font-mono text-[11px] leading-4">
                         <dt className="text-ink-3">Status</dt>
                         <dd>{step.status}</dd>
                         {step.model && (
@@ -177,7 +184,7 @@ export function RouteTimeline({ run, running, imported = false }: { run: Run | n
         return (
             <Card>
                 <CardHeader title="Route" meta="No triage run yet" />
-                <p className="px-5 py-5 text-[13px] leading-5 text-ink-2">
+                <p className="text-ink-2 px-5 py-5 text-[13px] leading-5">
                     This ticket came with the demo backlog, so it was sorted by hand. Engineers can run triage on it to see the route.
                 </p>
             </Card>
@@ -188,8 +195,8 @@ export function RouteTimeline({ run, running, imported = false }: { run: Run | n
         return (
             <Card>
                 <CardHeader title="Route" meta="Waiting for the queue" />
-                <p className="px-5 py-6 text-[13px] text-ink-3">
-                    <span className="live mr-2 inline-block size-1.5 rounded-full bg-accent align-middle" />
+                <p className="text-ink-3 px-5 py-6 text-[13px]">
+                    <span className="live bg-accent mr-2 inline-block size-1.5 rounded-full align-middle" />
                     Queued. Triage usually starts within a second or two.
                 </p>
             </Card>
@@ -201,10 +208,15 @@ export function RouteTimeline({ run, running, imported = false }: { run: Run | n
 
     return (
         <Card>
-            <CardHeader title="Route" meta={running ? 'In progress' : run.status === 'failed' ? 'Failed' : `${calls} model ${calls === 1 ? 'call' : 'calls'}`}>
-                <span className="font-mono text-[12px] text-ink tnum">{usd(run.cost_usd, { precise: true })}</span>
+            <CardHeader
+                title="Route"
+                meta={running ? 'In progress' : run.status === 'failed' ? 'Failed' : `${calls} model ${calls === 1 ? 'call' : 'calls'}`}
+            >
+                <span className="text-ink tnum font-mono text-[12px]">{usd(run.cost_usd, { precise: true })}</span>
             </CardHeader>
-            {run.mode === 'baseline' && run.mode_reason && <p className="border-b border-line bg-warn-soft px-5 py-3 text-[13px] text-warn">{run.mode_reason}</p>}
+            {run.mode === 'baseline' && run.mode_reason && (
+                <p className="border-line bg-warn-soft text-warn border-b px-5 py-3 text-[13px]">{run.mode_reason}</p>
+            )}
             <ol className="px-5 pt-4">
                 {run.steps.map((step, i) => (
                     <StepRow key={step.sequence} step={step} last={i === run.steps.length - 1 && !running} />
@@ -212,21 +224,21 @@ export function RouteTimeline({ run, running, imported = false }: { run: Run | n
                 {running && (
                     <li className="grid grid-cols-[20px_1fr] gap-3 pb-4">
                         <span className="flex justify-center">
-                            <span className="live mt-[5px] size-2.5 rounded-full bg-accent" />
+                            <span className="live bg-accent mt-[5px] size-2.5 rounded-full" />
                         </span>
-                        <span className="text-[13px] text-ink-3">Working</span>
+                        <span className="text-ink-3 text-[13px]">Working</span>
                     </li>
                 )}
             </ol>
-            <footer className="grid grid-cols-3 border-t border-line text-[12px]">
+            <footer className="border-line grid grid-cols-3 border-t text-[12px]">
                 {[
                     ['Time', ms(run.latency_ms)],
                     ['Tokens', num(tokens)],
                     ['Per 1,000 like it', usd(run.cost_usd * 1000)],
                 ].map(([k, v]) => (
-                    <div key={k} className="border-r border-line px-5 py-3 last:border-0">
+                    <div key={k} className="border-line border-r px-5 py-3 last:border-0">
                         <p className="text-ink-3">{k}</p>
-                        <p className="mt-0.5 font-mono text-ink tnum">{v}</p>
+                        <p className="text-ink tnum mt-0.5 font-mono">{v}</p>
                     </div>
                 ))}
             </footer>

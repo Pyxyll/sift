@@ -18,7 +18,7 @@ class IntakeController extends Controller
     public const EXAMPLES = [
         ['label' => 'Login codes not arriving', 'title' => 'Members can\'t get their login code', 'body' => "Since yesterday a lot of our members say the code to log in never arrives on their phone. We're in Dublin and it seems to be everyone with an Irish number. Emails are fine. We had a queue at the front desk this morning because people couldn't book."],
         ['label' => 'Payout failed', 'title' => 'Payout failed again', 'body' => "This week's payout failed. The dashboard says E_PAYOUT_4002. We're a two-person studio in Kilkenny and need this for wages on Friday."],
-        ['label' => 'Revenue looks wrong', 'title' => 'Revenue report is way down', 'body' => "Our revenue report for November is about 15% lower than last month but our bookings are up. Has something changed or is the report broken?"],
+        ['label' => 'Revenue looks wrong', 'title' => 'Revenue report is way down', 'body' => 'Our revenue report for November is about 15% lower than last month but our bookings are up. Has something changed or is the report broken?'],
         ['label' => 'Another studio\'s data', 'title' => 'I can see another studio\'s members', 'body' => "When I search the member list on the check-in screen, some names come up that aren't our members. I think they're from another studio. Is our data visible to them too?"],
         ['label' => 'A small typo', 'title' => 'Typo on the booking confirmation', 'body' => "Not urgent at all, but the booking confirmation email says 'See you at class class tomorrow'."],
     ];

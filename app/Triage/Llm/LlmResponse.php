@@ -6,7 +6,7 @@ final class LlmResponse
 {
     /**
      * @param  list<array{type: string, text?: string, id?: string, name?: string, input?: array<string, mixed>}>  $blocks
-     *                                                                                                                    normalised text and tool_use blocks
+     *                                                                                                                      normalised text and tool_use blocks
      * @param  array<int, mixed>  $assistantContent  content to append to the conversation as-is (keeps thinking blocks intact)
      */
     public function __construct(

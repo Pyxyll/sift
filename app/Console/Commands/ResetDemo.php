@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Engineer;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 
@@ -14,7 +15,7 @@ class ResetDemo extends Command
     public function handle(): int
     {
         if ($this->option('if-empty')) {
-            if (\App\Models\Engineer::exists()) {
+            if (Engineer::exists()) {
                 return self::SUCCESS;
             }
             (new DemoSeeder)->run();

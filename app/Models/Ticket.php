@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Triage\Redaction\Redactor;
 use App\Triage\Redaction\RedactionResult;
+use App\Triage\Redaction\Redactor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

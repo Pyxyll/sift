@@ -4,6 +4,7 @@ namespace Tests\Unit\Triage;
 
 use App\Models\Engineer;
 use App\Triage\Assignment\Assigner;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class AssignerTest extends TestCase
@@ -16,7 +17,7 @@ class AssignerTest extends TestCase
         return $e;
     }
 
-    private function team(): \Illuminate\Support\Collection
+    private function team(): Collection
     {
         return collect([
             $this->engineer(1, 'lead', ['payments' => 3]),

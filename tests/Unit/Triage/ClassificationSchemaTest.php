@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Triage;
 
+use App\Triage\Classification\Classification;
 use App\Triage\Classification\ClassificationSchema;
 use App\Triage\Llm\Pricing;
 use App\Triage\Llm\Usage;
 use App\Triage\Pipeline\EscalationPolicy;
-use App\Triage\Classification\Classification;
 use Tests\TestCase;
 
 class ClassificationSchemaTest extends TestCase

@@ -4,6 +4,7 @@ namespace App\Triage\Pipeline;
 
 use App\Models\PipelineRun;
 use App\Models\Ticket;
+use App\Models\TicketEvent;
 use App\Triage\Baseline\RuleClassifier;
 use App\Triage\Classification\Classification;
 use App\Triage\Classification\Classifier;
@@ -123,7 +124,7 @@ final class TriagePipeline
                 $ticket->needs_human_reason = 'The investigation stopped without findings ('.str_replace('_', ' ', $findings->status).').';
             }
             $ticket->save();
-            \App\Models\TicketEvent::create([
+            TicketEvent::create([
                 'ticket_id' => $ticket->id, 'actor_type' => 'ai', 'actor' => config('sift.models.investigate'),
                 'action' => 'investigated', 'note' => $findings->submitted() ? $findings->likelyCause : $findings->note,
             ]);

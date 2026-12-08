@@ -31,22 +31,28 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
     return (
         <>
             <Head title={`${ticket.key} ${ticket.title}`} />
-            <Link href="/board" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
+            <Link href="/board" className="text-ink-3 hover:text-ink mb-4 inline-flex items-center gap-1.5 text-[13px]">
                 <ArrowLeft className="size-3.5" strokeWidth={1.5} />
                 Board
             </Link>
 
             <header className="pb-6">
-                <p className="font-mono text-[12px] text-ink-3">{ticket.key}</p>
+                <p className="text-ink-3 font-mono text-[12px]">{ticket.key}</p>
                 <h1 className="mt-1 max-w-3xl text-[24px] leading-[30px] font-medium tracking-[-0.01em] text-balance">{ticket.title}</h1>
-                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-2">
+                <div className="text-ink-2 mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
                     <StatusLabel status={ticket.status} />
                     <PriorityLabel priority={ticket.priority} long />
                     {ticket.component_name && <span>{ticket.component_name}</span>}
                     {ticket.category && <span className="text-ink-3">{humanize(ticket.category)}</span>}
                     <span className="inline-flex items-center gap-2">
                         <TierMarker tier={ticket.tier} live={running} />
-                        <span className="text-ink-3">{running ? 'Triage in progress' : ticket.tier === 0 && ticket.source === 'seed' ? 'Imported with the demo backlog' : TIER_TEXT[ticket.tier]}</span>
+                        <span className="text-ink-3">
+                            {running
+                                ? 'Triage in progress'
+                                : ticket.tier === 0 && ticket.source === 'seed'
+                                  ? 'Imported with the demo backlog'
+                                  : TIER_TEXT[ticket.tier]}
+                        </span>
                     </span>
                     <span className="text-ink-3">Opened {ago(ticket.created_at)}</span>
                 </div>
@@ -67,7 +73,9 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
                     <RouteTimeline run={run} running={running} imported={ticket.source === 'seed'} />
                     {!running && persona && <EngineerActions ticket={ticket} />}
                     {!persona && (
-                        <p className="px-1 text-[13px] leading-5 text-ink-3">To act on this ticket as an engineer, choose who you are at the bottom of the sidebar.</p>
+                        <p className="text-ink-3 px-1 text-[13px] leading-5">
+                            To act on this ticket as an engineer, choose who you are at the bottom of the sidebar.
+                        </p>
                     )}
                 </aside>
             </div>
@@ -77,8 +85,8 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
 
 function NeedsHuman({ ticket, canAct }: { ticket: TicketDetail; canAct: boolean }) {
     return (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[rgb(180_110_10/0.22)] bg-warn-soft px-5 py-3">
-            <p className="text-[13px] leading-5 text-warn">
+        <div className="bg-warn-soft mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[rgb(180_110_10/0.22)] px-5 py-3">
+            <p className="text-warn text-[13px] leading-5">
                 <span className="font-medium">Needs a person.</span> {ticket.needs_human_reason}
             </p>
             {canAct && (
@@ -98,9 +106,12 @@ function ReportCard({ ticket }: { ticket: TicketDetail }) {
 
     return (
         <Card>
-            <CardHeader title="The report" meta={ticket.showing_original ? (aiView ? 'What the AI saw' : 'What you wrote') : 'Redacted, as the AI saw it'}>
+            <CardHeader
+                title="The report"
+                meta={ticket.showing_original ? (aiView ? 'What the AI saw' : 'What you wrote') : 'Redacted, as the AI saw it'}
+            >
                 {ticket.showing_original && (
-                    <div className="flex rounded-[var(--radius-control)] bg-raised p-0.5 text-[12px]">
+                    <div className="bg-raised flex rounded-[var(--radius-control)] p-0.5 text-[12px]">
                         {[
                             [false, 'Yours'],
                             [true, 'AI view'],
@@ -109,7 +120,10 @@ function ReportCard({ ticket }: { ticket: TicketDetail }) {
                                 key={String(v)}
                                 type="button"
                                 onClick={() => setAiView(v as boolean)}
-                                className={cn('h-7 rounded-[6px] px-2.5 transition-colors duration-150', aiView === v ? 'bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-ink-3 hover:text-ink')}
+                                className={cn(
+                                    'h-7 rounded-[6px] px-2.5 transition-colors duration-150',
+                                    aiView === v ? 'bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-ink-3 hover:text-ink',
+                                )}
                             >
                                 {l as string}
                             </button>
@@ -118,11 +132,11 @@ function ReportCard({ ticket }: { ticket: TicketDetail }) {
                 )}
             </CardHeader>
             <div className="px-5 py-4">
-                <p className="text-[14px] leading-[22px] whitespace-pre-wrap text-ink">
+                <p className="text-ink text-[14px] leading-[22px] whitespace-pre-wrap">
                     {aiView || !ticket.showing_original ? <Redacted text={text} /> : text}
                 </p>
                 {removed.length > 0 && (
-                    <p className="mt-4 text-[12px] text-ink-3">
+                    <p className="text-ink-3 mt-4 text-[12px]">
                         Removed before any model saw it:{' '}
                         {removed.map(([type, n], i) => (
                             <span key={type}>
@@ -144,7 +158,7 @@ function Redacted({ text }: { text: string }) {
         <>
             {parts.map((p, i) =>
                 /^\[[A-Z]+_\d+\]$/.test(p) ? (
-                    <span key={i} className="rounded-[4px] bg-raised px-1 font-mono text-[12px] text-ink-2">
+                    <span key={i} className="bg-raised text-ink-2 rounded-[4px] px-1 font-mono text-[12px]">
                         {p.slice(1, -1).toLowerCase().replace('_', ' ')}
                     </span>
                 ) : (
@@ -164,19 +178,34 @@ function TriageCard({ ticket, options, canAct }: { ticket: TicketDetail; options
 
     return (
         <Card>
-            <CardHeader title="Triage" meta={ticket.confidence !== null ? `${pct(ticket.confidence)} sure` : ticket.source === 'seed' ? 'Sorted by hand' : 'Sorted by the rules'} />
+            <CardHeader
+                title="Triage"
+                meta={
+                    ticket.confidence !== null
+                        ? `${pct(ticket.confidence)} sure`
+                        : ticket.source === 'seed'
+                          ? 'Sorted by hand'
+                          : 'Sorted by the rules'
+                }
+            />
             <div className="space-y-4 px-5 py-4">
-                {ticket.summary && <p className="text-[15px] leading-[22px] text-ink">{ticket.summary}</p>}
+                {ticket.summary && <p className="text-ink text-[15px] leading-[22px]">{ticket.summary}</p>}
                 <dl className="grid gap-3 sm:grid-cols-3">
                     {fields.map((f) => (
                         <div key={f.field}>
-                            <dt className="mb-1 text-[12px] text-ink-3">{f.label}</dt>
+                            <dt className="text-ink-3 mb-1 text-[12px]">{f.label}</dt>
                             <dd>
                                 {canAct ? (
                                     <Select
                                         aria-label={`Change ${f.label.toLowerCase()}`}
                                         value={f.value ?? ''}
-                                        onChange={(e) => router.post(`/tickets/${ticket.key}/override`, { field: f.field, value: e.target.value }, { preserveScroll: true })}
+                                        onChange={(e) =>
+                                            router.post(
+                                                `/tickets/${ticket.key}/override`,
+                                                { field: f.field, value: e.target.value },
+                                                { preserveScroll: true },
+                                            )
+                                        }
                                     >
                                         {f.choices.map((c) => (
                                             <option key={c.key} value={c.key}>
@@ -185,7 +214,7 @@ function TriageCard({ ticket, options, canAct }: { ticket: TicketDetail; options
                                         ))}
                                     </Select>
                                 ) : (
-                                    <span className="text-[13px] text-ink">{f.choices.find((c) => c.key === f.value)?.name ?? '—'}</span>
+                                    <span className="text-ink text-[13px]">{f.choices.find((c) => c.key === f.value)?.name ?? '—'}</span>
                                 )}
                             </dd>
                         </div>
@@ -203,10 +232,10 @@ function DuplicateNote({ ticket, canAct }: { ticket: TicketDetail; canAct: boole
     const decide = (decision: 'confirm' | 'reject') => router.post(`/tickets/${ticket.key}/duplicate`, { decision }, { preserveScroll: true });
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-line bg-raised px-4 py-3">
-            <p className="text-[13px] text-ink-2">
+        <div className="border-line bg-raised flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border px-4 py-3">
+            <p className="text-ink-2 text-[13px]">
                 {linked ? 'Linked as a duplicate of ' : 'Might duplicate '}
-                <Link href={`/tickets/${target.key}`} className="font-mono text-[12px] text-accent hover:underline">
+                <Link href={`/tickets/${target.key}`} className="text-accent font-mono text-[12px] hover:underline">
                     {target.key}
                 </Link>{' '}
                 <span className="text-ink">{target.title}</span>
@@ -232,12 +261,12 @@ const SOURCE_ICON = { ticket: TicketIcon, change: GitCommitHorizontal, runbook: 
 function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refId: string }) {
     if (source === 'ticket') {
         return (
-            <Link href={`/tickets/${refId}`} className="font-mono text-[12px] text-accent hover:underline">
+            <Link href={`/tickets/${refId}`} className="text-accent font-mono text-[12px] hover:underline">
                 {refId}
             </Link>
         );
     }
-    return <span className="font-mono text-[12px] text-ink">{source === 'change' ? refId : `${humanize(refId)} ${source}`}</span>;
+    return <span className="text-ink font-mono text-[12px]">{source === 'change' ? refId : `${humanize(refId)} ${source}`}</span>;
 }
 
 function InvestigationCard({ ticket }: { ticket: TicketDetail }) {
@@ -246,26 +275,29 @@ function InvestigationCard({ ticket }: { ticket: TicketDetail }) {
 
     return (
         <Card>
-            <CardHeader title="Investigation" meta={done ? `${pct(f.confidence)} sure, ${f.turns} ${f.turns === 1 ? 'turn' : 'turns'}` : humanize(f.status)}>
+            <CardHeader
+                title="Investigation"
+                meta={done ? `${pct(f.confidence)} sure, ${f.turns} ${f.turns === 1 ? 'turn' : 'turns'}` : humanize(f.status)}
+            >
                 <ModelTag model="claude-sonnet-5-5" />
             </CardHeader>
             {done ? (
                 <div className="space-y-5 px-5 py-4">
                     <div>
-                        <p className="mb-1 text-[12px] text-ink-3">Most likely cause</p>
-                        <p className="text-[15px] leading-[22px] text-ink">{f.likely_cause}</p>
+                        <p className="text-ink-3 mb-1 text-[12px]">Most likely cause</p>
+                        <p className="text-ink text-[15px] leading-[22px]">{f.likely_cause}</p>
                     </div>
                     {f.evidence.length > 0 && (
                         <div>
-                            <p className="mb-2 text-[12px] text-ink-3">Evidence it looked at</p>
-                            <ul className="divide-y divide-line rounded-[var(--radius-control)] border border-line">
+                            <p className="text-ink-3 mb-2 text-[12px]">Evidence it looked at</p>
+                            <ul className="divide-line border-line divide-y rounded-[var(--radius-control)] border">
                                 {f.evidence.map((e, i) => {
                                     const Icon = SOURCE_ICON[e.source];
                                     return (
                                         <li key={i} className="grid grid-cols-[16px_auto_1fr] items-baseline gap-3 px-3 py-2.5">
-                                            <Icon className="size-4 translate-y-[3px] text-ink-3" strokeWidth={1.5} />
+                                            <Icon className="text-ink-3 size-4 translate-y-[3px]" strokeWidth={1.5} />
                                             <EvidenceRef source={e.source} refId={e.ref} />
-                                            <span className="text-[13px] leading-5 text-ink-2">{e.note}</span>
+                                            <span className="text-ink-2 text-[13px] leading-5">{e.note}</span>
                                         </li>
                                     );
                                 })}
@@ -274,21 +306,21 @@ function InvestigationCard({ ticket }: { ticket: TicketDetail }) {
                     )}
                     {f.steps.length > 0 && (
                         <div>
-                            <p className="mb-2 text-[12px] text-ink-3">Check first</p>
+                            <p className="text-ink-3 mb-2 text-[12px]">Check first</p>
                             <ol className="space-y-1.5">
                                 {f.steps.map((s, i) => (
-                                    <li key={i} className="grid grid-cols-[20px_1fr] text-[13px] leading-5 text-ink">
-                                        <span className="font-mono text-[12px] text-ink-3">{i + 1}</span>
+                                    <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
+                                        <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
                                         {s}
                                     </li>
                                 ))}
                             </ol>
                         </div>
                     )}
-                    {f.note && <p className="text-[12px] leading-4 text-warn">{f.note}</p>}
+                    {f.note && <p className="text-warn text-[12px] leading-4">{f.note}</p>}
                 </div>
             ) : (
-                <p className="px-5 py-4 text-[13px] leading-5 text-ink-2">{f.note}</p>
+                <p className="text-ink-2 px-5 py-4 text-[13px] leading-5">{f.note}</p>
             )}
         </Card>
     );
@@ -310,16 +342,16 @@ function ReviewCard({ ticket }: { ticket: TicketDetail }) {
             </CardHeader>
             <div className="space-y-4 px-5 py-4">
                 <p className={cn('text-[13px] font-medium', v.tone)}>{v.text}</p>
-                <p className="text-[15px] leading-[22px] text-ink">{r.note_for_engineer}</p>
+                <p className="text-ink text-[15px] leading-[22px]">{r.note_for_engineer}</p>
                 {r.verdict !== 'agree' && (
-                    <div className="space-y-2 border-t border-line pt-4">
-                        <p className="text-[12px] text-ink-3">Revised cause</p>
-                        <p className="text-[13px] leading-5 text-ink">{r.likely_cause}</p>
+                    <div className="border-line space-y-2 border-t pt-4">
+                        <p className="text-ink-3 text-[12px]">Revised cause</p>
+                        <p className="text-ink text-[13px] leading-5">{r.likely_cause}</p>
                         {r.steps.length > 0 && (
                             <ol className="space-y-1 pt-1">
                                 {r.steps.map((s, i) => (
-                                    <li key={i} className="grid grid-cols-[20px_1fr] text-[13px] leading-5 text-ink">
-                                        <span className="font-mono text-[12px] text-ink-3">{i + 1}</span>
+                                    <li key={i} className="text-ink grid grid-cols-[20px_1fr] text-[13px] leading-5">
+                                        <span className="text-ink-3 font-mono text-[12px]">{i + 1}</span>
                                         {s}
                                     </li>
                                 ))}
@@ -345,25 +377,37 @@ function AssignmentCard({ ticket, canAct }: { ticket: TicketDetail; canAct: bool
             <div className="space-y-4 px-5 py-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <p className="mb-1.5 text-[12px] text-ink-3">Assignee</p>
-                        <PersonName person={ticket.assignee} fallback={ticket.category === 'spam' ? 'Left unassigned, possible spam' : 'Unassigned'} />
+                        <p className="text-ink-3 mb-1.5 text-[12px]">Assignee</p>
+                        <PersonName
+                            person={ticket.assignee}
+                            fallback={ticket.category === 'spam' ? 'Left unassigned, possible spam' : 'Unassigned'}
+                        />
                     </div>
                     <div>
-                        <p className="mb-1.5 text-[12px] text-ink-3">Reviewer</p>
+                        <p className="text-ink-3 mb-1.5 text-[12px]">Reviewer</p>
                         <PersonName person={ticket.reviewer} fallback="None" />
                     </div>
                 </div>
-                {a && <p className="text-[13px] leading-5 text-ink-2">{a.rationale}</p>}
-                {a?.flag && <p className="text-[13px] text-warn">{a.flag}</p>}
+                {a && <p className="text-ink-2 text-[13px] leading-5">{a.rationale}</p>}
+                {a?.flag && <p className="text-warn text-[13px]">{a.flag}</p>}
                 {a && a.candidates.length > 0 && (
                     <div>
-                        <button type="button" onClick={() => setShowScores(!showScores)} className="text-[13px] text-accent hover:underline" aria-expanded={showScores}>
+                        <button
+                            type="button"
+                            onClick={() => setShowScores(!showScores)}
+                            className="text-accent text-[13px] hover:underline"
+                            aria-expanded={showScores}
+                        >
                             {showScores ? 'Hide the scores' : 'How everyone scored'}
                         </button>
                         {showScores && <ScoreTable candidates={a.candidates} assigneeId={a.assignee_id} />}
                     </div>
                 )}
-                {!canAct && ticket.assignee && a && <p className="text-[12px] text-ink-3">Picked by code from stated expertise, recent work and current load. Never by performance.</p>}
+                {!canAct && ticket.assignee && a && (
+                    <p className="text-ink-3 text-[12px]">
+                        Picked by code from stated expertise, recent work and current load. Never by performance.
+                    </p>
+                )}
             </div>
         </Card>
     );
@@ -372,7 +416,7 @@ function AssignmentCard({ ticket, canAct }: { ticket: TicketDetail; canAct: bool
 function ScoreTable({ candidates, assigneeId }: { candidates: NonNullable<TicketDetail['assignment']>['candidates']; assigneeId: number | null }) {
     const sign = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n < 0 ? n.toFixed(1) : '0');
     return (
-        <div className="mt-3 overflow-x-auto rounded-[var(--radius-control)] border border-line">
+        <div className="border-line mt-3 overflow-x-auto rounded-[var(--radius-control)] border">
             <table className="w-full text-[12px]">
                 <thead className="bg-raised text-ink-3">
                     <tr>
@@ -383,20 +427,20 @@ function ScoreTable({ candidates, assigneeId }: { candidates: NonNullable<Ticket
                         ))}
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-line divide-y">
                     {candidates.map((c) => (
                         <tr key={c.engineer_id} className={cn(c.engineer_id === assigneeId && 'bg-accent-soft')}>
                             <td className="px-3 py-2">
                                 <span className="text-ink">{c.name}</span>
-                                {c.excluded && <span className="ml-2 text-ink-3">{c.excluded}</span>}
+                                {c.excluded && <span className="text-ink-3 ml-2">{c.excluded}</span>}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono tnum">{sign(c.expertise_points)}</td>
-                            <td className="px-3 py-2 text-right font-mono tnum">{sign(c.experience_points)}</td>
-                            <td className="px-3 py-2 text-right font-mono tnum" title={`${c.open_points} of ${c.capacity} points in use`}>
+                            <td className="tnum px-3 py-2 text-right font-mono">{sign(c.expertise_points)}</td>
+                            <td className="tnum px-3 py-2 text-right font-mono">{sign(c.experience_points)}</td>
+                            <td className="tnum px-3 py-2 text-right font-mono" title={`${c.open_points} of ${c.capacity} points in use`}>
                                 {sign(c.load_points)}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono tnum">{sign(c.security_points)}</td>
-                            <td className="px-3 py-2 text-right font-mono font-medium tnum">{c.total.toFixed(1)}</td>
+                            <td className="tnum px-3 py-2 text-right font-mono">{sign(c.security_points)}</td>
+                            <td className="tnum px-3 py-2 text-right font-mono font-medium">{c.total.toFixed(1)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -419,7 +463,11 @@ function EngineerActions({ ticket }: { ticket: TicketDetail }) {
                 {open && (
                     <div className="flex flex-wrap gap-2">
                         {!(mine && ticket.status === 'in_progress') && (
-                            <Button variant="primary" size="sm" onClick={() => router.post(`/tickets/${ticket.key}/accept`, {}, { preserveScroll: true })}>
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => router.post(`/tickets/${ticket.key}/accept`, {}, { preserveScroll: true })}
+                            >
                                 {mine ? 'Start working on it' : "I'll take it"}
                             </Button>
                         )}
@@ -428,7 +476,11 @@ function EngineerActions({ ticket }: { ticket: TicketDetail }) {
                                 Ask Sonnet to investigate
                             </Button>
                         )}
-                        <Button size="sm" variant="ghost" onClick={() => router.post(`/tickets/${ticket.key}/retriage`, {}, { preserveScroll: true })}>
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => router.post(`/tickets/${ticket.key}/retriage`, {}, { preserveScroll: true })}
+                        >
                             Run triage again
                         </Button>
                     </div>
@@ -444,7 +496,12 @@ function EngineerActions({ ticket }: { ticket: TicketDetail }) {
                     >
                         <Label htmlFor="reassign">Give it to someone else</Label>
                         <div className="flex gap-2">
-                            <Select id="reassign" className="h-9" value={reassign.data.engineer_id} onChange={(e) => reassign.setData('engineer_id', e.target.value)}>
+                            <Select
+                                id="reassign"
+                                className="h-9"
+                                value={reassign.data.engineer_id}
+                                onChange={(e) => reassign.setData('engineer_id', e.target.value)}
+                            >
                                 {team.map((p) => (
                                     <option key={p.id} value={p.id} disabled={p.on_leave}>
                                         {p.name}
@@ -452,7 +509,11 @@ function EngineerActions({ ticket }: { ticket: TicketDetail }) {
                                     </option>
                                 ))}
                             </Select>
-                            <Button size="md" type="submit" disabled={reassign.processing || reassign.data.engineer_id === String(ticket.assignee?.id ?? '')}>
+                            <Button
+                                size="md"
+                                type="submit"
+                                disabled={reassign.processing || reassign.data.engineer_id === String(ticket.assignee?.id ?? '')}
+                            >
                                 Reassign
                             </Button>
                         </div>
@@ -476,15 +537,15 @@ function EngineerActions({ ticket }: { ticket: TicketDetail }) {
                             onChange={(e) => resolve.setData('resolution', e.target.value)}
                             placeholder="What fixed it. Future investigations can find this."
                         />
-                        {resolve.errors.resolution && <p className="text-[13px] text-bad">{resolve.errors.resolution}</p>}
+                        {resolve.errors.resolution && <p className="text-bad text-[13px]">{resolve.errors.resolution}</p>}
                         <Button size="sm" type="submit" disabled={resolve.processing || resolve.data.resolution.length < 5}>
                             Resolve
                         </Button>
                     </form>
                 ) : (
                     <div>
-                        <p className="mb-1 text-[12px] text-ink-3">Resolution</p>
-                        <p className="text-[13px] leading-5 text-ink">{ticket.resolution}</p>
+                        <p className="text-ink-3 mb-1 text-[12px]">Resolution</p>
+                        <p className="text-ink text-[13px] leading-5">{ticket.resolution}</p>
                     </div>
                 )}
             </div>
@@ -534,7 +595,7 @@ function ActivityCard({ events }: { events: TicketEvent[] }) {
     return (
         <Card>
             <CardHeader title="Activity" meta={`${events.length} ${events.length === 1 ? 'event' : 'events'}`} />
-            <ol className="divide-y divide-line">
+            <ol className="divide-line divide-y">
                 {events.map((e) => (
                     <li key={e.id} className="grid grid-cols-[132px_1fr] gap-4 px-5 py-2.5 sm:grid-cols-[148px_1fr_auto]">
                         <span className="flex min-w-0 items-center gap-2 text-[13px]">
@@ -543,17 +604,17 @@ function ActivityCard({ events }: { events: TicketEvent[] }) {
                             ) : e.actor_type === 'human' ? (
                                 <>
                                     <Avatar person={{ name: e.actor_name, color: '#525252' }} size={18} />
-                                    <span className="truncate text-ink">{e.actor_name.split(' ')[0]}</span>
+                                    <span className="text-ink truncate">{e.actor_name.split(' ')[0]}</span>
                                 </>
                             ) : (
-                                <span className="font-mono text-[12px] text-ink-3">{e.actor === 'rules' ? 'rules' : e.actor}</span>
+                                <span className="text-ink-3 font-mono text-[12px]">{e.actor === 'rules' ? 'rules' : e.actor}</span>
                             )}
                         </span>
-                        <span className="min-w-0 text-[13px] leading-5 text-ink">
+                        <span className="text-ink min-w-0 text-[13px] leading-5">
                             {describe(e)}
-                            {e.note && e.action !== 'notified' && <span className="block text-[12px] leading-4 text-ink-3">{e.note}</span>}
+                            {e.note && e.action !== 'notified' && <span className="text-ink-3 block text-[12px] leading-4">{e.note}</span>}
                         </span>
-                        <span className="hidden font-mono text-[11px] text-ink-3 sm:block">{clock(e.created_at)}</span>
+                        <span className="text-ink-3 hidden font-mono text-[11px] sm:block">{clock(e.created_at)}</span>
                     </li>
                 ))}
             </ol>

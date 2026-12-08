@@ -38,7 +38,18 @@ interface InvestigationRun {
     avg_cost: number;
     p50_ms: number | null;
     unsupported_evidence: number;
-    cases: { id: string; title: string; status: string; found: boolean; cited: string[]; expected: string[]; likely_cause: string | null; turns: number; cost: number; why: string }[];
+    cases: {
+        id: string;
+        title: string;
+        status: string;
+        found: boolean;
+        cited: string[];
+        expected: string[];
+        likely_cause: string | null;
+        turns: number;
+        cost: number;
+        why: string;
+    }[];
 }
 
 interface ClassificationEval {
@@ -65,13 +76,16 @@ function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
     return (
         <Card className="mt-6">
             <CardHeader title="Where each one got it wrong" meta={`${byTicket.length} tickets with at least one mistake, every one listed`}>
-                <div className="flex rounded-[var(--radius-control)] bg-raised p-0.5 text-[12px]">
+                <div className="bg-raised flex rounded-[var(--radius-control)] p-0.5 text-[12px]">
                     {runs.map((r) => (
                         <button
                             key={r}
                             type="button"
                             onClick={() => setRun(r)}
-                            className={cn('h-7 rounded-[6px] px-2.5 transition-colors duration-150', run === r ? 'bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-ink-3 hover:text-ink')}
+                            className={cn(
+                                'h-7 rounded-[6px] px-2.5 transition-colors duration-150',
+                                run === r ? 'bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-ink-3 hover:text-ink',
+                            )}
                         >
                             {r}
                         </button>
@@ -81,17 +95,18 @@ function Failures({ runs, failures }: { runs: string[]; failures: Failure[] }) {
             {byTicket.length === 0 ? (
                 <Empty>No mistakes recorded for {run}.</Empty>
             ) : (
-                <ul className="divide-y divide-line">
+                <ul className="divide-line divide-y">
                     {byTicket.map((t) => (
                         <li key={t.id} className="grid gap-2 px-5 py-3 lg:grid-cols-[1fr_auto] lg:gap-6">
                             <span className="min-w-0 text-[13px] leading-5">
                                 <span className="text-ink">{t.title}</span>
-                                {t.note && <span className="block text-[12px] text-ink-3">{t.note}</span>}
+                                {t.note && <span className="text-ink-3 block text-[12px]">{t.note}</span>}
                             </span>
-                            <span className="space-y-0.5 font-mono text-[12px] text-ink-2 lg:text-right">
+                            <span className="text-ink-2 space-y-0.5 font-mono text-[12px] lg:text-right">
                                 {t.errors.map((f) => (
                                     <span key={f.field} className="block whitespace-nowrap">
-                                        {f.field}: <span className="text-bad">{f.got}</span> <span className="text-ink-3">not</span> <span className="text-good">{f.expected}</span>
+                                        {f.field}: <span className="text-bad">{f.got}</span> <span className="text-ink-3">not</span>{' '}
+                                        <span className="text-good">{f.expected}</span>
                                     </span>
                                 ))}
                             </span>
@@ -107,17 +122,19 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
     return (
         <Card className="mt-6">
             <CardHeader title="Did the investigation find the real cause?" meta="Each test case has one known cause among the recent changes" />
-            <div className="divide-y divide-line">
+            <div className="divide-line divide-y">
                 {runs.map((r) => (
                     <div key={r.model} className="px-5 py-5">
                         <div className="flex flex-wrap items-baseline justify-between gap-3">
-                            <p className="flex items-center gap-2 text-[13px] text-ink">
+                            <p className="text-ink flex items-center gap-2 text-[13px]">
                                 <ModelTag model={r.model} />
-                                found the cause in <span className="font-mono tnum">{r.found}</span> of <span className="font-mono tnum">{r.n}</span>
+                                found the cause in <span className="tnum font-mono">{r.found}</span> of <span className="tnum font-mono">{r.n}</span>
                             </p>
-                            <p className="font-mono text-[12px] text-ink-3 tnum">
+                            <p className="text-ink-3 tnum font-mono text-[12px]">
                                 {r.avg_turns} turns, {perThousand(r.avg_cost)} per 1,000, median {ms(r.p50_ms)}
-                                {r.unsupported_evidence > 0 && <span className="ml-2 text-warn">{r.unsupported_evidence} invented citations dropped</span>}
+                                {r.unsupported_evidence > 0 && (
+                                    <span className="text-warn ml-2">{r.unsupported_evidence} invented citations dropped</span>
+                                )}
                             </p>
                         </div>
                         <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
@@ -125,7 +142,7 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                                 <li key={c.id} className="flex items-baseline gap-2 text-[13px] leading-5" title={c.likely_cause ?? c.status}>
                                     <span className={cn('size-1.5 shrink-0 translate-y-[-1px] rounded-full', c.found ? 'bg-good' : 'bg-bad')} />
                                     <span className="text-ink">{c.title}</span>
-                                    <span className="font-mono text-[11px] text-ink-3">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
+                                    <span className="text-ink-3 font-mono text-[11px]">{c.expected.map((e) => e.split(':')[1]).join(' or ')}</span>
                                 </li>
                             ))}
                         </ul>
@@ -172,9 +189,12 @@ export default function Evaluation({ classification, redaction }: { classificati
             ) : (
                 <>
                     <Card>
-                        <CardHeader title="Accuracy on the test set" meta={`${classification.dataset.size} tickets, run ${clock(classification.generated_at)}`}>
-                            <div className="hidden items-center gap-4 text-[12px] text-ink-2 sm:flex">
-                                {classification.runs.map((r, i) => (
+                        <CardHeader
+                            title="Accuracy on the test set"
+                            meta={`${classification.dataset.size} tickets, run ${clock(classification.generated_at)}`}
+                        >
+                            <div className="text-ink-2 hidden items-center gap-4 text-[12px] sm:flex">
+                                {classification.runs.map((r) => (
                                     <span key={r.name} className="inline-flex items-center gap-1.5">
                                         <span className={cn('size-2 rounded-[2px]', SERIES[r.name] ?? 'bg-ink-3')} />
                                         {r.name}
@@ -185,20 +205,27 @@ export default function Evaluation({ classification, redaction }: { classificati
                         <div className="space-y-5 px-5 py-5">
                             {FIELDS.map(([key, label]) => (
                                 <div key={key} className="grid gap-2 sm:grid-cols-[200px_1fr] sm:gap-6">
-                                    <p className="text-[13px] text-ink sm:pt-0.5">{label}</p>
+                                    <p className="text-ink text-[13px] sm:pt-0.5">{label}</p>
                                     <div className="space-y-1.5">
-                                        {classification.runs.map((r, i) => (
+                                        {classification.runs.map((r) => (
                                             <div key={r.name} className="grid grid-cols-[1fr_52px] items-center gap-3">
-                                                <div className="h-2.5 overflow-hidden rounded-full bg-raised" title={r.name}>
-                                                    <div className={cn('h-full rounded-full', SERIES[r.name] ?? 'bg-ink-3')} style={{ width: `${r.accuracy[key] * 100}%` }} />
+                                                <div className="bg-raised h-2.5 overflow-hidden rounded-full" title={r.name}>
+                                                    <div
+                                                        className={cn('h-full rounded-full', SERIES[r.name] ?? 'bg-ink-3')}
+                                                        style={{ width: `${r.accuracy[key] * 100}%` }}
+                                                    />
                                                 </div>
-                                                <span className="text-right font-mono text-[12px] text-ink-2 tnum">{pct(r.accuracy[key])}</span>
+                                                <span className="text-ink-2 tnum text-right font-mono text-[12px]">{pct(r.accuracy[key])}</span>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
                             ))}
-                            {classification.pending.length > 0 && <p className="text-[13px] text-ink-3">Not run yet: {classification.pending.join(', ')}. The page fills in when they are.</p>}
+                            {classification.pending.length > 0 && (
+                                <p className="text-ink-3 text-[13px]">
+                                    Not run yet: {classification.pending.join(', ')}. The page fills in when they are.
+                                </p>
+                            )}
                         </div>
                     </Card>
 
@@ -207,7 +234,7 @@ export default function Evaluation({ classification, redaction }: { classificati
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[760px] text-[13px]">
                                 <thead>
-                                    <tr className="border-b border-line text-right text-[12px] text-ink-3">
+                                    <tr className="border-line text-ink-3 border-b text-right text-[12px]">
                                         <th className="py-2.5 pl-5 text-left font-normal">Approach</th>
                                         <th className="py-2.5 pr-4 font-normal">Per 1,000</th>
                                         <th className="py-2.5 pr-4 font-normal">Median</th>
@@ -218,14 +245,14 @@ export default function Evaluation({ classification, redaction }: { classificati
                                         <th className="py-2.5 pr-5 font-normal">Escalation agrees</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-line font-mono text-[12px] tnum">
+                                <tbody className="divide-line tnum divide-y font-mono text-[12px]">
                                     {classification.runs.map((r) => (
                                         <tr key={r.name} className="text-right">
                                             <td className="py-3 pl-5 text-left font-sans text-[13px]">
-                                                <span className="mr-2 text-ink">{r.name}</span>
+                                                <span className="text-ink mr-2">{r.name}</span>
                                                 {r.model && <ModelTag model={r.model} />}
                                             </td>
-                                            <td className="py-3 pr-4 text-ink">{r.model ? perThousand(r.cost_per_ticket) : '$0'}</td>
+                                            <td className="text-ink py-3 pr-4">{r.model ? perThousand(r.cost_per_ticket) : '$0'}</td>
                                             <td className="py-3 pr-4">{r.model ? ms(r.p50_ms) : 'under 1 ms'}</td>
                                             <td className="py-3 pr-4">{r.model ? ms(r.p95_ms) : 'under 1 ms'}</td>
                                             <td className="py-3 pr-4">{pct(r.invalid_rate)}</td>
@@ -239,7 +266,9 @@ export default function Evaluation({ classification, redaction }: { classificati
                         </div>
                     </Card>
 
-                    {classification.investigation && classification.investigation.runs.length > 0 && <Investigations runs={classification.investigation.runs} />}
+                    {classification.investigation && classification.investigation.runs.length > 0 && (
+                        <Investigations runs={classification.investigation.runs} />
+                    )}
 
                     <Failures runs={classification.runs.map((r) => r.name)} failures={classification.failures} />
                 </>
@@ -253,29 +282,29 @@ export default function Evaluation({ classification, redaction }: { classificati
                     <div className="grid gap-6 px-5 py-5 lg:grid-cols-[280px_1fr]">
                         <dl className="space-y-3">
                             <div>
-                                <dt className="text-[13px] text-ink-3">Personal details caught</dt>
-                                <dd className="font-mono text-[28px] leading-8 font-medium tnum">{pct(redaction.caught / redaction.items)}</dd>
-                                <dd className="text-[12px] text-ink-3">
+                                <dt className="text-ink-3 text-[13px]">Personal details caught</dt>
+                                <dd className="tnum font-mono text-[28px] leading-8 font-medium">{pct(redaction.caught / redaction.items)}</dd>
+                                <dd className="text-ink-3 text-[12px]">
                                     {num(redaction.caught)} of {num(redaction.items)} across {num(redaction.cases)} test texts
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-[13px] text-ink-3">Ordinary text left alone</dt>
-                                <dd className="font-mono text-[20px] leading-7 tnum">
+                                <dt className="text-ink-3 text-[13px]">Ordinary text left alone</dt>
+                                <dd className="tnum font-mono text-[20px] leading-7">
                                     {num(redaction.clean_untouched)} of {num(redaction.clean_cases)}
                                 </dd>
                             </div>
                         </dl>
                         <div>
-                            <p className="mb-2 text-[13px] text-ink-2">What slips through</p>
+                            <p className="text-ink-2 mb-2 text-[13px]">What slips through</p>
                             {redaction.misses.length === 0 ? (
-                                <p className="text-[13px] text-ink-3">Nothing in this test set. That doesn't mean nothing ever will.</p>
+                                <p className="text-ink-3 text-[13px]">Nothing in this test set. That doesn't mean nothing ever will.</p>
                             ) : (
-                                <ul className="divide-y divide-line rounded-[var(--radius-control)] border border-line">
+                                <ul className="divide-line border-line divide-y rounded-[var(--radius-control)] border">
                                     {redaction.misses.map((m, i) => (
                                         <li key={i} className="px-3 py-2.5 text-[13px] leading-5">
                                             <span className="text-ink">{m.text}</span>
-                                            <span className="mt-0.5 block font-mono text-[12px] text-bad">missed: {m.missed}</span>
+                                            <span className="text-bad mt-0.5 block font-mono text-[12px]">missed: {m.missed}</span>
                                         </li>
                                     ))}
                                 </ul>

@@ -87,7 +87,7 @@ final class Classifier
     /** The ticket and candidates as the model sees them. Only redacted text goes in. */
     public function ticketMessage(Ticket $ticket, array $candidates): string
     {
-        $lines = ["<ticket>", "<title>{$this->clean($ticket->titleForAi())}</title>", "<body>", $this->clean($ticket->textForAi()), "</body>", "</ticket>", ''];
+        $lines = ['<ticket>', "<title>{$this->clean($ticket->titleForAi())}</title>", '<body>', $this->clean($ticket->textForAi()), '</body>', '</ticket>', ''];
 
         if ($candidates === []) {
             $lines[] = '<duplicate_candidates>None found.</duplicate_candidates>';

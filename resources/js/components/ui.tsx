@@ -40,7 +40,7 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
         <select
             className={cn(
                 fieldBase,
-                "h-8 appearance-none bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23737373' stroke-width='1.5'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E\")] bg-[position:right_8px_center] bg-no-repeat pr-7 text-[13px]",
+                'select-chevron h-8 appearance-none pr-7 text-[13px]',
                 className,
             )}
             {...props}
@@ -49,19 +49,19 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
 }
 
 export function Label({ className, ...props }: ComponentProps<'label'>) {
-    return <label className={cn('text-[13px] font-medium text-ink', className)} {...props} />;
+    return <label className={cn('text-ink text-[13px] font-medium', className)} {...props} />;
 }
 
 export function Card({ className, ...props }: ComponentProps<'section'>) {
-    return <section className={cn('rounded-[var(--radius-card)] border border-line bg-card', className)} {...props} />;
+    return <section className={cn('border-line bg-card rounded-[var(--radius-card)] border', className)} {...props} />;
 }
 
 export function CardHeader({ title, meta, children, className }: { title: ReactNode; meta?: ReactNode; children?: ReactNode; className?: string }) {
     return (
-        <header className={cn('flex min-h-12 items-center justify-between gap-4 border-b border-line px-5 py-3', className)}>
+        <header className={cn('border-line flex min-h-12 items-center justify-between gap-4 border-b px-5 py-3', className)}>
             <div className="flex min-w-0 items-baseline gap-3">
-                <h2 className="text-[14px] font-medium text-ink">{title}</h2>
-                {meta && <span className="truncate text-[13px] text-ink-3">{meta}</span>}
+                <h2 className="text-ink text-[14px] font-medium">{title}</h2>
+                {meta && <span className="text-ink-3 truncate text-[13px]">{meta}</span>}
             </div>
             {children}
         </header>
@@ -69,7 +69,7 @@ export function CardHeader({ title, meta, children, className }: { title: ReactN
 }
 
 export function Mono({ className, ...props }: ComponentProps<'span'>) {
-    return <span className={cn('font-mono text-[12px] tnum', className)} {...props} />;
+    return <span className={cn('tnum font-mono text-[12px]', className)} {...props} />;
 }
 
 export function Dot({ className }: { className?: string }) {
@@ -80,8 +80,8 @@ export function PageHeader({ title, description, children }: { title: string; de
     return (
         <header className="flex flex-wrap items-end justify-between gap-4 pb-6">
             <div className="max-w-2xl">
-                <h1 className="text-[26px] leading-8 font-medium tracking-[-0.01em] text-ink">{title}</h1>
-                {description && <p className="mt-2 text-[14px] leading-[22px] text-ink-2">{description}</p>}
+                <h1 className="text-ink text-[26px] leading-8 font-medium tracking-[-0.01em]">{title}</h1>
+                {description && <p className="text-ink-2 mt-2 text-[14px] leading-[22px]">{description}</p>}
             </div>
             {children && <div className="flex items-center gap-2">{children}</div>}
         </header>
@@ -89,5 +89,5 @@ export function PageHeader({ title, description, children }: { title: string; de
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-    return <div className="px-5 py-10 text-center text-[13px] text-ink-3">{children}</div>;
+    return <div className="text-ink-3 px-5 py-10 text-center text-[13px]">{children}</div>;
 }

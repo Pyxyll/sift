@@ -7,6 +7,7 @@ use App\Models\EngineerNotification;
 use App\Models\PipelineStep;
 use App\Models\TicketEvent;
 use App\Triage\Llm\FakeLlmClient;
+use App\Triage\Llm\LlmException;
 use App\Triage\Pipeline\TriagePipeline;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -196,7 +197,7 @@ class TierOneTest extends TestCase
 
     public function test_an_api_error_falls_back_without_losing_the_ticket(): void
     {
-        $this->fakeLlm()->push(new \App\Triage\Llm\LlmException('Overloaded', 'overloaded'));
+        $this->fakeLlm()->push(new LlmException('Overloaded', 'overloaded'));
         $ticket = $this->newTicket('Charged twice', 'Charged twice for a class.');
 
         $run = app(TriagePipeline::class)->run($ticket);

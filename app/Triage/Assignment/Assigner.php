@@ -111,7 +111,7 @@ final class Assigner
             3 => "leads on {$area}",
             2 => "works regularly on {$area}",
             1 => "knows {$area}",
-            default => "has the most room",
+            default => 'has the most room',
         };
         if ($row['recent'] > 0) {
             $parts[] = "closed {$row['recent']} similar ".($row['recent'] === 1 ? 'ticket' : 'tickets').' recently';

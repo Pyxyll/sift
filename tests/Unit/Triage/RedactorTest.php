@@ -39,7 +39,7 @@ class RedactorTest extends TestCase
             'eircode' => ['studio is at D02 X285 Dublin', 'X285'],
             'uk postcode' => ['we moved to SW1A 1AA last month', 'SW1A 1AA'],
             'name after cue' => ['My name is Siobhan Kelly and I run the studio', 'Siobhan'],
-            'member name' => ['member Tadhg O\'Brien was charged twice', "Tadhg"],
+            'member name' => ['member Tadhg O\'Brien was charged twice', 'Tadhg'],
             'sign off' => ["The waitlist is broken.\n\nThanks,\nMairead", 'Mairead'],
             'instructor name' => ['instructor Fiona Walsh cannot see her classes', 'Fiona'],
         ];

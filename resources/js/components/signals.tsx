@@ -13,7 +13,11 @@ export function TierMarker({ tier, size = 'sm', live = false }: { tier: number; 
             {heights.map((h, i) => (
                 <span
                     key={i}
-                    className={cn('rounded-[1px] transition-colors duration-300', i < tier ? 'bg-accent' : 'bg-line-strong', live && i === tier && 'live bg-accent')}
+                    className={cn(
+                        'rounded-[1px] transition-colors duration-300',
+                        i < tier ? 'bg-accent' : 'bg-line-strong',
+                        live && i === tier && 'live bg-accent',
+                    )}
                     style={{ height: h, width }}
                 />
             ))}
@@ -43,7 +47,12 @@ export function PriorityLabel({ priority, long = false }: { priority: Priority |
 export function ModelTag({ model, className }: { model: string | null; className?: string }) {
     if (!model) return null;
     return (
-        <span className={cn('inline-flex h-5 items-center rounded-[5px] border border-line bg-raised px-1.5 font-mono text-[11px] text-ink-2', className)}>
+        <span
+            className={cn(
+                'border-line bg-raised text-ink-2 inline-flex h-5 items-center rounded-[5px] border px-1.5 font-mono text-[11px]',
+                className,
+            )}
+        >
             {modelName(model)}
         </span>
     );
@@ -51,7 +60,7 @@ export function ModelTag({ model, className }: { model: string | null; className
 
 export function Avatar({ person, size = 20 }: { person: Pick<Person, 'name' | 'color'> | null; size?: number }) {
     if (!person) {
-        return <span className="inline-block shrink-0 rounded-full border border-dashed border-line-strong" style={{ width: size, height: size }} />;
+        return <span className="border-line-strong inline-block shrink-0 rounded-full border border-dashed" style={{ width: size, height: size }} />;
     }
     const initials = person.name
         .split(' ')
@@ -90,8 +99,14 @@ const STATUS: Record<string, string> = {
 export function StatusLabel({ status }: { status: string }) {
     const live = status === 'triaging' || status === 'new';
     return (
-        <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
-            <span aria-hidden className={cn('size-1.5 rounded-full', status === 'resolved' || status === 'closed' ? 'bg-good' : live ? 'live bg-accent' : 'bg-ink-3')} />
+        <span className="text-ink-2 inline-flex items-center gap-1.5 text-[13px]">
+            <span
+                aria-hidden
+                className={cn(
+                    'size-1.5 rounded-full',
+                    status === 'resolved' || status === 'closed' ? 'bg-good' : live ? 'live bg-accent' : 'bg-ink-3',
+                )}
+            />
             {STATUS[status] ?? status}
         </span>
     );

@@ -172,7 +172,18 @@ function StepRow({ step, last }: { step: Step; last: boolean }) {
     );
 }
 
-export function RouteTimeline({ run, running }: { run: Run | null; running: boolean }) {
+export function RouteTimeline({ run, running, imported = false }: { run: Run | null; running: boolean; imported?: boolean }) {
+    if (!run && imported && !running) {
+        return (
+            <Card>
+                <CardHeader title="Route" meta="No triage run yet" />
+                <p className="px-5 py-5 text-[13px] leading-5 text-ink-2">
+                    This ticket came with the demo backlog, so it was sorted by hand. Engineers can run triage on it to see the route.
+                </p>
+            </Card>
+        );
+    }
+
     if (!run) {
         return (
             <Card>

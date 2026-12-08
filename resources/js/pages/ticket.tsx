@@ -46,7 +46,7 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
                     {ticket.category && <span className="text-ink-3">{humanize(ticket.category)}</span>}
                     <span className="inline-flex items-center gap-2">
                         <TierMarker tier={ticket.tier} live={running} />
-                        <span className="text-ink-3">{running ? 'Triage in progress' : TIER_TEXT[ticket.tier]}</span>
+                        <span className="text-ink-3">{running ? 'Triage in progress' : ticket.tier === 0 && ticket.source === 'seed' ? 'Imported with the demo backlog' : TIER_TEXT[ticket.tier]}</span>
                     </span>
                     <span className="text-ink-3">Opened {ago(ticket.created_at)}</span>
                 </div>
@@ -57,14 +57,14 @@ export default function TicketPage({ ticket, run, events, options }: Props) {
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
                 <div className="min-w-0 space-y-6">
                     <ReportCard ticket={ticket} />
-                    {!running && ticket.tier > 0 && <TriageCard ticket={ticket} options={options} canAct={!!persona} />}
+                    {!running && (ticket.tier > 0 || ticket.source === 'seed') && <TriageCard ticket={ticket} options={options} canAct={!!persona} />}
                     {ticket.findings && <InvestigationCard ticket={ticket} />}
                     {ticket.review && <ReviewCard ticket={ticket} />}
-                    {!running && ticket.tier > 0 && <AssignmentCard ticket={ticket} canAct={!!persona} />}
+                    {!running && (ticket.tier > 0 || ticket.source === 'seed') && <AssignmentCard ticket={ticket} canAct={!!persona} />}
                     <ActivityCard events={events} />
                 </div>
                 <aside className="space-y-6 xl:sticky xl:top-8 xl:self-start">
-                    <RouteTimeline run={run} running={running} />
+                    <RouteTimeline run={run} running={running} imported={ticket.source === 'seed'} />
                     {!running && persona && <EngineerActions ticket={ticket} />}
                     {!persona && (
                         <p className="px-1 text-[13px] leading-5 text-ink-3">To act on this ticket as an engineer, choose who you are at the bottom of the sidebar.</p>
@@ -164,7 +164,7 @@ function TriageCard({ ticket, options, canAct }: { ticket: TicketDetail; options
 
     return (
         <Card>
-            <CardHeader title="Triage" meta={ticket.confidence !== null ? `${pct(ticket.confidence)} sure` : 'Sorted by the rules'} />
+            <CardHeader title="Triage" meta={ticket.confidence !== null ? `${pct(ticket.confidence)} sure` : ticket.source === 'seed' ? 'Sorted by hand' : 'Sorted by the rules'} />
             <div className="space-y-4 px-5 py-4">
                 {ticket.summary && <p className="text-[15px] leading-[22px] text-ink">{ticket.summary}</p>}
                 <dl className="grid gap-3 sm:grid-cols-3">
@@ -363,7 +363,7 @@ function AssignmentCard({ ticket, canAct }: { ticket: TicketDetail; canAct: bool
                         {showScores && <ScoreTable candidates={a.candidates} assigneeId={a.assignee_id} />}
                     </div>
                 )}
-                {!canAct && ticket.assignee && <p className="text-[12px] text-ink-3">Picked by code from stated expertise, recent work and current load. Never by performance.</p>}
+                {!canAct && ticket.assignee && a && <p className="text-[12px] text-ink-3">Picked by code from stated expertise, recent work and current load. Never by performance.</p>}
             </div>
         </Card>
     );

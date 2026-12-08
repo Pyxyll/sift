@@ -69,7 +69,7 @@ class DemoSeeder extends Seeder
 
             TicketEvent::create([
                 'ticket_id' => $ticket->id, 'actor_type' => 'system', 'actor' => 'import',
-                'action' => 'imported', 'note' => 'Part of the demo backlog.', 'created_at' => $created,
+                'action' => 'imported', 'created_at' => $created,
             ]);
         }
     }

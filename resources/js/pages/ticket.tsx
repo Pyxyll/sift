@@ -1,3 +1,4 @@
+import { CodeLines, codeHref } from '@/components/code';
 import { RouteTimeline } from '@/components/route-timeline';
 import { Avatar, ModelTag, PersonName, PriorityLabel, StatusLabel, TierMarker } from '@/components/signals';
 import { Button, Card, CardHeader, Label, Select, Textarea } from '@/components/ui';
@@ -5,7 +6,7 @@ import { ago, clock, humanize, pct, until } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Run, SharedData, TicketDetail, TicketEvent } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, BookText, Check, FileText, GitCommitHorizontal, HeartPulse, Ticket as TicketIcon } from 'lucide-react';
+import { ArrowLeft, BookText, Bug, Check, FileCode2, FileText, GitCommitHorizontal, HeartPulse, Ticket as TicketIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface Props {
@@ -265,7 +266,20 @@ function DuplicateNote({ ticket, canAct }: { ticket: TicketDetail; canAct: boole
     );
 }
 
-const SOURCE_ICON = { ticket: TicketIcon, change: GitCommitHorizontal, runbook: FileText, health: HeartPulse, doc: BookText };
+function codeHrefFromRef(ref: string) {
+    const m = ref.match(/^(.+):(\d+)(?:-(\d+))?$/);
+    return m ? codeHref(m[1], [Number(m[2]), Number(m[3] ?? m[2])]) : `/code`;
+}
+
+const SOURCE_ICON = {
+    ticket: TicketIcon,
+    change: GitCommitHorizontal,
+    runbook: FileText,
+    health: HeartPulse,
+    doc: BookText,
+    code: FileCode2,
+    error: Bug,
+};
 
 function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refId: string }) {
     const href = {
@@ -274,10 +288,14 @@ function EvidenceRef({ source, refId }: { source: keyof typeof SOURCE_ICON; refI
         runbook: `/records#runbook-${refId}`,
         health: `/records#health-${refId}`,
         doc: `/docs/${refId}`,
+        code: codeHrefFromRef(refId),
+        error: `/records#${refId}`,
     }[source];
     return (
         <Link href={href} className="text-accent font-mono text-[12px] hover:underline">
-            {source === 'ticket' || source === 'change' || source === 'doc' ? refId : `${humanize(refId)} ${source}`}
+            {source === 'ticket' || source === 'change' || source === 'doc' || source === 'code' || source === 'error'
+                ? refId
+                : `${humanize(refId)} ${source}`}
         </Link>
     );
 }
@@ -307,10 +325,37 @@ function InvestigationCard({ ticket }: { ticket: TicketDetail }) {
                                 {f.evidence.map((e, i) => {
                                     const Icon = SOURCE_ICON[e.source];
                                     return (
-                                        <li key={i} className="grid grid-cols-[16px_auto_1fr] items-baseline gap-3 px-3 py-2.5">
-                                            <Icon className="text-ink-3 size-4 translate-y-[3px]" strokeWidth={1.5} />
-                                            <EvidenceRef source={e.source} refId={e.ref} />
-                                            <span className="text-ink-2 text-[13px] leading-5">{e.note}</span>
+                                        <li key={i} className="px-3 py-2.5">
+                                            <div className="grid grid-cols-[16px_auto_1fr] items-baseline gap-3">
+                                                <Icon className="text-ink-3 size-4 translate-y-[3px]" strokeWidth={1.5} />
+                                                <EvidenceRef source={e.source} refId={e.ref} />
+                                                <span className="text-ink-2 text-[13px] leading-5">{e.note}</span>
+                                            </div>
+                                            {e.snippet && (
+                                                <Link
+                                                    href={codeHref(e.snippet.path, e.snippet.highlight)}
+                                                    className="border-line bg-page hover:border-line-strong mt-2 ml-7 block overflow-hidden rounded-[var(--radius-control)] border py-1.5 transition-colors duration-150"
+                                                >
+                                                    <CodeLines lines={e.snippet.lines} highlight={e.snippet.highlight} />
+                                                </Link>
+                                            )}
+                                            {e.error && (
+                                                <p className="text-ink-3 mt-1 ml-7 font-mono text-[12px] leading-4 break-all">
+                                                    {e.error.title}
+                                                    {e.error.frame && (
+                                                        <>
+                                                            {' '}
+                                                            at{' '}
+                                                            <Link
+                                                                href={codeHref(e.error.frame.path, [e.error.frame.line, e.error.frame.line])}
+                                                                className="text-ink-2 hover:text-accent"
+                                                            >
+                                                                {e.error.frame.path}:{e.error.frame.line}
+                                                            </Link>
+                                                        </>
+                                                    )}
+                                                </p>
+                                            )}
                                         </li>
                                     );
                                 })}
@@ -638,7 +683,10 @@ function ActivityCard({ events }: { events: TicketEvent[] }) {
 function RelatedDocs({ docs }: { docs: Props['docs'] }) {
     return (
         <Card>
-            <CardHeader title="Related docs" meta={docs.seen_by_model ? 'Given to Haiku when it sorted this' : 'Closest matches by keyword'} />
+            <CardHeader
+                title="Related docs"
+                meta={docs.seen_by_model ? 'Given to Haiku when it sorted this' : 'Closest pages by keyword, for the engineer'}
+            />
             <ul className="py-1">
                 {docs.items.map((d) => (
                     <li key={d.slug}>

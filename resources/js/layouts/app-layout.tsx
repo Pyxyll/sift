@@ -3,15 +3,19 @@ import { usd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, BookText, ClipboardCheck, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
+import { Archive, BookOpen, BookText, ClipboardCheck, FileCode2, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 const NAV = [
     { href: '/', label: 'Report a problem', icon: PenLine, match: (u: string) => u === '/' },
     { href: '/board', label: 'Board', icon: LayoutList, match: (u: string) => u.startsWith('/board') || u.startsWith('/tickets') },
     { href: '/team', label: 'Team', icon: Users, match: (u: string) => u.startsWith('/team') },
-    { href: '/records', label: "{org}'s records", icon: Archive, match: (u: string) => u.startsWith('/records') },
-    { href: '/docs', label: "{org}'s docs", icon: BookText, match: (u: string) => u.startsWith('/docs') },
+];
+
+const LARKSPUR = [
+    { href: '/records', label: 'Records', icon: Archive, match: (u: string) => u.startsWith('/records') },
+    { href: '/docs', label: 'Docs', icon: BookText, match: (u: string) => u.startsWith('/docs') },
+    { href: '/code', label: 'Code', icon: FileCode2, match: (u: string) => u.startsWith('/code') },
 ];
 
 const INSIGHT = [
@@ -104,6 +108,17 @@ function Sidebar({ url, onNavigate }: { url: string; onNavigate?: () => void }) 
                 {NAV.map((item) => (
                     <NavLink key={item.href} item={item} url={url} onNavigate={onNavigate} />
                 ))}
+            </nav>
+
+            <nav aria-labelledby="larkspur-label">
+                <p id="larkspur-label" className="text-ink-3 mb-2 px-2.5 text-[12px]">
+                    {org}, the made-up company
+                </p>
+                <div className="space-y-0.5">
+                    {LARKSPUR.map((item) => (
+                        <NavLink key={item.href} item={item} url={url} onNavigate={onNavigate} />
+                    ))}
+                </div>
             </nav>
 
             <nav aria-labelledby="insight-label">

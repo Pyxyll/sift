@@ -31,6 +31,19 @@ interface Change {
     details: string;
     author: string;
     happened_at: string;
+    has_commit: boolean;
+}
+
+interface ErrorRow {
+    key: string;
+    component_name: string;
+    level: 'error' | 'warning';
+    title: string;
+    count: number;
+    first_seen_at: string;
+    last_seen_at: string;
+    frames: { function: string; path: string; line: number }[];
+    context: Record<string, string> | null;
 }
 
 interface Runbook {
@@ -47,6 +60,8 @@ interface Props {
     runbooks: Runbook[];
     past: { total: number; resolved: number };
     docs: { total: number; engineering: number; help: number };
+    errors: ErrorRow[];
+    code: { files: number; commits: number };
 }
 
 const STATUS = {
@@ -88,7 +103,7 @@ function Section({ id, title, tool, meta, children }: { id: string; title: strin
     );
 }
 
-export default function Records({ about, components, health, changes, runbooks, past, docs }: Props) {
+export default function Records({ about, components, health, changes, runbooks, past, docs, errors, code }: Props) {
     const { org } = usePage<SharedData>().props;
     const target = useHashTarget();
     const hit = (id: string) => target === id && 'bg-accent-soft';
@@ -109,8 +124,8 @@ export default function Records({ about, components, health, changes, runbooks, 
                             report page have a real cause to find.
                         </Fact>
                         <Fact term="The answer isn't given">
-                            The investigator isn't told which record explains a ticket. It searches with six read-only tools and has to pick the right
-                            one out of everything here, or say the records don't explain it.
+                            The investigator isn't told which record explains a ticket. It searches with eleven read-only tools and has to pick the
+                            right one out of everything here, or say the records don't explain it.
                         </Fact>
                         <Fact term="Citations are checked">
                             A citation only counts if a tool returned it during that investigation. Each one on a ticket links back to its row here,
@@ -196,6 +211,11 @@ export default function Records({ about, components, health, changes, runbooks, 
                                         <span>{KIND[c.kind]}</span>
                                         <span>{c.component_name}</span>
                                         <span>{c.author}</span>
+                                        {c.has_commit && (
+                                            <Link href={`/code/changes/${c.ref}`} className="text-accent hover:underline">
+                                                Diff
+                                            </Link>
+                                        )}
                                     </p>
                                 </div>
                             </li>
@@ -205,11 +225,72 @@ export default function Records({ about, components, health, changes, runbooks, 
 
                 <Runbooks runbooks={runbooks} target={target} />
 
+                <Section id="errors" title="Errors" tool="recent_errors" meta="From the error tracker, grouped">
+                    <ul>
+                        {errors.map((e) => (
+                            <li
+                                key={e.key}
+                                id={e.key}
+                                className={cn('border-line scroll-mt-8 border-b px-5 py-4 transition-colors duration-300 last:border-0', hit(e.key))}
+                            >
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                    <Mono className="text-ink">{e.key}</Mono>
+                                    <span className="text-ink-2 flex items-center gap-2 text-[13px]">
+                                        <Dot className={e.level === 'error' ? 'bg-bad' : 'bg-warn'} />
+                                        {e.level === 'error' ? 'Error' : 'Warning'}
+                                    </span>
+                                    <span className="text-ink-3 text-[12px]">{e.component_name}</span>
+                                    <span className="text-ink-3 tnum text-[12px]">
+                                        {e.count.toLocaleString('en-IE')} times since {ago(e.first_seen_at)}, last {ago(e.last_seen_at)}
+                                    </span>
+                                </div>
+                                <p className="text-ink mt-1 font-mono text-[12px] leading-5 break-all">{e.title}</p>
+                                <ul className="mt-1">
+                                    {e.frames.map((f, i) => (
+                                        <li key={i} className="text-ink-3 font-mono text-[12px] leading-5">
+                                            at {f.function} (
+                                            <Link
+                                                href={`/code/${f.path}?lines=${f.line}#L${Math.max(1, f.line - 6)}`}
+                                                className="text-ink-2 hover:text-accent"
+                                            >
+                                                {f.path}:{f.line}
+                                            </Link>
+                                            )
+                                        </li>
+                                    ))}
+                                </ul>
+                                {e.context && (
+                                    <p className="text-ink-3 mt-1.5 flex flex-wrap gap-x-4 text-[12px] leading-4">
+                                        {Object.entries(e.context).map(([k, v]) => (
+                                            <span key={k}>
+                                                {k.replace(/_/g, ' ')}: <span className="text-ink-2">{v}</span>
+                                            </span>
+                                        ))}
+                                    </p>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+
+                <Section id="code" title="Code" tool="search_code, read_file, blame, show_change">
+                    <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+                        <p className="text-ink-2 max-w-2xl text-[13px] leading-5">
+                            {code.files} files of TypeScript and {code.commits} commits. The code doesn't run; the investigator searches it, reads it,
+                            blames lines to find the change that touched them, and reads each change's diff.
+                        </p>
+                        <Link href="/code" className="text-accent inline-flex items-center gap-1.5 text-[13px] hover:underline">
+                            Browse the code
+                            <ArrowRight className="size-3.5" strokeWidth={1.5} />
+                        </Link>
+                    </div>
+                </Section>
+
                 <Section id="docs" title="Docs" tool="search_docs, read_doc">
                     <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
                         <p className="text-ink-2 max-w-2xl text-[13px] leading-5">
-                            {docs.total} pages: {docs.engineering} in the engineering wiki and {docs.help} in the help centre. Haiku is given the
-                            closest pages when it sorts a ticket. Each page shows when it was last updated, and some are out of date on purpose.
+                            {docs.total} pages: {docs.engineering} in the engineering wiki and {docs.help} in the help centre. Sonnet searches and
+                            reads them when it investigates. Each page shows when it was last updated, and some are out of date on purpose.
                         </p>
                         <Link href="/docs" className="text-accent inline-flex items-center gap-1.5 text-[13px] hover:underline">
                             Read the docs

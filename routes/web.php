@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CodeController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\IntakeController;
@@ -32,6 +33,9 @@ Route::get('/team', [TeamController::class, 'index'])->name('team');
 Route::get('/records', [RecordsController::class, 'index'])->name('records');
 Route::get('/docs', [DocsController::class, 'index'])->name('docs');
 Route::get('/docs/{doc}', [DocsController::class, 'show'])->name('docs.show');
+Route::get('/code', [CodeController::class, 'index'])->name('code');
+Route::get('/code/changes/{ref}', [CodeController::class, 'change'])->where('ref', 'CHG-\d{4}')->name('code.change');
+Route::get('/code/{path}', [CodeController::class, 'file'])->where('path', '[A-Za-z0-9_./-]+')->name('code.file');
 Route::post('/persona', [TeamController::class, 'persona'])->name('persona');
 Route::post('/team/{engineer}/leave', [TeamController::class, 'leave'])->name('team.leave');
 

@@ -40,9 +40,11 @@ export interface TicketRow {
 }
 
 export interface Evidence {
-    source: 'ticket' | 'change' | 'runbook' | 'health' | 'doc';
+    source: 'ticket' | 'change' | 'runbook' | 'health' | 'doc' | 'code' | 'error';
     ref: string;
     note: string;
+    snippet?: { path: string; highlight: [number, number]; lines: { n: number; text: string }[] } | null;
+    error?: { title: string; count: number; frame: { function: string; path: string; line: number } | null };
 }
 
 export interface Findings {

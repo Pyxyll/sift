@@ -3,9 +3,12 @@
 namespace App\Http\Presenters;
 
 use App\Models\Engineer;
+use App\Models\ErrorEvent;
 use App\Models\PipelineRun;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
+use App\Triage\Code\CodeRepo;
+use App\Triage\Investigation\SubmitFindings;
 use Illuminate\Support\Collection;
 
 /**
@@ -62,12 +65,35 @@ final class TicketPresenter
             'duplicate_suggestion' => $t->duplicateSuggestion ? ['key' => $t->duplicateSuggestion->key, 'title' => $t->duplicateSuggestion->titleForAi()] : null,
             'reviewer' => $this->person($t->reviewer),
             'assignment' => $t->assignment,
-            'findings' => $t->findings,
+            'findings' => $t->findings ? $this->findings($t->findings) : null,
             'review' => $t->review,
             'resolution' => $t->resolution,
             'triaged_at' => $t->triaged_at?->toIso8601String(),
             'resolved_at' => $t->resolved_at?->toIso8601String(),
         ];
+    }
+
+    /** Cited code comes with the lines themselves, and cited errors with their first frame, so the card can show them. */
+    private function findings(array $findings): array
+    {
+        $code = app(CodeRepo::class);
+        $findings['evidence'] = array_map(function ($e) use ($code) {
+            if ($e['source'] === 'code' && ($ref = SubmitFindings::parseCodeRef($e['ref']))) {
+                $file = $code->read($ref['path'], max(1, $ref['start'] - 2), min($ref['end'], $ref['start'] + 12) + 2);
+                $e['snippet'] = $file ? [
+                    'path' => $ref['path'],
+                    'highlight' => [$ref['start'], $ref['end']],
+                    'lines' => collect($file['lines'])->map(fn ($text, $n) => ['n' => $n, 'text' => $text])->values()->all(),
+                ] : null;
+            }
+            if ($e['source'] === 'error' && ($event = ErrorEvent::where('key', $e['ref'])->first())) {
+                $e['error'] = ['title' => $event->title, 'count' => $event->count, 'frame' => $event->frames[0] ?? null];
+            }
+
+            return $e;
+        }, $findings['evidence'] ?? []);
+
+        return $findings;
     }
 
     public function run(?PipelineRun $run): ?array

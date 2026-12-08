@@ -37,7 +37,7 @@ export default function Docs({ sections }: { sections: Section[] }) {
             <Head title={`${org}'s docs`} />
             <PageHeader
                 title={`${org}'s docs`}
-                description={`The engineering wiki ${org}'s team keeps, and the help centre its customers read. Haiku is given the closest pages when it sorts a ticket, and Sonnet can search and read them all. Written for this demo, like the rest of ${org}, and like any wiki some pages are out of date.`}
+                description={`The engineering wiki ${org}'s team keeps, and the help centre its customers read. Sonnet searches and reads them when it investigates a ticket. Haiku sorts without them: in testing, the pages made its sorting worse. Written for this demo, like the rest of ${org}, and like any wiki some pages are out of date.`}
             >
                 <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter" aria-label="Filter docs" className="w-56" />
             </PageHeader>

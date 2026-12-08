@@ -44,8 +44,8 @@ export default function Doc({ doc, related }: { doc: DocRow & { html: string }; 
                         <CardHeader title="Who reads this" />
                         <p className="text-ink-2 px-5 py-4 text-[13px] leading-5">
                             Sonnet can find this page with <Mono className="text-ink">search_docs</Mono> and open it with{' '}
-                            <Mono className="text-ink">read_doc</Mono>. Haiku is given its title and summary when a ticket shares enough of its words.
-                            A citation of <Mono className="text-ink">{doc.slug}</Mono> on a ticket links here.
+                            <Mono className="text-ink">read_doc</Mono>. Engineers see it on tickets that share enough of its words. A citation of{' '}
+                            <Mono className="text-ink">{doc.slug}</Mono> on a ticket links here.
                         </p>
                     </Card>
                     {related.length > 0 && (

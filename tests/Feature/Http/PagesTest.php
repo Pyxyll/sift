@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http;
 
 use App\Jobs\TriageTicket;
+use App\Models\Doc;
 use App\Models\Engineer;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
@@ -24,7 +25,7 @@ class PagesTest extends TestCase
 
     public function test_every_page_renders(): void
     {
-        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/docs' => 'docs', '/docs/payments-service' => 'doc', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
+        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/docs' => 'docs', '/docs/payments-service' => 'doc', '/code' => 'code', '/code/services/payments/src/payouts/batcher.ts' => 'code-file', '/code/changes/CHG-2150' => 'code-change', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
             $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
         }
     }
@@ -44,7 +45,7 @@ class PagesTest extends TestCase
 
     public function test_a_doc_page_renders_its_markdown_with_tables_and_strips_html(): void
     {
-        \App\Models\Doc::where('slug', 'error-codes')->update(['body' => "| Code | Meaning |\n|---|---|\n| E_X | Test |\n\n<script>alert(1)</script>"]);
+        Doc::where('slug', 'error-codes')->update(['body' => "| Code | Meaning |\n|---|---|\n| E_X | Test |\n\n<script>alert(1)</script>"]);
 
         $this->get('/docs/error-codes')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('doc')
@@ -60,6 +61,20 @@ class PagesTest extends TestCase
         $this->get("/tickets/{$ticket->key}")->assertInertia(fn (Assert $page) => $page
             ->where('docs.seen_by_model', false)
             ->where('docs.items.0.slug', 'help-payout-held'));
+    }
+
+    public function test_code_pages_show_blame_and_diffs_and_refuse_anything_outside_the_repo(): void
+    {
+        $this->get('/code/services/payments/src/payouts/batcher.ts?lines=9')->assertInertia(fn (Assert $page) => $page
+            ->where('highlight', [9, 9])
+            ->where('blame', fn ($runs) => collect($runs)->pluck('ref')->contains('CHG-2150')));
+        $this->get('/code/changes/CHG-2143')->assertInertia(fn (Assert $page) => $page
+            ->where('change.files.1.path', 'services/integrations/src/webhooks/sign.ts')
+            ->where('logged.summary', 'Webhook payloads include class location'));
+
+        $this->get('/code/changes/CHG-2152')->assertNotFound();
+        $this->get('/code/..%2F.env')->assertNotFound();
+        $this->get('/code/no/such/file.ts')->assertNotFound();
     }
 
     public function test_reporting_a_problem_queues_triage_and_shows_the_ticket(): void

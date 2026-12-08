@@ -58,29 +58,30 @@ ticket ──► redact (code) ──► similar open tickets (Postgres) ──�
 
 The test set includes deliberate traps: problems with the same root cause but a different symptom (not duplicates), calm wording on an outage, shouting about a font, a prompt injection, and a ticket in Spanish.
 
-Second run, 49 tickets, measured 8 December 2026:
+Final run, measured 8 December 2026:
 
-| | Category | Component | Priority | Within one | All three | Duplicates found | Wrong links | Per 1,000 tickets | Median |
-|---|---|---|---|---|---|---|---|---|---|
-| Rules | 74% | 77% | 43% | 88% | 31% | 100% | 31% | $0 | under 1 ms |
-| Haiku 5.5 | 92% | 96% | 84% | 100% | 74% | 100% | 10% | $0.16 | 1.3 s |
-| Sonnet 5.5 | 94% | 92% | 86% | 100% | 71% | 100% | 0% | $2.54 | 2.1 s |
+| All three fields right | Main set, 49 | Unseen set 1, 17 | Unseen set 2, 12 | Per 1,000 tickets | Median |
+|---|---|---|---|---|---|
+| Rules | 31% | 47% | 8% | $0 | under 1 ms |
+| Haiku 5.5 | 80% | 88% | 75% | $0.18 | 1.7 s |
+| Sonnet 5.5 | 78% | 88% | 83% | $2.57 | 1.9 s |
 
-17 unseen tickets, written after the first run and never tuned on:
+Both models found every duplicate on all three sets. Haiku made one wrong link on the main set (a login-code ticket linked to the SMS reminders ticket, which shares a cause but not the problem); Sonnet made none. Every priority from both models was within one level of the label.
 
-| | Category | Component | Priority | All three | Duplicates found | Wrong links |
-|---|---|---|---|---|---|---|
-| Rules | 71% | 80% | 59% | 47% | 67% | 33% |
-| Haiku 5.5 | 100% | 93% | 88% | 82% | 100% | 0% |
-| Sonnet 5.5 | 100% | 93% | 88% | 82% | 100% | 0% |
+**Investigations.** Sonnet found the cause in all 10 investigation cases and cited the exact faulty line in 4 of the 6 where the cause is in the code. It averaged 3.2 turns, $0.023 and 8 seconds, and cited nothing its tools hadn't shown it. Both misses were the Irish SMS route: the change log names that change plainly, so Sonnet stopped with the right answer before opening the config file.
 
-Sonnet found the planted cause in all seven investigation cases, in two turns each, for about $0.013 per investigation and a median of 6.9 seconds. It cited nothing its tools hadn't returned.
+**This is why Haiku sorts every ticket.** It matches Sonnet on every set at about a fourteenth of the cost. Sonnet's extra judgement goes where it shows: following evidence into the code.
 
-**This is why Haiku sorts every ticket.** It matches Sonnet on both sets at about a fifteenth of the cost and is faster. Sonnet's extra judgement goes where it shows: the investigation.
+**How the numbers got here.** Haiku went from 63% on the first run to 80% now. In between:
 
-**The first run changed things.** On the first run Haiku got all three fields right on 63% of tickets and Sonnet on 59%. The misses showed that the duplicate check only saw titles, that the prompt never said a duplicate takes the priority of the ticket it repeats, that the priority guide was ambiguous, and that six of my labels contradicted it. [`evals/ITERATIONS.md`](evals/ITERATIONS.md) lists every change, including each label, so the second run's numbers can be read with that in mind.
+- the first run showed the duplicate check could only see titles and the priority guide was ambiguous;
+- six of the labels contradicted the guide and were corrected, then frozen;
+- an experiment showed that giving Haiku the team's docs made its sorting worse on every set, so it sorts without them;
+- Larkspur got a codebase and the investigator got the tools to read it.
 
-**How far to trust the numbers.** The labels, the prompt and the rules were all written by one person, and the fixes were made by looking at the 49 tickets, so their second-run scores are optimistic. The unseen tickets are the fairer check, but they look easier: the rules score higher on them too. 17 tickets is a small set; one ticket moves a score by six points.
+[`evals/ITERATIONS.md`](evals/ITERATIONS.md) records every change and every relabelled ticket, and each unseen set was written and committed before the run it was first scored in.
+
+**How far to trust the numbers.** The labels, the prompts, the rules, the records and the planted bugs were all written by one person. The main set was used to find what to fix, so its later scores are optimistic. The unseen sets are fairer, but small: on 12 tickets one ticket moves a score by 8 points, and repeat runs of the same setup moved by up to 9. The investigation cases have causes that were put there to be found, so they show the investigator can find a cause among noise and follow it into code, not that it can debug a system nobody prepared.
 
 ### Where it still goes wrong
 
@@ -89,7 +90,8 @@ Sonnet found the planted cause in all seven investigation cases, in two turns ea
 - **Symptom in one part, cause in another.** Waitlist emails that never arrive get filed under Email & SMS, but they're sent by the bookings service. The classifier only sees the ticket; the investigation, which reads the runbooks, is what catches these.
 - **By design, read as a bug.** A payout held for 72 hours after a bank change is working as intended, but it reads as a fault.
 - **One wrong duplicate.** Haiku linked "members can't get their login code" to the SMS reminders ticket. The cause is shared, but the problems are different. A link is only made automatically when the model is very sure and the texts are similar; otherwise it's a suggestion for an engineer.
-- **The investigation evaluation is staged.** Its causes were planted among Larkspur's recent changes, so it shows the investigator can find a cause among noise, not that it can debug a real system.
+- **Documented behaviour as a question.** Given the docs, both models tended to call documented behaviour a question and lower its priority, which is part of why the docs were taken out of sorting.
+- **Stopping one step short.** When the change log names a cause plainly, the investigator can stop with the right answer without opening the code. That's cheaper, but the engineer gets the change, not the line.
 
 `php artisan sift:eval-redaction` measures personal-data removal: 20 of 25 details caught, 15 of 15 ordinary texts left alone. The five misses are known gaps, kept in the test set on purpose: a lower-case name, a name with no cue, an Irish PPS number, a street address and a date of birth.
 
@@ -110,7 +112,7 @@ docker compose -f compose.dev.yaml up -d app worker
 Open http://localhost:8000. Without an API key everything works on the rules; add `ANTHROPIC_API_KEY` to `.env` and restart the worker to turn the models on.
 
 ```bash
-bin/dev php artisan test                        # 79 tests, Postgres, scripted model
+bin/dev php artisan test                        # 98 tests, Postgres, scripted model
 bin/dev php artisan sift:eval --runner=rules    # free
 bin/dev php artisan sift:eval --investigate     # shows an estimate and asks before spending
 bin/dev php artisan sift:eval --dataset=holdout # the unseen tickets

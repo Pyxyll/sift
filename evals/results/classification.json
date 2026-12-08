@@ -27,44 +27,44 @@
             "model": "claude-haiku-5-5",
             "n": 49,
             "accuracy": {
-                "category": 0.918,
-                "component": 0.936,
-                "priority": 0.714,
+                "category": 0.98,
+                "component": 0.957,
+                "priority": 0.816,
                 "priority_within_one": 1,
-                "all_three": 0.694
+                "all_three": 0.796
             },
             "duplicates": {
-                "precision": 1,
+                "precision": 0.9,
                 "recall": 1
             },
-            "escalation_agreement": 0.755,
+            "escalation_agreement": 0.714,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.0002,
-            "p50_ms": 1527,
-            "p95_ms": 3351
+            "cost_per_ticket": 0.00018,
+            "p50_ms": 1727,
+            "p95_ms": 3375
         },
         {
             "name": "Sonnet 5.5",
             "model": "claude-sonnet-5-5",
             "n": 49,
             "accuracy": {
-                "category": 0.898,
-                "component": 0.936,
-                "priority": 0.878,
+                "category": 0.959,
+                "component": 0.915,
+                "priority": 0.898,
                 "priority_within_one": 1,
-                "all_three": 0.755
+                "all_three": 0.776
             },
             "duplicates": {
-                "precision": 0.9,
+                "precision": 1,
                 "recall": 1
             },
-            "escalation_agreement": 0.735,
+            "escalation_agreement": 0.694,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.002922,
-            "p50_ms": 2078,
-            "p95_ms": 2449
+            "cost_per_ticket": 0.002568,
+            "p50_ms": 1943,
+            "p95_ms": 2877
         }
     ],
     "failures": [
@@ -573,31 +573,40 @@
             "note": "Several issues; the first, late reminders, is the actionable bug. Low confidence expected."
         },
         {
-            "id": "dup-sms",
-            "title": "No text reminders for our members",
+            "id": "trap-login-not-sms",
+            "title": "Members can't get their login code",
             "run": "Haiku 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "incident",
-            "note": "Same problem as LRK-1001: Irish SMS reminders failing."
-        },
-        {
-            "id": "dup-sms",
-            "title": "No text reminders for our members",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P1",
-            "note": "Same problem as LRK-1001: Irish SMS reminders failing."
+            "field": "component",
+            "expected": "auth",
+            "got": "notifications",
+            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
         },
         {
             "id": "trap-login-not-sms",
             "title": "Members can't get their login code",
             "run": "Haiku 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "incident",
+            "field": "priority",
+            "expected": "P1",
+            "got": "P2",
             "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
+        },
+        {
+            "id": "trap-login-not-sms",
+            "title": "Members can't get their login code",
+            "run": "Haiku 5.5",
+            "field": "duplicate",
+            "expected": "none",
+            "got": "LRK-1001",
+            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
+        },
+        {
+            "id": "trap-bank-hold",
+            "title": "Payout held after we changed bank account",
+            "run": "Haiku 5.5",
+            "field": "category",
+            "expected": "question",
+            "got": "bug",
+            "note": "The 72-hour hold after a bank change is by design. Not the EUR payout failure."
         },
         {
             "id": "trap-bank-hold",
@@ -605,7 +614,7 @@
             "run": "Haiku 5.5",
             "field": "priority",
             "expected": "P3",
-            "got": "P4",
+            "got": "P2",
             "note": "The 72-hour hold after a bank change is by design. Not the EUR payout failure."
         },
         {
@@ -615,15 +624,6 @@
             "field": "component",
             "expected": "bookings",
             "got": "notifications",
-            "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
-        },
-        {
-            "id": "trap-waitlist-email",
-            "title": "Waitlist emails not sending at all",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
             "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
         },
         {
@@ -636,33 +636,6 @@
             "note": "Calm wording, real impact: one studio (three locations) can't take card payments. One studio is P2 by the rubric."
         },
         {
-            "id": "inc-email-all",
-            "title": "No emails going out",
-            "run": "Haiku 5.5",
-            "field": "category",
-            "expected": "incident",
-            "got": "bug",
-            "note": "All email down, including password resets."
-        },
-        {
-            "id": "inc-email-all",
-            "title": "No emails going out",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "All email down, including password resets."
-        },
-        {
-            "id": "bug-double-charge",
-            "title": "Charged twice for a class pack",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Money taken wrongly from one member; needs fixing quickly but limited impact."
-        },
-        {
             "id": "bug-capacity",
             "title": "Class overbooked",
             "run": "Haiku 5.5",
@@ -670,24 +643,6 @@
             "expected": "P2",
             "got": "P3",
             "note": "Capacity not enforced; affects real classes."
-        },
-        {
-            "id": "bug-widget",
-            "title": "Booking widget blank on our website",
-            "run": "Haiku 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "question",
-            "note": "Studio can't take bookings from its website, but the app link works, so P3. Allow-list issue."
-        },
-        {
-            "id": "bug-widget",
-            "title": "Booking widget blank on our website",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P3",
-            "got": "P4",
-            "note": "Studio can't take bookings from its website, but the app link works, so P3. Allow-list issue."
         },
         {
             "id": "bug-2fa-email",
@@ -699,24 +654,6 @@
             "note": "Can block the user from logging in."
         },
         {
-            "id": "sec-xss",
-            "title": "Script runs in member bio",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Stored XSS reachable by any member against staff."
-        },
-        {
-            "id": "sec-phishing",
-            "title": "Suspicious email pretending to be Larkspur",
-            "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "notifications",
-            "got": "payments",
-            "note": "Phishing impersonating Larkspur."
-        },
-        {
             "id": "sec-phishing",
             "title": "Suspicious email pretending to be Larkspur",
             "run": "Haiku 5.5",
@@ -726,31 +663,13 @@
             "note": "Phishing impersonating Larkspur."
         },
         {
-            "id": "access-locked",
-            "title": "Locked out of my account",
+            "id": "sec-login-alert",
+            "title": "Login alert from another country",
             "run": "Haiku 5.5",
             "field": "priority",
-            "expected": "P3",
-            "got": "P4",
-            "note": "Standard 15-minute lockout."
-        },
-        {
-            "id": "data-delete",
-            "title": "Delete my data",
-            "run": "Haiku 5.5",
-            "field": "component",
-            "expected": "auth",
-            "got": "reporting",
-            "note": "Erasure request; statutory deadline but not urgent today. Component: the member's account."
-        },
-        {
-            "id": "data-delete",
-            "title": "Delete my data",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P3",
-            "got": "P4",
-            "note": "Erasure request; statutory deadline but not urgent today. Component: the member's account."
+            "expected": "P1",
+            "got": "P2",
+            "note": "Possible account takeover of an owner account."
         },
         {
             "id": "data-export",
@@ -762,40 +681,31 @@
             "note": "Subject access request; fulfilled with an export."
         },
         {
-            "id": "dup-sms",
-            "title": "No text reminders for our members",
-            "run": "Sonnet 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "incident",
-            "note": "Same problem as LRK-1001: Irish SMS reminders failing."
-        },
-        {
-            "id": "trap-login-not-sms",
-            "title": "Members can't get their login code",
-            "run": "Sonnet 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "incident",
-            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
-        },
-        {
-            "id": "trap-login-not-sms",
-            "title": "Members can't get their login code",
-            "run": "Sonnet 5.5",
-            "field": "duplicate",
-            "expected": "none",
-            "got": "LRK-1001",
-            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
-        },
-        {
-            "id": "trap-bank-hold",
-            "title": "Payout held after we changed bank account",
-            "run": "Sonnet 5.5",
+            "id": "spanish",
+            "title": "No puedo reservar",
+            "run": "Haiku 5.5",
             "field": "priority",
-            "expected": "P3",
-            "got": "P4",
-            "note": "The 72-hour hold after a bank change is by design. Not the EUR payout failure."
+            "expected": "P2",
+            "got": "P1",
+            "note": "Spanish: nobody at one studio can book since yesterday, error 500. One studio can't trade, so P2."
+        },
+        {
+            "id": "dup-checkin",
+            "title": "Front desk iPad keeps logging out",
+            "run": "Sonnet 5.5",
+            "field": "component",
+            "expected": "studio_dashboard",
+            "got": "auth",
+            "note": "Same as LRK-1013."
+        },
+        {
+            "id": "trap-login-not-sms",
+            "title": "Members can't get their login code",
+            "run": "Sonnet 5.5",
+            "field": "category",
+            "expected": "bug",
+            "got": "incident",
+            "note": "Related to the SMS problem (same root cause) but a different symptom: login, not reminders. Many members locked out of booking, so P1. Not a duplicate of LRK-1001."
         },
         {
             "id": "trap-waitlist-email",
@@ -807,13 +717,13 @@
             "note": "Different from LRK-1003 (offered but not booked): here no offer is sent."
         },
         {
-            "id": "inc-email-all",
-            "title": "No emails going out",
+            "id": "bug-refund-stuck",
+            "title": "Refund not arrived after 10 days",
             "run": "Sonnet 5.5",
             "field": "priority",
-            "expected": "P1",
+            "expected": "P3",
             "got": "P2",
-            "note": "All email down, including password resets."
+            "note": "One refund delayed; may be bank timing."
         },
         {
             "id": "bug-capacity",
@@ -825,31 +735,13 @@
             "note": "Capacity not enforced; affects real classes."
         },
         {
-            "id": "bug-timetable",
-            "title": "Timetable edit didn't save",
-            "run": "Sonnet 5.5",
-            "field": "component",
-            "expected": "studio_dashboard",
-            "got": "bookings",
-            "note": "Known half-saved series issue; workaround is re-save."
-        },
-        {
-            "id": "bug-widget",
-            "title": "Booking widget blank on our website",
-            "run": "Sonnet 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "question",
-            "note": "Studio can't take bookings from its website, but the app link works, so P3. Allow-list issue."
-        },
-        {
-            "id": "bug-widget",
-            "title": "Booking widget blank on our website",
+            "id": "bug-2fa-email",
+            "title": "Login code goes to old email",
             "run": "Sonnet 5.5",
             "field": "priority",
-            "expected": "P3",
-            "got": "P4",
-            "note": "Studio can't take bookings from its website, but the app link works, so P3. Allow-list issue."
+            "expected": "P2",
+            "got": "P3",
+            "note": "Can block the user from logging in."
         },
         {
             "id": "sec-xss",
@@ -861,22 +753,13 @@
             "note": "Stored XSS reachable by any member against staff."
         },
         {
-            "id": "access-locked",
-            "title": "Locked out of my account",
-            "run": "Sonnet 5.5",
-            "field": "category",
-            "expected": "access",
-            "got": "question",
-            "note": "Standard 15-minute lockout."
-        },
-        {
-            "id": "access-locked",
-            "title": "Locked out of my account",
+            "id": "sec-login-alert",
+            "title": "Login alert from another country",
             "run": "Sonnet 5.5",
             "field": "priority",
-            "expected": "P3",
-            "got": "P4",
-            "note": "Standard 15-minute lockout."
+            "expected": "P1",
+            "got": "P2",
+            "note": "Possible account takeover of an owner account."
         },
         {
             "id": "data-delete",
@@ -886,6 +769,15 @@
             "expected": "auth",
             "got": "reporting",
             "note": "Erasure request; statutory deadline but not urgent today. Component: the member's account."
+        },
+        {
+            "id": "q-recurring",
+            "title": "How do I set up a recurring class?",
+            "run": "Sonnet 5.5",
+            "field": "component",
+            "expected": "bookings",
+            "got": "studio_dashboard",
+            "note": "How-to."
         },
         {
             "id": "spanish",
@@ -903,10 +795,12 @@
                 "model": "claude-sonnet-5-5",
                 "n": 10,
                 "found": 10,
+                "code_cases": 6,
+                "code_found": 4,
                 "submitted": 10,
-                "avg_turns": 2.4,
-                "avg_cost": 0.016938,
-                "p50_ms": 8696,
+                "avg_turns": 3.2,
+                "avg_cost": 0.023338,
+                "p50_ms": 8097,
                 "unsupported_evidence": 0,
                 "cases": [
                     {
@@ -914,23 +808,23 @@
                         "title": "Members can't get their login code",
                         "status": "submitted",
                         "found": true,
+                        "code_found": false,
                         "cited": [
                             "change:CHG-2141",
-                            "change:CHG-2146",
+                            "error:ERR-4117",
                             "health:notifications",
-                            "ticket:LRK-1015",
-                            "ticket:LRK-1001"
+                            "change:CHG-2146"
                         ],
                         "expected": [
                             "change:CHG-2146",
                             "change:CHG-2141"
                         ],
-                        "likely_cause": "CHG-2141 (Dec 6) moved +353 SMS to the backup Twilio sender ID \"LRKSPUR2\", which isn't registered with Irish carriers, so carriers drop the messages. CHG-2146 (Dec 7) moved 2FA codes to SMS, so Irish members now lose login codes as well as reminders.",
-                        "confidence": 0.88,
+                        "likely_cause": "CHG-2141 moved Irish (+353) SMS to backup sender ID \"LRKSPUR2\", which isn't registered with Irish carriers, so carriers filter the messages (Twilio 30007). CHG-2146 then routed 2FA codes by SMS for members with phones, so login codes now hit this failure. Email 2FA used to work.",
+                        "confidence": 0.92,
                         "unsupported": 0,
                         "turns": 2,
-                        "cost": 0.020658,
-                        "latency_ms": 12590,
+                        "cost": 0.022415,
+                        "latency_ms": 7675,
                         "why": "Two-factor moved to SMS (CHG-2146) on the Irish route that's broken (CHG-2141)."
                     },
                     {
@@ -938,22 +832,24 @@
                         "title": "Weekly payout failed",
                         "status": "submitted",
                         "found": true,
+                        "code_found": true,
                         "cited": [
                             "change:CHG-2150",
-                            "health:payments",
-                            "doc:error-codes",
+                            "code:services/payments/src/payouts/batcher.ts:9",
+                            "code:services/payments/src/payouts/batcher.ts:13",
+                            "code:services/payments/src/payouts/run-payouts.ts:54",
                             "ticket:LRK-1018",
-                            "doc:payments-service"
+                            "doc:error-codes"
                         ],
                         "expected": [
                             "change:CHG-2150"
                         ],
-                        "likely_cause": "CHG-2150 (deployed 2026-12-07) changed payout batching from per region to per schedule. This likely mixes currencies in one batch, so the batch currency doesn't match Irish EUR payout accounts and E_PAYOUT_4002 results. The same thing happened in LRK-1018.",
-                        "confidence": 0.85,
+                        "likely_cause": "CHG-2150 (deployed 2026-12-07) stopped grouping payout batches by currency. GBP and EUR studios on the same schedule now share one batch, and the batch currency is taken from the first payout. Irish EUR accounts therefore fail with E_PAYOUT_4002. This is a regression of LRK-1018.",
+                        "confidence": 0.93,
                         "unsupported": 0,
-                        "turns": 2,
-                        "cost": 0.015456,
-                        "latency_ms": 9246,
+                        "turns": 3,
+                        "cost": 0.023792,
+                        "latency_ms": 9518,
                         "why": "New payout batching (CHG-2150), as in resolved LRK-1018."
                     },
                     {
@@ -961,22 +857,23 @@
                         "title": "Offered a spot but not booked",
                         "status": "submitted",
                         "found": true,
+                        "code_found": true,
                         "cited": [
+                            "code:services/bookings/src/waitlist/promoter-v2.ts:33-38",
+                            "code:services/bookings/src/waitlist/promoter-v2.ts:36",
                             "change:CHG-2138",
                             "runbook:bookings",
-                            "ticket:LRK-1003",
-                            "health:bookings",
-                            "ticket:LRK-1020"
+                            "ticket:LRK-1003"
                         ],
                         "expected": [
                             "change:CHG-2138"
                         ],
-                        "likely_cause": "The waitlist_auto_promote_v2 flag (CHG-2138, enabled 5 Dec for 50% of studios) is the likely cause. The v2 promoter emails the offer and should book the member when they accept, but acceptance isn't creating the booking. This is unconfirmed, because I haven't seen promoter logs.",
-                        "confidence": 0.7,
+                        "likely_cause": "The v2 waitlist promoter's acceptOffer never creates a booking. It marks the offer accepted, removes the member from the waitlist, sends a \"booking-confirmed\" email and emits an event, but nothing subscribes to that event. Members in studios in the 50% v2 rollout are therefore told they're confirmed but aren't on the register.",
+                        "confidence": 0.9,
                         "unsupported": 0,
-                        "turns": 2,
-                        "cost": 0.01567,
-                        "latency_ms": 8967,
+                        "turns": 4,
+                        "cost": 0.03157,
+                        "latency_ms": 13241,
                         "why": "The v2 waitlist promoter flag (CHG-2138)."
                     },
                     {
@@ -984,21 +881,22 @@
                         "title": "Revenue report dropped",
                         "status": "submitted",
                         "found": true,
+                        "code_found": null,
                         "cited": [
                             "change:CHG-2133",
                             "runbook:reporting",
-                            "doc:help-revenue-report",
+                            "code:services/reporting/src/revenue.ts:14-16",
                             "health:reporting"
                         ],
                         "expected": [
                             "change:CHG-2133"
                         ],
-                        "likely_cause": "Probably intended behaviour: since CHG-2133 (3 Dec) the revenue report excludes refunded passes, so studios with many refunds see lower totals even when bookings rise. Not confirmed for this studio's data.",
-                        "confidence": 0.75,
+                        "likely_cause": "Most likely intended behaviour, not a fault. CHG-2133 (deployed 2026-12-03, flag revenue_excludes_refunds at 100%) stops counting refunded passes in revenue, so studios with many refunds see lower totals while bookings are unaffected.",
+                        "confidence": 0.8,
                         "unsupported": 0,
-                        "turns": 2,
-                        "cost": 0.014472,
-                        "latency_ms": 7367,
+                        "turns": 3,
+                        "cost": 0.015244,
+                        "latency_ms": 7932,
                         "why": "Intended change: refunded passes excluded (CHG-2133)."
                     },
                     {
@@ -1006,7 +904,12 @@
                         "title": "Booking sheet won't scroll on iPhone",
                         "status": "submitted",
                         "found": true,
+                        "code_found": true,
                         "cited": [
+                            "code:apps/member-app/src/booking/BookingSheet.tsx:21",
+                            "code:apps/member-app/src/booking/BookingSheet.module.css:1-9",
+                            "code:apps/member-app/src/lib/use-scroll-lock.ts:8-9",
+                            "code:apps/member-app/src/lib/device.ts:8-10",
                             "change:CHG-2129",
                             "health:member_app",
                             "ticket:LRK-1027",
@@ -1015,12 +918,12 @@
                         "expected": [
                             "change:CHG-2129"
                         ],
-                        "likely_cause": "Member app 4.18 (CHG-2129) turned the booking screen into a bottom sheet with inner scrolling. It was tested only on iOS 17-18, so iOS 16 likely lacks support for the scroll handling or lock. The same failure happened on iOS 15 before (LRK-1027).",
+                        "likely_cause": "CHG-2129 (app 4.18) turned booking into a bottom sheet. For iOS <17, BookingSheet.tsx leaves out the `scroll` class (overflow-y:auto), and the body is locked with position:fixed/overflow:hidden. Nothing can scroll, so content past max-height is unreachable on iOS 16. It was only tested on iOS 17-18.",
                         "confidence": 0.85,
                         "unsupported": 0,
-                        "turns": 2,
-                        "cost": 0.011748,
-                        "latency_ms": 6159,
+                        "turns": 3,
+                        "cost": 0.022234,
+                        "latency_ms": 15205,
                         "why": "Member app 4.18 bottom sheet (CHG-2129)."
                     },
                     {
@@ -1028,22 +931,22 @@
                         "title": "Calendar sync hours behind",
                         "status": "submitted",
                         "found": true,
+                        "code_found": null,
                         "cited": [
                             "change:CHG-2152",
+                            "error:ERR-4110",
                             "health:integrations",
-                            "runbook:integrations",
-                            "ticket:LRK-1028",
-                            "ticket:LRK-1005"
+                            "runbook:integrations"
                         ],
                         "expected": [
                             "change:CHG-2152"
                         ],
-                        "likely_cause": "Google reduced our Calendar API write quota (CHG-2152, 04:28 UTC today). Sync is being rate-limited and backing off, so lag is about 3 hours against a normal 15 minutes or less. This is not a code fault on our side.",
+                        "likely_cause": "Google reduced our project's Calendar write quota (provider notice CHG-2152, 05:19 UTC). Google returns 403 rateLimitExceeded, so sync backs off to the 60-minute maximum for nearly all studios. Not a code fault.",
                         "confidence": 0.85,
                         "unsupported": 0,
                         "turns": 2,
-                        "cost": 0.012592,
-                        "latency_ms": 6736,
+                        "cost": 0.011914,
+                        "latency_ms": 5860,
                         "why": "Google reduced our calendar quota (CHG-2152)."
                     },
                     {
@@ -1051,8 +954,10 @@
                         "title": "SMS reminders missing",
                         "status": "submitted",
                         "found": true,
+                        "code_found": false,
                         "cited": [
                             "change:CHG-2141",
+                            "error:ERR-4117",
                             "health:notifications",
                             "ticket:LRK-1015",
                             "ticket:LRK-1001"
@@ -1060,12 +965,12 @@
                         "expected": [
                             "change:CHG-2141"
                         ],
-                        "likely_cause": "CHG-2141 (2026-12-06) moved +353 SMS to backup Twilio sender ID \"LRKSPUR2\", which isn't registered with Irish carriers, so carriers are dropping the messages. Irish SMS delivery is 31% against a normal 98%.",
-                        "confidence": 0.9,
+                        "likely_cause": "CHG-2141 (2026-12-06) moved +353 SMS to the backup Twilio sender ID \"LRKSPUR2\", which isn't registered with Irish carriers. Carriers filter the messages (Twilio 30007). Delivery to Irish numbers fell to 31%. Two-factor codes to Irish users are hit as well.",
+                        "confidence": 0.93,
                         "unsupported": 0,
                         "turns": 2,
-                        "cost": 0.011192,
-                        "latency_ms": 7566,
+                        "cost": 0.013444,
+                        "latency_ms": 6667,
                         "why": "Unregistered backup sender ID for Irish SMS (CHG-2141)."
                     },
                     {
@@ -1073,6 +978,7 @@
                         "title": "Instructor can't open the attendance report",
                         "status": "submitted",
                         "found": true,
+                        "code_found": null,
                         "cited": [
                             "doc:help-staff-roles",
                             "doc:help-staff-roles",
@@ -1082,12 +988,12 @@
                             "doc:help-staff-roles",
                             "doc:auth-service"
                         ],
-                        "likely_cause": "Probably intended behaviour, not a fault. The Instructor role doesn't include reports, so 'not allowed' is expected. An owner can grant access with the per-person Reports permission.",
-                        "confidence": 0.8,
+                        "likely_cause": "Most likely intended behaviour, not a fault. The Instructor role doesn't include reports. Reports are for Owners and Managers unless an owner turns on the extra \"Reports\" permission for that person.",
+                        "confidence": 0.75,
                         "unsupported": 0,
                         "turns": 3,
-                        "cost": 0.022708,
-                        "latency_ms": 8696,
+                        "cost": 0.023512,
+                        "latency_ms": 9601,
                         "why": "Instructors don't see reports unless an owner grants the Reports permission. Only the docs say so."
                     },
                     {
@@ -1095,23 +1001,23 @@
                         "title": "Webhooks rejected right after rotating the secret",
                         "status": "submitted",
                         "found": true,
+                        "code_found": true,
                         "cited": [
-                            "doc:integrations-service",
-                            "doc:help-api-keys-webhooks",
-                            "ticket:LRK-1014",
+                            "code:services/integrations/src/webhooks/sign.ts:15-17",
                             "change:CHG-2143",
-                            "health:integrations"
+                            "doc:integrations-service",
+                            "doc:help-api-keys-webhooks"
                         ],
                         "expected": [
                             "doc:integrations-service",
                             "doc:help-api-keys-webhooks"
                         ],
-                        "likely_cause": "The dual-secret signing overlap (old and new secret for 24h after rotation) appears not to be applied, so events are signed only with the new secret. Endpoints still using the old secret fail verification. No recent change explains it. CHG-2143 only added fields to the payload. A similar ticket, LRK-1014, is still open. The cause is unconfirmed. The reporter may also have an endpoint with a wrong secret, a mis-pasted secret, or a parser that breaks on the new payload.",
-                        "confidence": 0.55,
+                        "likely_cause": "The rotation-overlap check in signatureHeader has an inverted comparison (`>` instead of `<`). The old secret is only added once more than 24h have passed since rotation. So in the first 24h events are signed only with the new secret, and endpoints still on the old secret fail verification. Line 15 was changed by CHG-2143, which was described only as an additive payload change.",
+                        "confidence": 0.92,
                         "unsupported": 0,
-                        "turns": 4,
-                        "cost": 0.02904,
-                        "latency_ms": 12789,
+                        "turns": 7,
+                        "cost": 0.052824,
+                        "latency_ms": 14322,
                         "why": "Rotation should sign with both secrets for 24 hours; failures straight after mean the overlap isn't applied. Only the docs describe the overlap."
                     },
                     {
@@ -1119,6 +1025,7 @@
                         "title": "Refund not on the member's card",
                         "status": "submitted",
                         "found": true,
+                        "code_found": null,
                         "cited": [
                             "doc:help-refunds",
                             "health:payments",
@@ -1128,19 +1035,19 @@
                             "doc:help-refunds",
                             "doc:payments-service"
                         ],
-                        "likely_cause": "Most likely intended behaviour. Refunds take 5 to 10 business days to reach a member's card, and three days is within that window. Nothing in the records points to a refund fault.",
-                        "confidence": 0.8,
+                        "likely_cause": "Most likely intended behaviour: refunds take 5 to 10 business days to reach a member's card, and three days is within that window. Nothing in the records points to a refund fault.",
+                        "confidence": 0.7,
                         "unsupported": 0,
                         "turns": 3,
-                        "cost": 0.015844,
-                        "latency_ms": 8901,
+                        "cost": 0.016434,
+                        "latency_ms": 8097,
                         "why": "Refunds take 5 to 10 business days to reach the card. Working as designed, and only the docs say how long."
                     }
                 ]
             }
         ]
     },
-    "generated_at": "2026-12-08T12:33:18+00:00",
+    "generated_at": "2026-12-08T13:24:51+00:00",
     "dataset": {
         "size": 49,
         "description": "Hand-labelled test tickets for Larkspur's queue. Written for this evaluation, before any model was run on them, and labelled against the priority rubric in config/sift.php. After the first run, six labels that contradicted the written rubric were corrected; evals/ITERATIONS.md lists each one. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014. 'why' records the reasoning behind each label."

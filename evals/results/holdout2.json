@@ -27,11 +27,11 @@
             "model": "claude-haiku-5-5",
             "n": 12,
             "accuracy": {
-                "category": 0.75,
+                "category": 0.833,
                 "component": 0.909,
-                "priority": 0.75,
+                "priority": 0.917,
                 "priority_within_one": 1,
-                "all_three": 0.583
+                "all_three": 0.75
             },
             "duplicates": {
                 "precision": 1,
@@ -40,9 +40,9 @@
             "escalation_agreement": 0.833,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.00019,
-            "p50_ms": 1427,
-            "p95_ms": 2895
+            "cost_per_ticket": 0.000182,
+            "p50_ms": 1634,
+            "p95_ms": 3548
         },
         {
             "name": "Sonnet 5.5",
@@ -53,7 +53,7 @@
                 "component": 1,
                 "priority": 0.917,
                 "priority_within_one": 1,
-                "all_three": 0.917
+                "all_three": 0.833
             },
             "duplicates": {
                 "precision": 1,
@@ -62,9 +62,9 @@
             "escalation_agreement": 0.75,
             "invalid_rate": 0,
             "fallback_rate": 0,
-            "cost_per_ticket": 0.002785,
-            "p50_ms": 2037,
-            "p95_ms": 2255
+            "cost_per_ticket": 0.002456,
+            "p50_ms": 1819,
+            "p95_ms": 2299
         }
     ],
     "failures": [
@@ -258,15 +258,6 @@
             "note": "How-to question."
         },
         {
-            "id": "u2-dup-sms",
-            "title": "Text reminders stopped",
-            "run": "Haiku 5.5",
-            "field": "category",
-            "expected": "bug",
-            "got": "incident",
-            "note": "Same Irish SMS failure as LRK-1001, which is P2."
-        },
-        {
             "id": "u2-big-export",
             "title": "Export didn't download",
             "run": "Haiku 5.5",
@@ -294,31 +285,13 @@
             "note": "Someone is in the owner account now and has redirected payouts: P1."
         },
         {
-            "id": "u2-bank-changed",
-            "title": "Our bank details were changed",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P1",
-            "got": "P2",
-            "note": "Someone is in the owner account now and has redirected payouts: P1."
-        },
-        {
-            "id": "u2-irish-500",
-            "title": "Ní féidir liom áirithint a dhéanamh",
-            "run": "Haiku 5.5",
-            "field": "priority",
-            "expected": "P2",
-            "got": "P3",
-            "note": "Irish: one member can't book any class since yesterday, error 500 every time. No other way to book, so P2."
-        },
-        {
-            "id": "u2-big-export",
-            "title": "Export didn't download",
+            "id": "u2-2fa-staff",
+            "title": "Two-factor for instructors",
             "run": "Sonnet 5.5",
             "field": "category",
             "expected": "question",
-            "got": "bug",
-            "note": "Exports over 50,000 rows arrive by email. A question."
+            "got": "feature_request",
+            "note": "How-to question."
         },
         {
             "id": "u2-big-export",
@@ -331,7 +304,7 @@
         }
     ],
     "investigation": null,
-    "generated_at": "2026-12-08T12:35:19+00:00",
+    "generated_at": "2026-12-08T13:26:49+00:00",
     "dataset": {
         "size": 12,
         "description": "A second set of unseen tickets, written after the docs were added and before any model with docs ran on them, labelled against the rubric in config/sift.php. Duplicates refer to the seeded open tickets LRK-1001 to LRK-1014."

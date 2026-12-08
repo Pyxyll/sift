@@ -94,3 +94,21 @@ So the sorting step no longer gets the docs (`SIFT_CLASSIFY_WITH_DOCS`, off by d
 The repeat runs also show the noise: the same configuration moved by up to 9 points on the 12-ticket set, about one ticket. Differences smaller than that on these sets mean little.
 
 A label left alone: `trap-bank-hold` is labelled a P3 question, but the revised guide puts questions at P4. Changing it now would make runs 2 and 3 incomparable, so it stays and is counted as a miss.
+
+## Final run, 8 December 2026: code
+
+After run 3, Larkspur got a codebase: about 60 TypeScript files and a 17-commit git history in which each planted problem is a real line in a real diff. The investigator got five more tools (`recent_errors`, `search_code`, `read_file`, `blame`, `show_change`), the turn limit rose from 6 to 8, and sorting runs without docs. Six investigation cases now also say which line is at fault (`expect_code`, a piece of code plus a tolerance), and the run scores whether a `code` citation touches it. Labels are unchanged since run 2.
+
+| All three right | Main, 49 | Unseen 1, 17 | Unseen 2, 12 |
+|---|---|---|---|
+| Rules | 31% | 47% | 8% |
+| Haiku 5.5 | 80% | 88% | 75% |
+| Sonnet 5.5 | 78% | 88% | 83% |
+
+Haiku and Sonnet are level within noise. Haiku costs $0.18 per 1,000 tickets and Sonnet $2.57. Both found every duplicate; Haiku made one wrong link on the main set, Sonnet none.
+
+**Investigations.** Sonnet found the cause in all 10 cases and cited the faulty line in 4 of the 6 where the cause is in code. On average it took 3.2 turns, cost $0.023 and took 8 seconds, and it cited nothing its tools hadn't shown. The two misses are both the Irish SMS route. The change log names that change plainly, so Sonnet stopped after two turns with the change and the health data, and never opened the config file. The answer was right, but it was one step short of the line. The webhook case shows the other side: the change log calls CHG-2143 additive, and Sonnet still followed the errors into `sign.ts`, blamed line 15 and found the inverted comparison, in 7 turns for $0.05.
+
+**A bug the real runs found in Sift.** On the first real run with the code tools, the worker container had no git. The file tools ask git which files exist when they check their input, and that check ran outside the guard that catches tool failures, so one tool error failed the whole run and left the ticket unsorted after Haiku had already sorted it. Input checks now run inside the guard, an unexpected investigation failure keeps the first tier's result and flags the ticket, and a test reproduces the case.
+
+The final run cost about $0.44. The whole evaluation, every run and experiment included, cost about $1.65.

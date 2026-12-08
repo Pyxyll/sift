@@ -131,11 +131,12 @@ function Investigations({ runs }: { runs: InvestigationRun[] }) {
                         <div className="flex flex-wrap items-baseline justify-between gap-3">
                             <p className="text-ink flex items-center gap-2 text-[13px]">
                                 <ModelTag model={r.model} />
-                                found the cause in <span className="tnum">{r.found}</span> of <span className="tnum">{r.n}</span>
+                                found the cause in <span className="text-ink font-medium">{r.found}</span> of{' '}
+                                <span className="text-ink font-medium">{r.n}</span>
                                 {!!r.code_cases && (
                                     <>
-                                        , and cited the faulty line in <span className="tnum">{r.code_found}</span> of{' '}
-                                        <span className="tnum">{r.code_cases}</span> where the cause is in the code
+                                        , and cited the faulty line in <span className="text-ink font-medium">{r.code_found}</span> of{' '}
+                                        <span className="text-ink font-medium">{r.code_cases}</span> where the cause is in the code
                                     </>
                                 )}
                             </p>

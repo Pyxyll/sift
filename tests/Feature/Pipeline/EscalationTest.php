@@ -3,6 +3,9 @@
 namespace Tests\Feature\Pipeline;
 
 use App\Models\PipelineStep;
+use App\Triage\Code\CodeRepo;
+use App\Triage\Code\LarkspurRepo;
+use App\Triage\Investigation\Investigator;
 use App\Triage\Investigation\Tools\ReadDoc;
 use App\Triage\Llm\FakeLlmClient;
 use App\Triage\Llm\LlmRequest;
@@ -168,6 +171,36 @@ class EscalationTest extends TestCase
         $reviewBrief = json_encode(end($fake->requests)->messages, JSON_UNESCAPED_SLASHES);
         $this->assertStringContainsString("Code {$batcher} lines {$line}-{$line} (last changed by CHG-2150)", $reviewBrief);
         $this->assertStringContainsString('LarkspurError: E_PAYOUT_4002', $reviewBrief);
+    }
+
+    public function test_a_tool_whose_backing_store_fails_becomes_a_tool_error_and_the_ticket_is_still_sorted(): void
+    {
+        // Point the code tools at a repository that can't be built, as if git were missing.
+        $this->app->instance(LarkspurRepo::class, new class('/nonexistent/repo') extends LarkspurRepo
+        {
+            public function ensureBuilt(bool $force = false): void
+            {
+                throw new \RuntimeException('git: not found');
+            }
+        });
+        $this->app->forgetInstance(CodeRepo::class);
+        $this->app->forgetInstance(Investigator::class);
+
+        $fake = $this->fakeLlm()->push(
+            FakeLlmClient::json($this->classification(['component' => 'payments', 'priority' => 'P1', 'needs_investigation' => true])),
+            FakeLlmClient::toolCall('read_file', ['path' => 'services/payments/src/payouts/batcher.ts', 'start_line' => null, 'end_line' => null]),
+            FakeLlmClient::toolCall('submit_findings', $this->findings(['evidence' => [['source' => 'health', 'ref' => 'payments', 'note' => 'x']]])),
+            FakeLlmClient::json($this->review(), 'claude-opus-5-5'),
+        );
+        $ticket = $this->payoutTicket();
+
+        $run = app(TriagePipeline::class)->run($ticket);
+        $ticket->refresh();
+
+        $this->assertSame('done', $run->status);
+        $this->assertSame(['payments', 'P1'], [$ticket->component, $ticket->priority]);
+        $this->assertTrue(PipelineStep::where('run_id', $run->id)->where('stage', 'tool:read_file')->where('status', 'error')->exists());
+        $this->assertStringContainsString('"isError":true', json_encode($fake->requests[2]->messages));
     }
 
     public function test_read_doc_rejects_a_bad_slug_and_reports_a_missing_page(): void

@@ -10,6 +10,7 @@ use App\Triage\Classification\Classification;
 use App\Triage\Classification\Classifier;
 use App\Triage\Duplicates\DuplicateFinder;
 use App\Triage\Investigation\Investigator;
+use App\Triage\Investigation\SubmitFindings;
 use App\Triage\Llm\LlmClient;
 use App\Triage\Pipeline\EscalationPolicy;
 use App\Triage\Pipeline\StepRecorder;
@@ -260,11 +261,13 @@ class EvalClassification extends Command
 
             $cited = array_map(fn ($e) => $e['source'].':'.$e['ref'], $findings->evidence);
             $found = (bool) array_intersect($cited, $case['expect_refs']);
+            $codeFound = isset($case['expect_code']) ? $this->citesFaultyLine($findings->evidence, $case['expect_code']) : null;
             $rows[] = [
                 'id' => $case['id'],
                 'title' => $case['title'],
                 'status' => $findings->status,
                 'found' => $found,
+                'code_found' => $codeFound,
                 'cited' => $cited,
                 'expected' => $case['expect_refs'],
                 'likely_cause' => $findings->likelyCause,
@@ -275,7 +278,7 @@ class EvalClassification extends Command
                 'latency_ms' => (int) $steps->sum('latency_ms'),
                 'why' => $case['why'],
             ];
-            $this->line(sprintf('  %s %s (%d turns, $%.4f)', $found ? 'found' : 'MISSED', $case['id'], $findings->turns, end($rows)['cost']));
+            $this->line(sprintf('  %s %s%s (%d turns, $%.4f)', $found ? 'found' : 'MISSED', $case['id'], $codeFound === null ? '' : ($codeFound ? ', faulty line cited' : ', faulty line NOT cited'), $findings->turns, end($rows)['cost']));
         }
 
         $n = count($rows);
@@ -285,6 +288,8 @@ class EvalClassification extends Command
             'model' => $model,
             'n' => $n,
             'found' => count(array_filter($rows, fn ($r) => $r['found'])),
+            'code_cases' => count(array_filter($rows, fn ($r) => $r['code_found'] !== null)),
+            'code_found' => count(array_filter($rows, fn ($r) => $r['code_found'] === true)),
             'submitted' => count(array_filter($rows, fn ($r) => $r['status'] === 'submitted')),
             'avg_turns' => round(array_sum(array_column($rows, 'turns')) / max(1, $n), 1),
             'avg_cost' => round(array_sum(array_column($rows, 'cost')) / max(1, $n), 6),
@@ -299,6 +304,22 @@ class EvalClassification extends Command
         return ['runs' => $runs];
     }
 
+    /** Whether any cited code range touches one of the faulty lines, give or take the case's tolerance. */
+    private function citesFaultyLine(array $evidence, array $expected): bool
+    {
+        foreach ($expected as $want) {
+            $line = DemoSeeder::lineOf($want['path'], $want['contains']);
+            foreach ($evidence as $e) {
+                $ref = $e['source'] === 'code' ? SubmitFindings::parseCodeRef($e['ref']) : null;
+                if ($ref && $ref['path'] === $want['path'] && $ref['start'] <= $line + $want['within'] && $ref['end'] >= $line - $want['within']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private function estimate(array $runners, int $cases, int $investigations): float
     {
         $perCase = ['claude-haiku-5-5' => 0.0015, 'claude-sonnet-5-5' => 0.012, 'claude-opus-5-5' => 0.03];
@@ -306,7 +327,7 @@ class EvalClassification extends Command
         foreach ($runners as $r) {
             $total += ($perCase[self::RUNNERS[$r]['model']] ?? 0) * $cases;
         }
-        $total += $investigations * ($this->option('investigator') === 'haiku' ? 0.01 : 0.12);
+        $total += $investigations * ($this->option('investigator') === 'haiku' ? 0.02 : 0.15);
 
         return $total;
     }

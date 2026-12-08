@@ -161,15 +161,17 @@ final class Investigator
             return $this->toolResult($use['id'], ['error' => "There is no tool called {$use['name']}."], true);
         }
 
-        $errors = $tool->validate($use['input']);
-        if ($errors) {
-            $recorder->record('tool:'.$tool->name(), 'invalid_input', input: $use['input'], note: implode(' ', $errors));
-
-            return $this->toolResult($use['id'], ['errors' => $errors], true);
-        }
-
         $started = hrtime(true);
         try {
+            // Checking input can touch the tool's backing store (the code tools ask git which files exist),
+            // so it sits inside the same guard as running the tool.
+            $errors = $tool->validate($use['input']);
+            if ($errors) {
+                $recorder->record('tool:'.$tool->name(), 'invalid_input', input: $use['input'], note: implode(' ', $errors));
+
+                return $this->toolResult($use['id'], ['errors' => $errors], true);
+            }
+
             ['result' => $result, 'refs' => $refs] = $tool->run($use['input'], $ticket);
         } catch (Throwable $e) {
             report($e);

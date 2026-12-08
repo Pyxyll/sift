@@ -13,7 +13,7 @@ use Symfony\Component\Process\Process;
  * stays yesterday's after the nightly reset. The repository is rebuilt only
  * when the sources change or an hour has passed.
  */
-final class LarkspurRepo
+class LarkspurRepo
 {
     public function __construct(private readonly ?string $path = null) {}
 

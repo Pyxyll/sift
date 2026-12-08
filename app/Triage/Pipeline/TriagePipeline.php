@@ -9,6 +9,7 @@ use App\Triage\Baseline\RuleClassifier;
 use App\Triage\Classification\Classification;
 use App\Triage\Classification\Classifier;
 use App\Triage\Duplicates\DuplicateFinder;
+use App\Triage\Investigation\Findings;
 use App\Triage\Investigation\Investigator;
 use App\Triage\Review\Reviewer;
 use Throwable;
@@ -179,7 +180,14 @@ final class TriagePipeline
 
         if ($investigate) {
             $recorder->record('escalate', 'ok', note: 'To Sonnet: '.$investigate);
-            $findings = $this->investigator->investigate($ticket, $classification, $recorder);
+            try {
+                $findings = $this->investigator->investigate($ticket, $classification, $recorder);
+            } catch (Throwable $e) {
+                // Keep the first tier's work: a broken investigation shouldn't leave the ticket unsorted.
+                report($e);
+                $recorder->record('investigate', 'error', note: class_basename($e).': '.mb_strimwidth($e->getMessage(), 0, 300, '…'));
+                $findings = new Findings('error', note: 'The investigation failed on the server.');
+            }
             $tier = 2;
 
             if (! $findings->submitted()) {

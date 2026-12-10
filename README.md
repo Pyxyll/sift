@@ -33,16 +33,21 @@ The investigator's tools would read the team's own systems instead of Larkspur's
 
 ## Phone calls
 
-Tickets don't only arrive typed. The [phone calls](https://sift.dylancollins.me/calls) page has six support calls to Larkspur, each written by hand with the answer triage should reach:
+Tickets don't only arrive typed. The [phone calls](https://sift.dylancollins.me/calls) page has six support calls to Larkspur, each written by hand with the answer triage should reach.
 
-1. ElevenLabs Text to Dialogue voices the script as a two-person call: Larkspur's support rep and the caller.
-2. ElevenLabs Scribe transcribes the audio with the speakers separated, and the word error rate against the script is recorded.
-3. Code turns the transcript into a ticket. Whoever speaks first is Larkspur, because every call opens with the greeting, so no model decides who's who.
-4. The ticket goes through the same pipeline as the web form, redaction included: one caller reads out a member's phone number, and it never reaches a model.
+1. ElevenLabs Text to Dialogue (`eleven_v4`) voices each script as a two-person call. The three voices were made with ElevenLabs Voice Design, so none of them belongs to a real person.
+2. Start a call and listen in. When it ends, Scribe (`scribe_v2`) transcribes the recording and labels the support agent and the customer (`detect_speaker_roles`). If it ever doesn't, code falls back to a rule: whoever speaks first is Larkspur, because every call opens with the greeting.
+3. Code turns the transcript into a ticket. The caller's first real sentence, after the greeting, becomes the title, and the whole call, turn by turn, becomes the body.
+4. The ticket goes through the same pipeline as the web form, redaction included.
 
-Three of the calls describe the incidents planted in Larkspur's code, so a phone call can end with Sonnet citing the faulty line. The page shows each call's audio, the transcript turn by turn, the script beside it, and what triage decided next to the expected answer.
+What the six calls showed:
 
-The calls are generated once on a developer's machine and committed (`public/call-audio`, `database/seeders/calls/generated`), so the live demo doesn't need an ElevenLabs key. The callers, studios and phone numbers are made up.
+- Scribe gave every turn to the right speaker in all six calls. Its word error rate against the scripts was 0.8 to 13.2%, mostly names and numbers: "Ciara" came back as "Kira", and an error code as "E_payout four oh oh two".
+- Scribe writes a phone number read out loud as words. The redactor only knew digits, so the first transcript showed a gap; it now catches spoken numbers too, and the redaction evaluation is unchanged.
+- Triage got 2 of the 6 calls fully right. Three of the four misses rated the call as more urgent or more serious than the label (an incident where the label says bug, P1 for P2, security for access), and one filed an accounting export under reports, not integrations. Two of those labels are arguable: a former instructor who can still see members' phone numbers may well be a security issue.
+- Three calls describe the faults planted in Larkspur's code. Sonnet found the cause in all three and cited the faulty lines in two. For the instructor who left, it found no fault and said so. Opus agreed with all four investigations.
+
+The calls are generated once on a developer's machine and committed (`public/call-audio`, `database/seeders/calls/generated`), and `sift:calls:import` makes their tickets on deploy and after the nightly reset. With `ELEVENLABS_API_KEY` set, Start call transcribes the recording live; without one, or if Scribe can't be reached, it uses the stored transcript, and the ticket says which. The callers, studios and phone numbers are made up.
 
 ## How a ticket moves
 
@@ -161,7 +166,7 @@ The tests use a scripted stand-in for Claude, so every failure path (invalid ans
 
 ## Deploy
 
-`compose.yaml` runs one image as `web`, `worker` and `scheduler` next to Postgres, and works as a Coolify Docker Compose resource. Give the `app` service a domain with its port (`https://sift.example.com:8080`) and Coolify's proxy routes to it; no host port is published. Set `APP_KEY`, `APP_URL` and `DB_PASSWORD`. To turn the models on, set `ANTHROPIC_API_KEY`. In plain Docker Compose only the worker receives it, and `SIFT_AI_ON_WORKER=true` lets the web container's status line show it. Coolify, though, passes every variable to every service, so there the key also reaches the web container; what limits the damage of a leak is a dedicated key in its own Anthropic workspace with a monthly spend limit, on top of Sift's own daily budget. The web container migrates on start and seeds a fresh install; the scheduler resets the demo every night at 03:00 UTC.
+`compose.yaml` runs one image as `web`, `worker` and `scheduler` next to Postgres, and works as a Coolify Docker Compose resource. Give the `app` service a domain with its port (`https://sift.example.com:8080`) and Coolify's proxy routes to it; no host port is published. Set `APP_KEY`, `APP_URL` and `DB_PASSWORD`. To turn the models on, set `ANTHROPIC_API_KEY`. To have Start call transcribe live, set `ELEVENLABS_API_KEY` to a key limited to Speech to Text, with a credit cap. In plain Docker Compose only the worker receives it, and `SIFT_AI_ON_WORKER=true` lets the web container's status line show it. Coolify, though, passes every variable to every service, so there the key also reaches the web container; what limits the damage of a leak is a dedicated key in its own Anthropic workspace with a monthly spend limit, on top of Sift's own daily budget. The web container migrates on start and seeds a fresh install; the scheduler resets the demo every night at 03:00 UTC.
 
 To run the production stack locally: `docker compose -f compose.yaml -f compose.local.yaml up --build`.
 
@@ -187,4 +192,4 @@ evals/               test sets and results
 config/sift.php      components, priorities, models, prices, limits
 ```
 
-Laravel 12, Inertia, React, TypeScript, Postgres, Docker. Claude through Anthropic's PHP SDK.
+Laravel 12, Inertia, React, TypeScript, Postgres, Docker. Claude through Anthropic's PHP SDK. ElevenLabs Text to Dialogue, Voice Design and Scribe for the phone calls, over their REST API.

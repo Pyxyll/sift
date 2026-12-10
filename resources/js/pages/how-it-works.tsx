@@ -122,13 +122,13 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                                 <Link href="/calls" className="text-accent hover:underline">
                                     phone calls
                                 </Link>{' '}
-                                are support calls written with the answer triage should reach. ElevenLabs voices each one as a two-person call, and
-                                Scribe transcribes it with the speakers separated.
+                                are support calls written with the answer triage should reach. ElevenLabs voices each one as a two-person call, with
+                                voices designed for the demo, not copied from real people.
                             </p>
                             <p>
-                                Code makes the ticket: whoever speaks first is Larkspur, and the whole call becomes the ticket, each turn labelled.
-                                From there it's the same pipeline as the web form, redaction included, so a phone number read out on a call never
-                                reaches a model.
+                                When a call ends, ElevenLabs Scribe transcribes the recording and labels who was the support agent and who was the
+                                customer. Code makes the ticket from the transcript, and from there it's the same pipeline as the web form, redaction
+                                included. Scribe writes a phone number read out loud as words, so redaction catches those too.
                             </p>
                         </div>
                     </Card>
@@ -275,7 +275,7 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                         <p className="text-ink-2 px-5 py-4 text-[13px] leading-5">
                             Laravel 12, Inertia, React and TypeScript on Postgres, in Docker. Claude through Anthropic's PHP SDK, with structured
                             outputs, strict tool schemas, prompt caching and server-side refusal fallbacks. Tested with a scripted model so every
-                            failure path runs without an API key.
+                            failure path runs without an API key. The phone calls use ElevenLabs Text to Dialogue, Voice Design and Scribe.
                         </p>
                     </Card>
                 </aside>

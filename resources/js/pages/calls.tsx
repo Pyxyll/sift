@@ -3,7 +3,7 @@ import { Button, Card, CardHeader, Empty, PageHeader } from '@/components/ui';
 import { pct } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Phone, PhoneOff } from 'lucide-react';
+import { Check, Loader2, Phone, PhoneOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
@@ -121,7 +121,12 @@ function CallSession({ call, live }: { call: CallData; live: boolean }) {
     const putThrough = () => {
         audio.current?.pause();
         setState('transcribing');
-        router.post(`/calls/${call.slug}/start`, {}, { preserveScroll: true, onError: () => setState('idle'), onCancel: () => setState('idle') });
+        // Hold the modal up for a beat, so it reads as a step and not a flash
+        // when the server answers quickly.
+        window.setTimeout(
+            () => router.post(`/calls/${call.slug}/start`, {}, { onError: () => setState('idle'), onCancel: () => setState('idle') }),
+            900,
+        );
     };
 
     return (
@@ -169,13 +174,53 @@ function CallSession({ call, live }: { call: CallData; live: boolean }) {
                     </Button>
                 </div>
             )}
-            {state === 'transcribing' && (
-                <p className="text-ink-2 text-[13px]">
-                    {live
-                        ? 'Call ended. Scribe is transcribing the recording and labelling who said what…'
-                        : 'Call ended. Making the ticket from the transcript Scribe made when the call was generated…'}
-                </p>
-            )}
+            {state === 'transcribing' && <p className="text-ink-2 text-[13px]">Call ended.</p>}
+            {state === 'transcribing' && <MovingToTriage call={call} live={live} />}
+        </div>
+    );
+}
+
+/** After the call: what happens between hanging up and the ticket page, so the jump isn't a surprise. */
+function MovingToTriage({ call, live }: { call: CallData; live: boolean }) {
+    const steps = [
+        { label: `Call with ${call.caller.name ?? 'the caller'} ended`, done: true },
+        {
+            label: live
+                ? 'Scribe is transcribing the recording and labelling who said what'
+                : 'Making the ticket from the transcript Scribe made earlier',
+            done: false,
+        },
+        { label: 'Moving to triage', done: false, waiting: true },
+    ];
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(15_15_15/0.35)] p-4 backdrop-blur-[2px]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="moving-to-triage"
+        >
+            <div className="bg-card w-full max-w-md rounded-[var(--radius-card)] p-6 shadow-xl">
+                <h2 id="moving-to-triage" className="text-ink text-[16px] font-medium">
+                    Moving to triage
+                </h2>
+                <p className="text-ink-3 mt-1 text-[13px] leading-5">The ticket opens next, with Haiku sorting it as you watch.</p>
+                <ol className="mt-5 space-y-3" aria-live="polite">
+                    {steps.map((s, i) => (
+                        <li key={i} className={cn('flex items-start gap-3 text-[13px] leading-5', s.waiting ? 'text-ink-3' : 'text-ink')}>
+                            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+                                {s.done ? (
+                                    <Check className="text-good size-4" strokeWidth={2} />
+                                ) : s.waiting ? (
+                                    <span className="bg-line-strong size-1.5 rounded-full" />
+                                ) : (
+                                    <Loader2 className="text-accent size-4 animate-spin" strokeWidth={2} />
+                                )}
+                            </span>
+                            {s.label}
+                        </li>
+                    ))}
+                </ol>
+            </div>
         </div>
     );
 }

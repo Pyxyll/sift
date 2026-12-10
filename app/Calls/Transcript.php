@@ -82,22 +82,33 @@ final class Transcript
     }
 
     /**
-     * The ticket title: the caller's longest sentence in their first two
-     * turns, which is nearly always where they say what's wrong.
+     * The ticket title: the caller's first real sentence, skipping the
+     * greeting and the introduction ("Hi Ciara", "It's Siobhán", "I run a
+     * studio in Kilkenny"), which is where callers say what's wrong.
      */
     public function ticketTitle(): string
     {
         $caller = array_values(array_filter($this->turns, fn ($t) => $t['speaker'] === 'caller'));
-        $sentences = [];
+        $first = null;
         foreach (array_slice($caller, 0, 2) as $turn) {
-            foreach (preg_split('/(?<=[.!?])\s+/u', $turn['text']) as $s) {
-                $sentences[] = trim($s);
+            foreach (preg_split('/(?<=[.!?])\s+/u', trim($turn['text'])) as $s) {
+                $s = trim($s);
+                $first ??= $s;
+                if (count(preg_split('/\s+/u', $s)) >= 4 && ! preg_match(self::INTRODUCTION, $s)) {
+                    return self::title($s);
+                }
             }
         }
-        usort($sentences, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-        $line = rtrim($sentences[0] ?? 'Support call', '.');
 
-        return 'Phone call: '.mb_strimwidth($line, 0, 110, '…');
+        return self::title($first ?? 'Support call');
+    }
+
+    /** Greetings and introductions, which say who's calling, not what's wrong. */
+    private const INTRODUCTION = '/^(hi|hello|hey|howya|how are (ya|you)|good (morning|afternoon|evening)|thanks|thank you|it\'?s |this is |i\'?m |i am |my name|i run |i own |i manage |i opened |i work )|\b[\p{Lu}][\p{L}\']+ here\b/iu';
+
+    private static function title(string $sentence): string
+    {
+        return 'Phone call: '.mb_strimwidth(rtrim($sentence, '.'), 0, 110, '…');
     }
 
     public function toArray(): array

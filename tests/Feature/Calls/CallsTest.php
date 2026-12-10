@@ -100,6 +100,19 @@ class CallsTest extends TestCase
         $this->assertGreaterThan(0, $transcript->duration());
     }
 
+    public function test_the_title_skips_the_greeting_and_introduction(): void
+    {
+        $transcript = Transcript::fromArray([
+            ['speaker' => 'larkspur', 'text' => 'Larkspur support, this is Ciara. How can I help?'],
+            ['speaker' => 'caller', 'text' => "Hi, Kira. It's Siobhan. I run a small yoga studio in Kilkenny. Our weekly payout has failed again."],
+            ['speaker' => 'caller', 'text' => 'It happened last week as well, and we only got paid when someone retried it.'],
+        ]);
+        $this->assertSame('Phone call: Our weekly payout has failed again', $transcript->ticketTitle());
+
+        $justHello = Transcript::fromArray([['speaker' => 'caller', 'text' => "Hi, I'm Róisín. This is probably a silly question."], ['speaker' => 'caller', 'text' => 'Can a class repeat every week?']]);
+        $this->assertSame('Phone call: Can a class repeat every week?', $justHello->ticketTitle());
+    }
+
     public function test_word_error_rate_ignores_case_punctuation_and_audio_tags(): void
     {
         $this->assertSame(0.0, WordErrorRate::between('Hi. [sighs] It failed, again!', 'hi it failed again'));

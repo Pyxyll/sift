@@ -34,6 +34,12 @@ final class Redactor
     // Phone-like runs that start with + or 0 (international or national format).
     private const PHONE = '/(?<![\w\/.#-])(?:\+\d{1,3}[\s.-]?|\b0)(?:\(?\d{1,4}\)?[\s.-]?){2,5}\d{2,4}(?![\w\/-])/';
 
+    // A phone number read out and transcribed as words: "zero eight five one two
+    // three four five six seven", "oh eight seven double two...". Speech-to-text
+    // writes numbers this way, so a call transcript needs it. Counted in digits
+    // before replacing, like PHONE.
+    private const SPOKEN_PHONE = '/\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|double|triple)(?:[\s,.-]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|double|triple)){6,}\b/i';
+
     // Irish Eircode and UK postcode.
     private const POSTCODE = '/\b(?:[AC-FHKNPRTV-Y]\d{2}|D6W)\s?[0-9AC-FHKNPRTV-Y]{4}\b|\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}\b/';
 
@@ -83,6 +89,7 @@ final class Redactor
         $text = preg_replace_callback(self::CARD, fn ($m) => $this->passesLuhn($m[0]) ? $replace('CARD', $m[0]) : $m[0], $text);
         $text = preg_replace_callback(self::IPV4, fn ($m) => $replace('IP', $m[0]), $text);
         $text = preg_replace_callback(self::PHONE, fn ($m) => $this->looksLikePhone($m[0]) ? $replace('PHONE', $m[0]) : $m[0], $text);
+        $text = preg_replace_callback(self::SPOKEN_PHONE, fn ($m) => $this->spokenDigits($m[0]) >= 9 ? $replace('PHONE', $m[0]) : $m[0], $text);
         $text = preg_replace_callback(self::POSTCODE, fn ($m) => $replace('POSTCODE', $m[0]), $text);
 
         // Names we already know (the reporter), then names that follow a cue.
@@ -143,6 +150,24 @@ final class Redactor
         }
 
         return implode(' ', $kept);
+    }
+
+    /** How many digits a spoken number stands for: "double two" is two of them. */
+    private function spokenDigits(string $value): int
+    {
+        $count = 0;
+        $times = 1;
+        foreach (preg_split('/[\s,.-]+/', strtolower(trim($value))) as $word) {
+            if ($word === 'double' || $word === 'triple') {
+                $times = $word === 'double' ? 2 : 3;
+
+                continue;
+            }
+            $count += $times;
+            $times = 1;
+        }
+
+        return $count;
     }
 
     private function looksLikePhone(string $value): bool

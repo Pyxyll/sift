@@ -2,7 +2,7 @@ import { ModelTag, TierMarker } from '@/components/signals';
 import { Card, CardHeader, PageHeader } from '@/components/ui';
 import { usd } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ArrowDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -114,6 +114,25 @@ export default function HowItWorks({ models, pricing, limits, budget, escalation
                             </p>
                         </div>
                     </Card>
+                    <Card>
+                        <CardHeader title="Tickets that arrive by phone" />
+                        <div className="text-ink-2 space-y-4 px-5 py-5 text-[14px] leading-[22px]">
+                            <p>
+                                The{' '}
+                                <Link href="/calls" className="text-accent hover:underline">
+                                    phone calls
+                                </Link>{' '}
+                                are support calls written with the answer triage should reach. ElevenLabs voices each one as a two-person call, and
+                                Scribe transcribes it with the speakers separated.
+                            </p>
+                            <p>
+                                Code makes the ticket: whoever speaks first is Larkspur, and the whole call becomes the ticket, each turn labelled.
+                                From there it's the same pipeline as the web form, redaction included, so a phone number read out on a call never
+                                reaches a model.
+                            </p>
+                        </div>
+                    </Card>
+
                     <Card>
                         <CardHeader title="Why each model has its job" meta="Prices per million tokens, in and out" />
                         <div className="divide-line divide-y">

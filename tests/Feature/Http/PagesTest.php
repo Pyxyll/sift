@@ -26,7 +26,7 @@ class PagesTest extends TestCase
 
     public function test_every_page_renders(): void
     {
-        foreach (['/' => 'report', '/board' => 'board', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/docs' => 'docs', '/docs/payments-service' => 'doc', '/code' => 'code', '/code/services/payments/src/payouts/batcher.ts' => 'code-file', '/code/changes/CHG-2150' => 'code-change', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
+        foreach (['/' => 'report', '/board' => 'board', '/calls' => 'calls', '/team' => 'team', '/metrics' => 'metrics', '/evaluation' => 'evaluation', '/how-it-works' => 'how-it-works', '/records' => 'records', '/docs' => 'docs', '/docs/payments-service' => 'doc', '/code' => 'code', '/code/services/payments/src/payouts/batcher.ts' => 'code-file', '/code/changes/CHG-2150' => 'code-change', '/tickets/LRK-1001' => 'ticket'] as $url => $component) {
             $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
         }
     }

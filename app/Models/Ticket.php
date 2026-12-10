@@ -22,6 +22,7 @@ class Ticket extends Model
     {
         return [
             'redactions' => 'array',
+            'call_transcript' => 'array',
             'assignment' => 'array',
             'findings' => 'array',
             'review' => 'array',
@@ -83,6 +84,12 @@ class Ticket extends Model
     public function duplicateSuggestion(): BelongsTo
     {
         return $this->belongsTo(Ticket::class, 'duplicate_suggestion_id');
+    }
+
+    /** The support call this ticket was made from, if it came by phone. */
+    public function phoneCall(): BelongsTo
+    {
+        return $this->belongsTo(PhoneCall::class);
     }
 
     public function events(): HasMany

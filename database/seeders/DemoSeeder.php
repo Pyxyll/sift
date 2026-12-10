@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 /** Resets the demo to the fictional Larkspur team and its backlog. */
 class DemoSeeder extends Seeder
 {
-    public const TABLES = ['engineer_notifications', 'pipeline_steps', 'pipeline_runs', 'ticket_events', 'tickets', 'engineers', 'changes', 'runbooks', 'service_signals', 'docs', 'error_events'];
+    public const TABLES = ['phone_calls', 'engineer_notifications', 'pipeline_steps', 'pipeline_runs', 'ticket_events', 'tickets', 'engineers', 'changes', 'runbooks', 'service_signals', 'docs', 'error_events'];
 
     public function run(): void
     {
@@ -94,6 +94,9 @@ class DemoSeeder extends Seeder
                 'action' => 'imported', 'created_at' => $created,
             ]);
         }
+
+        // Larkspur's support line: generated calls become tickets and go through triage.
+        app(\App\Calls\CallLibrary::class)->import(triage: config('sift.calls.triage_on_import') && ! app()->runningUnitTests());
     }
 
     /** The line in larkspur/code that contains a piece of code, so stack traces stay right when the code changes. */

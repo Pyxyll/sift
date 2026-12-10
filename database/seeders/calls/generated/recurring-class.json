@@ -1,0 +1,94 @@
+{
+    "slug": "recurring-class",
+    "title": "How do I make a class repeat?",
+    "caller": {
+        "name": "Róisín",
+        "about": "Opened a pilates studio in Sligo last month"
+    },
+    "expect": {
+        "category": "question",
+        "component": "bookings",
+        "priority": "P4"
+    },
+    "why": "Like the dataset case \"How do I set up a recurring class?\": a how-to question.",
+    "script": [
+        [
+            "larkspur",
+            "Larkspur support, this is Ciara. How can I help?"
+        ],
+        [
+            "caller",
+            "Hi, I'm Róisín, I opened a pilates studio in Sligo last month. [laughs] This is probably a silly question."
+        ],
+        [
+            "larkspur",
+            "Not at all, go ahead."
+        ],
+        [
+            "caller",
+            "I've been adding my Tuesday evening class one week at a time. Is there a way to make it repeat every week so I don't have to keep doing it?"
+        ],
+        [
+            "larkspur",
+            "There is, you can set it as a recurring class. I'll send you the steps by email."
+        ],
+        [
+            "caller",
+            "Brilliant, thanks a million. There's no rush on it at all."
+        ]
+    ],
+    "voices": {
+        "larkspur": "kKbNmSmYqGjuqFeA6K9D",
+        "caller": "A1XAi7drEMmu36pDJgR8"
+    },
+    "models": {
+        "dialogue": "eleven_v4",
+        "transcribe": "scribe_v2"
+    },
+    "characters": 452,
+    "audio_url": "/call-audio/recurring-class.mp3",
+    "duration_seconds": 28.2,
+    "turns": [
+        {
+            "speaker": "larkspur",
+            "text": "Larkspur Support. This is Kira. How can I help?",
+            "start": 0.1,
+            "end": 3.28
+        },
+        {
+            "speaker": "caller",
+            "text": "Hi. I'm Roisin. I opened a Pilates studio in Slido last month. This is probably a silly question.",
+            "start": 3.82,
+            "end": 10.22
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Not at all. Go ahead.",
+            "start": 10.66,
+            "end": 12.1
+        },
+        {
+            "speaker": "caller",
+            "text": "I've been adding my Tuesday evening class one week at a time. Is there a way to make it repeat every week so I don't have to keep doing it?",
+            "start": 12.66,
+            "end": 19.6
+        },
+        {
+            "speaker": "larkspur",
+            "text": "There is. You can set it as a recurring class. I'll send you the steps by email.",
+            "start": 19.96,
+            "end": 24.82
+        },
+        {
+            "speaker": "caller",
+            "text": "Brilliant. Thanks a million. There's no rush on it at all.",
+            "start": 25.3,
+            "end": 28.2
+        }
+    ],
+    "roles": "scribe",
+    "roles_match": true,
+    "word_error_rate": 0.0333,
+    "language": "eng",
+    "generated_at": "2026-12-10T11:45:16+00:00"
+}

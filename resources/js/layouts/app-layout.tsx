@@ -3,12 +3,13 @@ import { usd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Archive, BookOpen, BookText, ClipboardCheck, FileCode2, Gauge, LayoutList, Menu, PenLine, Users, X } from 'lucide-react';
+import { Archive, BookOpen, BookText, ClipboardCheck, FileCode2, Gauge, LayoutList, Menu, PenLine, Phone, Users, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 const NAV = [
     { href: '/', label: 'Report a problem', icon: PenLine, match: (u: string) => u === '/' },
     { href: '/board', label: 'Board', icon: LayoutList, match: (u: string) => u.startsWith('/board') || u.startsWith('/tickets') },
+    { href: '/calls', label: 'Phone calls', icon: Phone, match: (u: string) => u.startsWith('/calls') },
     { href: '/team', label: 'Team', icon: Users, match: (u: string) => u.startsWith('/team') },
 ];
 

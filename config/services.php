@@ -32,6 +32,14 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Only used on a developer's machine to make the demo's phone calls
+    // (`php artisan sift:calls:generate`). Production never needs it: the
+    // calls are generated once and committed.
+    'elevenlabs' => [
+        'key' => env('ELEVENLABS_API_KEY'),
+        'base_url' => env('ELEVENLABS_BASE_URL', 'https://api.elevenlabs.io'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

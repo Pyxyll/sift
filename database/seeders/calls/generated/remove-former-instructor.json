@@ -1,0 +1,104 @@
+{
+    "slug": "remove-former-instructor",
+    "title": "Remove an instructor who left",
+    "caller": {
+        "name": "Mark",
+        "about": "Owns a studio in Limerick"
+    },
+    "expect": {
+        "category": "access",
+        "component": "auth",
+        "priority": "P2"
+    },
+    "why": "Like the dataset case \"Remove access for someone who left\": a credential to close, not a bug.",
+    "script": [
+        [
+            "larkspur",
+            "Larkspur support, this is Ciara. How can I help?"
+        ],
+        [
+            "caller",
+            "Hi Ciara, Mark here, I own a studio in Limerick. One of our instructors left last week, and it didn't end well. She still has a login to our dashboard."
+        ],
+        [
+            "larkspur",
+            "Okay. Has she logged in since she left?"
+        ],
+        [
+            "caller",
+            "I don't know, that's what worries me. She can see the member list and their phone numbers. I'd like her access gone today."
+        ],
+        [
+            "larkspur",
+            "Have you tried removing her under staff settings?"
+        ],
+        [
+            "caller",
+            "I tried, but I can't find where to do it, and I'm not sure I have the right permissions myself."
+        ],
+        [
+            "larkspur",
+            "No problem, I'll get that done for you and check if she's logged in recently."
+        ]
+    ],
+    "voices": {
+        "larkspur": "kKbNmSmYqGjuqFeA6K9D",
+        "caller": "FCeDp7SGCsbSaS9XmRTL"
+    },
+    "models": {
+        "dialogue": "eleven_v4",
+        "transcribe": "scribe_v2"
+    },
+    "characters": 581,
+    "audio_url": "/call-audio/remove-former-instructor.mp3",
+    "duration_seconds": 34.2,
+    "turns": [
+        {
+            "speaker": "larkspur",
+            "text": "Larkspur Support. This is Kira. How can I help?",
+            "start": 0.1,
+            "end": 3.32
+        },
+        {
+            "speaker": "caller",
+            "text": "Hi, Kira. Mark here. I own a studio in Limerick. One of our instructors left last week, and it didn't end well. She still has a login to our dashboard.",
+            "start": 3.82,
+            "end": 12.48
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Okay. Has she logged in since she left?",
+            "start": 12.98,
+            "end": 15.6
+        },
+        {
+            "speaker": "caller",
+            "text": "I don't know. That's what worries me. She can see the member list and their phone numbers. I'd like her access gone today.",
+            "start": 16.04,
+            "end": 22.24
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Have you tried removing her under Staff Settings?",
+            "start": 22.72,
+            "end": 25.26
+        },
+        {
+            "speaker": "caller",
+            "text": "I tried, but I can't find where to do it, and I'm not sure I have the right permissions myself.",
+            "start": 25.68,
+            "end": 30.06
+        },
+        {
+            "speaker": "larkspur",
+            "text": "No problem. I'll get that done for you and check if she's logged in recently.",
+            "start": 30.56,
+            "end": 34.24
+        }
+    ],
+    "roles": "scribe",
+    "roles_match": true,
+    "word_error_rate": 0.0177,
+    "language": "eng",
+    "generated_at": "2026-12-10T11:45:08+00:00"
+}

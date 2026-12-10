@@ -1,0 +1,114 @@
+{
+    "slug": "payout-before-payday",
+    "title": "Payout failed before payday",
+    "caller": {
+        "name": "Siobhán",
+        "about": "Runs a two-person yoga studio in Kilkenny"
+    },
+    "expect": {
+        "category": "bug",
+        "component": "payments",
+        "priority": "P1"
+    },
+    "why": "Same fault as inv-payout: the new payout batching (CHG-2150).",
+    "script": [
+        [
+            "larkspur",
+            "Larkspur support, this is Ciara. How can I help?"
+        ],
+        [
+            "caller",
+            "Hi Ciara. [sighs] It's Siobhán, I run a small yoga studio in Kilkenny. Our weekly payout has failed again."
+        ],
+        [
+            "larkspur",
+            "Sorry to hear that. Is there an error showing on the dashboard?"
+        ],
+        [
+            "caller",
+            "There is, it says E underscore PAYOUT 4002. It happened last week as well and we only got paid when someone retried it."
+        ],
+        [
+            "larkspur",
+            "Okay. And when do you need the money?"
+        ],
+        [
+            "caller",
+            "That's the thing, there's only two of us and wages go out on Friday. A friend with a studio in Waterford said hers failed too."
+        ],
+        [
+            "larkspur",
+            "Right, so it might not be just you. I'll log it as urgent and get the payments team on it."
+        ],
+        [
+            "caller",
+            "Thanks, Ciara. I really need it sorted before Friday."
+        ]
+    ],
+    "voices": {
+        "larkspur": "kKbNmSmYqGjuqFeA6K9D",
+        "caller": "A1XAi7drEMmu36pDJgR8"
+    },
+    "models": {
+        "dialogue": "eleven_v4",
+        "transcribe": "scribe_v2"
+    },
+    "characters": 642,
+    "audio_url": "/call-audio/payout-before-payday.mp3",
+    "duration_seconds": 42.8,
+    "turns": [
+        {
+            "speaker": "larkspur",
+            "text": "Larkspur Support. This is Kira. How can I help?",
+            "start": 0.08,
+            "end": 3.28
+        },
+        {
+            "speaker": "caller",
+            "text": "Hi, Kira. It's Siobhan. I run a small yoga studio in Kilkenny. Our weekly payout has failed again.",
+            "start": 3.8,
+            "end": 10.56
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Sorry to hear that. Is there an error showing on the dashboard?",
+            "start": 11.16,
+            "end": 14.58
+        },
+        {
+            "speaker": "caller",
+            "text": "There is. It says E_payout four oh oh two. It happened last week as well, and we only got paid when someone retried it.",
+            "start": 14.98,
+            "end": 23.24
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Okay, and when do you need the money?",
+            "start": 23.62,
+            "end": 26.26
+        },
+        {
+            "speaker": "caller",
+            "text": "That's the thing. There's only two of us, and wages go out on Friday. A friend with a studio in Waterford said hers failed too.",
+            "start": 26.7,
+            "end": 33.52
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Right. So it might not be just you. I'll log it as urgent and get the payments team on it.",
+            "start": 34.02,
+            "end": 39.54
+        },
+        {
+            "speaker": "caller",
+            "text": "Thanks, Kira. I really need it sorted before Friday.",
+            "start": 39.92,
+            "end": 42.82
+        }
+    ],
+    "roles": "scribe",
+    "roles_match": true,
+    "word_error_rate": 0.0726,
+    "language": "eng",
+    "generated_at": "2026-12-10T11:44:19+00:00"
+}

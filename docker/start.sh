@@ -10,6 +10,7 @@ case "${ROLE:-web}" in
   web)
     php artisan migrate --force
     php artisan sift:reset-demo --if-empty
+    php artisan sift:calls:import
     exec frankenphp php-server --root public/ --listen :8080
     ;;
   worker)

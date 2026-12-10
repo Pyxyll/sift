@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CallsController;
 use App\Http\Controllers\CodeController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\InsightController;
@@ -16,6 +17,8 @@ Route::get('/', [IntakeController::class, 'create'])->name('report');
 Route::post('/tickets', [IntakeController::class, 'store'])->name('tickets.store');
 
 Route::get('/board', [BoardController::class, 'index'])->name('board');
+Route::get('/calls', [CallsController::class, 'index'])->name('calls');
+Route::post('/calls/{call:slug}/start', [CallsController::class, 'start'])->name('calls.start');
 Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
 
 Route::middleware(RequirePersona::class)->prefix('/tickets/{ticket}')->name('tickets.')->group(function () {

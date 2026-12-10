@@ -31,6 +31,19 @@ The pipeline only needs tickets in and decisions out. Against Jira:
 
 The investigator's tools would read the team's own systems instead of Larkspur's: Jira search for past tickets, Confluence for docs and runbooks, the deploy log, the error tracker, and the repository through git or the GitHub API.
 
+## Phone calls
+
+Tickets don't only arrive typed. The [phone calls](https://sift.dylancollins.me/calls) page has six support calls to Larkspur, each written by hand with the answer triage should reach:
+
+1. ElevenLabs Text to Dialogue voices the script as a two-person call: Larkspur's support rep and the caller.
+2. ElevenLabs Scribe transcribes the audio with the speakers separated, and the word error rate against the script is recorded.
+3. Code turns the transcript into a ticket. Whoever speaks first is Larkspur, because every call opens with the greeting, so no model decides who's who.
+4. The ticket goes through the same pipeline as the web form, redaction included: one caller reads out a member's phone number, and it never reaches a model.
+
+Three of the calls describe the incidents planted in Larkspur's code, so a phone call can end with Sonnet citing the faulty line. The page shows each call's audio, the transcript turn by turn, the script beside it, and what triage decided next to the expected answer.
+
+The calls are generated once on a developer's machine and committed (`public/call-audio`, `database/seeders/calls/generated`), so the live demo doesn't need an ElevenLabs key. The callers, studios and phone numbers are made up.
+
 ## How a ticket moves
 
 ```
@@ -140,6 +153,8 @@ bin/dev php artisan sift:eval --runner=rules    # free
 bin/dev php artisan sift:eval --investigate     # shows an estimate and asks before spending
 bin/dev php artisan sift:eval --dataset=holdout # the unseen tickets
 bin/dev php artisan sift:eval-redaction
+bin/dev php artisan sift:calls:generate --dry-run  # characters per call; drop --dry-run to spend ElevenLabs credits
+bin/dev php artisan sift:calls:import            # turn generated calls into tickets
 ```
 
 The tests use a scripted stand-in for Claude, so every failure path (invalid answers, retries, refusals, timeouts, turn and budget limits, invented evidence) runs without a key.

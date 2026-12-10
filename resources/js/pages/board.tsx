@@ -4,6 +4,7 @@ import { ago, until } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, SharedData, TicketRow } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Phone } from 'lucide-react';
 
 interface Props {
     view: string;
@@ -97,6 +98,13 @@ export default function Board({ view, component, components, counts, tickets }: 
                                             <td className="max-w-[520px] py-3 pr-4">
                                                 <Link href={`/tickets/${t.key}`} className="text-ink block" onClick={(e) => e.stopPropagation()}>
                                                     <span className="text-ink-3 tnum mr-2 text-[12px]">{t.key}</span>
+                                                    {t.source === 'phone' && (
+                                                        <Phone
+                                                            className="text-ink-3 mr-1.5 inline size-3.5 -translate-y-px"
+                                                            strokeWidth={1.5}
+                                                            aria-label="Reported by phone"
+                                                        />
+                                                    )}
                                                     {t.title}
                                                 </Link>
                                                 <span className="text-ink-3 mt-0.5 flex items-center gap-2 text-[12px]">

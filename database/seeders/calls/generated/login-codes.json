@@ -1,0 +1,104 @@
+{
+    "slug": "login-codes",
+    "title": "Login codes not arriving",
+    "caller": {
+        "name": "Declan",
+        "about": "Manages the front desk at a gym in Galway"
+    },
+    "expect": {
+        "category": "bug",
+        "component": "auth",
+        "priority": "P1"
+    },
+    "why": "Same fault as inv-login: two-factor moved to SMS (CHG-2146) on the broken Irish route (CHG-2141).",
+    "script": [
+        [
+            "larkspur",
+            "Larkspur support, this is Ciara. How can I help?"
+        ],
+        [
+            "caller",
+            "Howya. This is Declan at the front desk in a gym in Galway. Since yesterday our members can't log in to book, the code never arrives on their phone."
+        ],
+        [
+            "larkspur",
+            "Is that everyone, or just some members?"
+        ],
+        [
+            "caller",
+            "Everyone with an Irish number, as far as I can tell. One member, her number's 085 123 4567, tried four times this morning. The ones who get the code by email are grand."
+        ],
+        [
+            "larkspur",
+            "Okay, so text messages are failing but email is working."
+        ],
+        [
+            "caller",
+            "Exactly. [laughs] There was a queue out the door at six this morning, nobody could book in for the early class."
+        ],
+        [
+            "larkspur",
+            "That's a lot of people locked out. I'll flag it as urgent now."
+        ]
+    ],
+    "voices": {
+        "larkspur": "kKbNmSmYqGjuqFeA6K9D",
+        "caller": "FCeDp7SGCsbSaS9XmRTL"
+    },
+    "models": {
+        "dialogue": "eleven_v4",
+        "transcribe": "scribe_v2"
+    },
+    "characters": 632,
+    "audio_url": "/call-audio/login-codes.mp3",
+    "duration_seconds": 40.4,
+    "turns": [
+        {
+            "speaker": "larkspur",
+            "text": "Larkspur Support. This is Kira. How can I help?",
+            "start": 0.1,
+            "end": 3.26
+        },
+        {
+            "speaker": "caller",
+            "text": "How are ya? This is Declan at the front desk in a gym in Galway. Since yesterday, our members can't log in to book. The code never arrives on their phone.",
+            "start": 3.74,
+            "end": 11.74
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Is that everyone or just some members?",
+            "start": 12.26,
+            "end": 14.76
+        },
+        {
+            "speaker": "caller",
+            "text": "Everyone with an Irish number as far as I can tell. One member, her number's zero eight five one two three four five six seven, tried four times this morning. The ones who get the code by email are grand.",
+            "start": 15.2,
+            "end": 26.24
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Okay, so text messages are failing, but email is working.",
+            "start": 26.74,
+            "end": 30.84
+        },
+        {
+            "speaker": "caller",
+            "text": "Exactly. There was a queue out the door at 6:00 this morning. Nobody could book in for the early class.",
+            "start": 31.28,
+            "end": 36.46
+        },
+        {
+            "speaker": "larkspur",
+            "text": "That's a lot of people locked out. I'll flag it as urgent now.",
+            "start": 36.9,
+            "end": 40.38
+        }
+    ],
+    "roles": "scribe",
+    "roles_match": true,
+    "word_error_rate": 0.1322,
+    "language": "eng",
+    "generated_at": "2026-12-10T11:44:43+00:00"
+}

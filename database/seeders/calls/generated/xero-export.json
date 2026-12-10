@@ -1,0 +1,94 @@
+{
+    "slug": "xero-export",
+    "title": "Can it export to Xero?",
+    "caller": {
+        "name": "Tom",
+        "about": "Treasurer of a boxing club in Wexford"
+    },
+    "expect": {
+        "category": "feature_request",
+        "component": "integrations",
+        "priority": "P4"
+    },
+    "why": "A request for a new accounting export; integrations covers exports to other tools.",
+    "script": [
+        [
+            "larkspur",
+            "Larkspur support, this is Ciara. How can I help?"
+        ],
+        [
+            "caller",
+            "Hello there, Tom here, I'm the treasurer of a boxing club in Wexford. Our accountant uses Xero, and every month I'm copying our membership payments across by hand."
+        ],
+        [
+            "larkspur",
+            "That sounds slow. Are you exporting a CSV at the moment?"
+        ],
+        [
+            "caller",
+            "I am, and then I'm fixing the columns in a spreadsheet. Would Larkspur ever send them straight into Xero? I'd say plenty of clubs would use it."
+        ],
+        [
+            "larkspur",
+            "It's not something we do yet, but I'll pass it on to the product team as a request."
+        ],
+        [
+            "caller",
+            "Grand, that'd be great. No hurry, it's just a nice to have."
+        ]
+    ],
+    "voices": {
+        "larkspur": "kKbNmSmYqGjuqFeA6K9D",
+        "caller": "FCeDp7SGCsbSaS9XmRTL"
+    },
+    "models": {
+        "dialogue": "eleven_v4",
+        "transcribe": "scribe_v2"
+    },
+    "characters": 552,
+    "audio_url": "/call-audio/xero-export.mp3",
+    "duration_seconds": 33.7,
+    "turns": [
+        {
+            "speaker": "larkspur",
+            "text": "Larkspur Support. This is Kira. How can I help?",
+            "start": 0.1,
+            "end": 3.24
+        },
+        {
+            "speaker": "caller",
+            "text": "Hello there. Tom here. I'm the treasurer of a boxing club in Wexford. Our accountant uses Xero, and every month I'm copying our membership payments across by hand.",
+            "start": 3.7,
+            "end": 12.8
+        },
+        {
+            "speaker": "larkspur",
+            "text": "That sounds slow. Are you exporting a CSV at the moment?",
+            "start": 13.26,
+            "end": 17.02
+        },
+        {
+            "speaker": "caller",
+            "text": "I am, and then I'm fixing the columns in a spreadsheet. Would Larkspur ever send them straight into Xero? I'd say plenty of clubs would use it.",
+            "start": 17.46,
+            "end": 24.96
+        },
+        {
+            "speaker": "larkspur",
+            "text": "It's not something we do yet, but I'll pass it on to the product team as a request.",
+            "start": 25.38,
+            "end": 29.78
+        },
+        {
+            "speaker": "caller",
+            "text": "Grand. That'd be great. No hurry. It's just a nice to have.",
+            "start": 30.18,
+            "end": 33.66
+        }
+    ],
+    "roles": "scribe",
+    "roles_match": true,
+    "word_error_rate": 0.0095,
+    "language": "eng",
+    "generated_at": "2026-12-10T11:45:27+00:00"
+}

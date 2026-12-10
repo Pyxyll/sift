@@ -28,6 +28,7 @@ class TicketController extends Controller
             'runs' => $ticket->runs()->count(),
             'events' => $presenter->events($ticket->events),
             'docs' => $this->relatedDocs($ticket),
+            'call' => $ticket->phoneCall ? CallsController::present($ticket->phoneCall, $ticket) : null,
             'options' => [
                 'categories' => collect(config('sift.categories'))->keys()->map(fn ($k) => ['key' => $k, 'name' => ucfirst(str_replace('_', ' ', $k))])->values(),
                 'components' => collect(config('sift.components'))->map(fn ($c, $k) => ['key' => $k, 'name' => $c['name']])->values(),

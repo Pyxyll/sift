@@ -1,3 +1,4 @@
+import { PhoneCallCard, type CallData } from '@/components/call';
 import { CodeLines, codeHref } from '@/components/code';
 import { RouteTimeline } from '@/components/route-timeline';
 import { Avatar, ModelTag, PersonName, PriorityLabel, StatusLabel, TierMarker } from '@/components/signals';
@@ -16,17 +17,18 @@ interface Props {
     events: TicketEvent[];
     docs: { seen_by_model: boolean; items: { slug: string; title: string; section: 'engineering' | 'help' }[] };
     options: { categories: Option[]; components: Option[]; priorities: Option[] };
+    call: CallData | null;
 }
 
 const TIER_TEXT = ['Waiting to be sorted', 'Sorted by the first tier', 'Investigated by Sonnet', 'Investigation reviewed by Opus'];
 
-export default function TicketPage({ ticket, run, events, docs, options }: Props) {
+export default function TicketPage({ ticket, run, events, docs, options, call }: Props) {
     const { persona } = usePage<SharedData>().props;
     const running = ticket.status === 'new' || ticket.status === 'triaging' || run?.status === 'running';
 
     useEffect(() => {
         if (!running) return;
-        const t = setInterval(() => router.reload({ only: ['ticket', 'run', 'events', 'runs', 'docs'] }), 1200);
+        const t = setInterval(() => router.reload({ only: ['ticket', 'run', 'events', 'runs', 'docs', 'call'] }), 1200);
         return () => clearInterval(t);
     }, [running]);
 
@@ -71,6 +73,7 @@ export default function TicketPage({ ticket, run, events, docs, options }: Props
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
                 <div className="min-w-0 space-y-6">
+                    {call && <PhoneCallCard call={call} />}
                     <ReportCard ticket={ticket} />
                     {!running && (ticket.tier > 0 || ticket.source === 'seed') && <TriageCard ticket={ticket} options={options} canAct={!!persona} />}
                     {ticket.findings && <InvestigationCard ticket={ticket} />}

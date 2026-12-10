@@ -116,4 +116,18 @@ return [
         'enabled' => (bool) env('SIFT_DEMO_MODE', true),
         'intake_per_ip_per_hour' => 6,
     ],
+
+    // Phone calls: support calls generated with ElevenLabs, transcribed with
+    // speakers separated, and turned into tickets by code. The scripts live in
+    // database/seeders/calls/scripts.php; generating them needs an ElevenLabs
+    // key, importing them doesn't.
+    'calls' => [
+        'dialogue_model' => env('SIFT_CALLS_DIALOGUE_MODEL', 'eleven_v4'),
+        'transcribe_model' => env('SIFT_CALLS_TRANSCRIBE_MODEL', 'scribe_v2'),
+        'output_format' => 'mp3_44100_64',
+        // Triage imported calls straight away. Off in tests.
+        'triage_on_import' => (bool) env('SIFT_CALLS_TRIAGE', true),
+        // "Start call" on the calls page: how many a visitor may put through an hour.
+        'starts_per_ip_per_hour' => 6,
+    ],
 ];

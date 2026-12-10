@@ -1,0 +1,104 @@
+{
+    "slug": "waitlist-not-booked",
+    "title": "Waitlist spot not booked",
+    "caller": {
+        "name": "Aoife",
+        "about": "Runs a spin studio in Cork"
+    },
+    "expect": {
+        "category": "bug",
+        "component": "bookings",
+        "priority": "P2"
+    },
+    "why": "Same fault as inv-waitlist: the v2 waitlist promoter (CHG-2138).",
+    "script": [
+        [
+            "larkspur",
+            "Larkspur support, this is Ciara. How can I help?"
+        ],
+        [
+            "caller",
+            "Hi, it's Aoife from a spin studio in Cork. Something's wrong with the waitlist. Members get the text saying a spot opened up, they tap accept, and then they arrive and they're not on the register."
+        ],
+        [
+            "larkspur",
+            "Oh no. How long has that been happening?"
+        ],
+        [
+            "caller",
+            "Since the start of the week. We had three people turn up for the seven o'clock class with nowhere to sit. [sighs] I had to send one of them home."
+        ],
+        [
+            "larkspur",
+            "I'm sorry. Are members being charged when this happens?"
+        ],
+        [
+            "caller",
+            "No, they're not charged, they just never get booked in. For now I'm checking the waitlist by hand before every class."
+        ],
+        [
+            "larkspur",
+            "Thanks, that helps. I'll pass it to the bookings team today."
+        ]
+    ],
+    "voices": {
+        "larkspur": "kKbNmSmYqGjuqFeA6K9D",
+        "caller": "A1XAi7drEMmu36pDJgR8"
+    },
+    "models": {
+        "dialogue": "eleven_v4",
+        "transcribe": "scribe_v2"
+    },
+    "characters": 661,
+    "audio_url": "/call-audio/waitlist-not-booked.mp3",
+    "duration_seconds": 40.3,
+    "turns": [
+        {
+            "speaker": "larkspur",
+            "text": "Larkspur Support. This is Kira. How can I help?",
+            "start": 0.1,
+            "end": 3.28
+        },
+        {
+            "speaker": "caller",
+            "text": "Hi. It's Aoife from a spin studio in Cork. Something's wrong with the waitlist. Members get the text saying a spot opened up, they tap Accept, and then they arrive and they're not on the register.",
+            "start": 3.8,
+            "end": 15.26
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Oh, no. How long has that been happening?",
+            "start": 15.68,
+            "end": 18.04
+        },
+        {
+            "speaker": "caller",
+            "text": "Since the start of the week. We had three people turn up for the seven o'clock class with nowhere to sit. I had to send one of them home.",
+            "start": 18.42,
+            "end": 26.22
+        },
+        {
+            "speaker": "larkspur",
+            "text": "I'm sorry. Are members being charged when this happens?",
+            "start": 26.64,
+            "end": 29.86
+        },
+        {
+            "speaker": "caller",
+            "text": "No, they're not charged. They just never get booked in. For now, I'm checking the waitlist by hand before every class.",
+            "start": 30.26,
+            "end": 36.72
+        },
+        {
+            "speaker": "larkspur",
+            "text": "Thanks. That helps. I'll pass it to the bookings team today.",
+            "start": 37.06,
+            "end": 40.32
+        }
+    ],
+    "roles": "scribe",
+    "roles_match": true,
+    "word_error_rate": 0.0081,
+    "language": "eng",
+    "generated_at": "2026-12-10T11:44:57+00:00"
+}
